@@ -60,7 +60,7 @@ TB321FU_NIX_STORE="$HOME/.cache/tb321fu-nixroot" ./tools/nix-aarch64.sh build \
 ```bash
 nix shell nixpkgs#git-lfs -c bash -c \
   'git lfs install && git clone git@github.com:Aohgga/tb321fu-nixos.git /etc/nixos'
-cd /etc/nixos && git lfs pull
+cd /etc/nixos && nix shell nixpkgs#git-lfs -c git lfs pull
 ```
 
 本地 rebuild：

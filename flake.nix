@@ -14,11 +14,11 @@
   # the pin here makes the tablet package reproducible.
   inputs.deepseek-harness = {
     url = "github:moraxyc/deepseek-harness.nix/d864658ffcbc2515dcb13e94bee0977ad198b8ba";
-    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
   inputs.nixkits = {
     url = "github:Kihara777/NixKits/b9686774f6a5fa88e1efaf04d24ec7b194b4eaa9";
-    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
   outputs =
@@ -76,7 +76,10 @@
       };
 
       dsh = import ./pkgs/dsh.nix {
-        pkgs = nixpkgs.legacyPackages.${hostSystem};
+        # The host DSH runs on nixos-unstable; matching its nixpkgs lets the
+        # tablet use DSH's aarch64 binary cache instead of compiling Node/Rust
+        # under qemu.
+        pkgs = nixpkgs-unstable.legacyPackages.${hostSystem};
         dshSrc = deepseek-harness;
         nixkitsSrc = nixkits;
       };

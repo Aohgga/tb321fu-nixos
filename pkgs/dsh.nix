@@ -8,7 +8,7 @@ let
     # PyYAML to the script.  Force the interpreter to carry PyYAML.
     python3 = prev.python3.withPackages (ps: [ ps.pyyaml ]);
   });
-  shell = nixkitsPkgs.dsh-nixos-shell;
+  shell = nixkitsPkgs.dsh-nixos-shell.override { presetsSource = ./dsh-presets; };
   runtime = dshPkgs.dsh.dsh-runtime;
 
   shellBundle = dshPkgs.runCommand "dsh-nixos-shell-bundle-${shell.version}" { } ''
