@@ -1,6 +1,6 @@
 # tb321fu-nixos
 
-Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。仓库只服务这一台平板，没有 `hosts/`；flake 直接提供 `nixosConfigurations.tb321fu`。
+Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。flake 提供 `nixosConfigurations.tb321fu`。
 
 ## 目录
 
@@ -92,21 +92,25 @@ Mihomo 的 `config.yaml` 不在仓库中，镜像只预置公开的 `GEOIP.metad
 
 不要把代理节点、Wi-Fi 密码、密钥或 DSH 登录凭据提交到仓库。`secrets/`、`private/` 和 `resources/mihomo/config.yaml` 均被忽略。
 
-## Cachix
-
-公开缓存名为 `tb321fu`。`.github/workflows/cachix.yml` 构建并推送：
-
-- x86_64：`tb321fu-kernel`
-- aarch64：`denial`、`denial-apps`、`denial-steam`、`droidloom`、`dsh`、`firmware`、`flclash`、`luciole`、`mouselook`、`pingfang`、`plymouth-theme`、`steinerd-bridge`、`tb321fu-sensors`、`tb321fu-haptics`、`zen`
-
-不推送镜像。上传需要 GitHub 仓库 secret `CACHIX_AUTH_TOKEN`；这是 Cachix 的写入凭据，不是 git 密码。需先在 [cachix.org](https://cachix.org) 登录并创建同名公开 cache。创建后把公钥加入 NixOS 的 `trusted-public-keys`，或运行 `cachix use tb321fu`；当前仓库还没有可用的公钥，所以尚未把该缓存设为 substituter。
-
 ## Git LFS
 
 `resources/droidloom/droidloom-base-*.pkg.tar.zst` 超过 GitHub 普通文件限制，使用 Git LFS 存储。clone 前需安装 `git-lfs`，否则该文件是 LFS 指针，构建会失败。
 
 ## 说明
 
-- 仓库没有 `hosts/`；这台平板就是唯一系统。
 - `docs/design.md` 是结构说明，`docs/legacy-README.md` 保留旧版硬件和镜像资料。
 - `AGENTS.md` 是后续维护和 agent 的规则，`skills/tb321fu-nixos/SKILL.md` 是仓库级 skill。
+
+## 参考项目与上游
+
+- [NixOS/nixpkgs](https://github.com/NixOS/nixpkgs) 与 `nixpkgs-unstable`：基础系统、桌面组件和用户应用。
+- [DeepSeek Harness](https://github.com/moraxyc/deepseek-harness.nix)：DSH 的 Nix 打包与 aarch64 构建。
+- [NixKits](https://github.com/Kihara777/NixKits)：`dsh-nixos-shell` 及 DSH 的 NixOS 集成。
+- [Droidloom](https://github.com/denialwm/droidloom)、[Denial](https://github.com/denialwm/denial)、[denial-apps](https://github.com/denialwm/denial-apps)、[Phonewave](https://github.com/denialwm/phonewave)、[denial-gaming](https://github.com/denialwm/denial-gaming)：设备应用、启动器和应用负载。
+- [LucioLE](https://github.com/noctalia-dev/luciole) 与 [Noctalia](https://github.com/noctalia-dev/noctalia)：桌面组件与主题资源。
+- UMBRIEL 与 Noctalia：平板的桌面会话与主题资源。
+- 本地 `aohg-nixos`（dinit 配置仓库）：模块分层、启动清单、UMBRIEL/Noctalia 用户配置、持久化和打包约定。
+- Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296 以及 `pkgs/kernel/PATCHES.md` 中列出的上游工作。
+- [mobile-nixos](https://github.com/mobile-nixos/mobile-nixos)：Android 启动镜像路线的参考资料。
+
+完整的上游清单、许可证与设备限制见 `docs/legacy-README.md`。

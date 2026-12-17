@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库是单台 TB321FU 平板的 NixOS 配置。没有 `hosts/`，不要重新引入。动手前读 `README.md` 和 `docs/design.md`；只做任务要求内的改动。
+本仓库是单台 TB321FU 平板的 NixOS 配置。动手前读 `README.md` 和 `docs/design.md`；只做任务要求内的改动。
 
 ## 目录边界
 
@@ -23,7 +23,7 @@
 - 模块提供选项/实现，不默认替用户 enable；启动决定写 `user/config/startup/`。现有代码中若有历史自启用，改动时按此规则收敛。
 - `user/config` 的 `system/desktop/apps` 是配置值/导入入口，不要把这些值直接塞回模块。
 - `resources/` 只放静态文件；不要把 Nix 逻辑或个人配置放进去。
-- 不再创建 `hosts/`。flake 只构建 `nixosConfigurations.tb321fu`。
+- 仓库只维护这台平板，flake 构建 `nixosConfigurations.tb321fu`。
 - 内核输入由 `pkgs/kernel` 单独固定；不要在普通配置修改中改变内核源或重新引入内核重编。
 
 ## 私有配置与体积
@@ -50,16 +50,9 @@
 - 上游 CI 支持 `aarch64-linux`；构建验证使用 `.#packages.aarch64-linux.dsh`。
 - DSH 凭据和会话数据属于用户运行期数据，放 home/persistent，不入库。
 
-## Cachix
-
-- 目标公开 cache：`tb321fu`；只缓存内核和自建包，不缓存镜像。
-- 写入需要 GitHub secret `CACHIX_AUTH_TOKEN`。不要把 token、Cachix 登录凭据写入仓库；禁止用其他用户的缓存凭据。
-- 缓存尚未写入时，不要把 `resources/mihomo/config.yaml` 或其他私有材料当作缓存回退。
-- 修改缓存范围时同步 `.github/workflows/cachix.yml` 与 README。
-
 ## 编辑规则
 
 - 不重排、不批量格式化现有 Nix 文件；改动保持原有顺序与缩进。
 - 不顺手重构无关模块；不添加未要求的选项、注释或文件。
 - 新功能同时更新 README/设计文档；涉及隐私时检查 `.gitignore`。
-- 涉及镜像、内核、initrd、DSH、Cachix 的改动必须给出实际求值/构建验证结果；未验证的部分明确说明。
+- 涉及镜像、内核、initrd、DSH 的改动必须给出实际求值/构建验证结果；未验证的部分明确说明。

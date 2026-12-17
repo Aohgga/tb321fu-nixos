@@ -1,6 +1,6 @@
 ---
 name: tb321fu-nixos
-description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：修改 user/config 与 user/modules、精简 modules、资源/镜像/工具、DSH aarch64、Cachix、构建验证和 Git LFS 约束。
+description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：修改 user/config 与 user/modules、精简 modules、资源/镜像/工具、DSH aarch64、构建验证和 Git LFS 约束。
 ---
 
 # TB321FU 单平板配置维护
@@ -10,7 +10,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：修�
 - 只启动到 tty 的基础模块：`modules/{hardware,system}/`（hardware、btrfs、persistence、boot-slot、reboot）。
 - 桌面、主题、输入、应用、DSH、userland 等非核心模块：`user/modules/`。
 - 本机系统值：`user/config/{system,startup,desktop,apps}`；个人文件/home：`user/home/`。
-- 不再创建 `hosts/`；flake 只构建 `nixosConfigurations.tb321fu`。
+- 仓库只维护这台平板；flake 构建 `nixosConfigurations.tb321fu`。
 - `resources/` 是静态资源；`images/` 是镜像构建；`pkgs/` 是自建包。
 
 ## 私有配置
@@ -33,13 +33,6 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：修�
 - 使用 `pkgs/dsh.nix` 和固定输入 `deepseek-harness` / `nixkits`，保持宿主机同款 profile/bundles。
 - 验证 `.#packages.aarch64-linux.dsh`；上游 CI 构建 aarch64。
 - DSH 数据在 home/persistent，不入库。
-
-## Cachix
-
-- 公共 cache：`tb321fu`；只推内核和自建包，不推镜像。
-- 需要 GitHub secret `CACHIX_AUTH_TOKEN`；先创建同名 Cachix cache 和 token。
-- 当前未配置缓存公钥；创建后用 `cachix use tb321fu` 或把公钥加入 NixOS 配置。
-- 工作流：`.github/workflows/cachix.yml`。
 
 ## 常见坑
 

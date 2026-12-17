@@ -1,7 +1,6 @@
 # Repository layout
 
-This repository is a single-tablet NixOS configuration. There is no `hosts/`
-layer: the tablet is the only system, so the flake builds
+This repository is a single-tablet NixOS configuration. The flake builds
 `nixosConfigurations.tb321fu` directly from `user/`.
 
 - `user/config/system` — system values (account, hardware, filesystem,
