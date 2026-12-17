@@ -105,6 +105,7 @@
     luciole
     splayer-next
     git
+    git-lfs
     zen-browser
     neovim
     vim

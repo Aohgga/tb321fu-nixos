@@ -9,9 +9,20 @@
   # this lets them use NixOS's aarch64 binary cache instead of compiling
   # large C++/Flutter apps under qemu on the x86_64 build host.
   inputs.nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
+  # DSH is built for the tablet from the same pinned revision as the host
+  # configuration.  Its upstream CI builds aarch64-linux packages; keeping
+  # the pin here makes the tablet package reproducible.
+  inputs.deepseek-harness = {
+    url = "github:moraxyc/deepseek-harness.nix/d864658ffcbc2515dcb13e94bee0977ad198b8ba";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  inputs.nixkits = {
+    url = "github:Kihara777/NixKits/b9686774f6a5fa88e1efaf04d24ec7b194b4eaa9";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs, nixpkgs-unstable }:
+    { self, nixpkgs, nixpkgs-unstable, deepseek-harness, nixkits }:
     let
       hostSystem = "aarch64-linux";
       buildSystem = "x86_64-linux";
@@ -64,9 +75,15 @@
           ;
       };
 
+      dsh = import ./pkgs/dsh.nix {
+        pkgs = nixpkgs.legacyPackages.${hostSystem};
+        dshSrc = deepseek-harness;
+        nixkitsSrc = nixkits;
+      };
+
       nixos = nixpkgs.lib.nixosSystem {
         system = hostSystem;
-        specialArgs = { inherit tbKernel; };
+        specialArgs = { inherit tbKernel dsh; };
         modules = [
           ./user
           { nixpkgs.overlays = [ unstableAppsOverlay ]; }
@@ -99,6 +116,16 @@
         droidloom = import ./pkgs/droidloom { pkgs = nixpkgs.legacyPackages.${hostSystem}; };
         tb321fu-sensors = import ./pkgs/tb321fu-sensors { pkgs = nixpkgs.legacyPackages.${hostSystem}; };
         tb321fu-haptics = import ./pkgs/tb321fu-haptics { pkgs = nixpkgs.legacyPackages.${hostSystem}; };
+        dsh = dsh;
+        denial-steam = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/denial-steam { };
+        firmware = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/firmware { };
+        flclash = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/flclash { };
+        luciole = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/luciole { };
+        mouselook = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/mouselook { };
+        pingfang = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/pingfang { };
+        plymouth-theme = import ./pkgs/plymouth-theme { pkgs = nixpkgs.legacyPackages.${hostSystem}; };
+        steinerd-bridge = import ./pkgs/steinerd-bridge { pkgs = nixpkgs.legacyPackages.${hostSystem}; };
+        zen = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/zen/package.nix { };
       };
 
       nixosConfigurations.tb321fu = nixos;
