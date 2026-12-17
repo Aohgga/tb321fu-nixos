@@ -34,6 +34,12 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：修�
 - 验证 `.#packages.aarch64-linux.dsh`；上游 CI 构建 aarch64。
 - DSH 数据在 home/persistent，不入库。
 
+## 预编译内核
+
+- 只有 `prebuilt/kernel/` 是预编译缓存；不要放其他包。
+- 配置通过 `file:///etc/nixos/prebuilt/kernel` 使用，公钥在 `prebuilt-kernel.nix`。
+- 修改内核后重新生成并签名；私钥不入库。
+
 ## 常见坑
 
 - aarch64 包不能直接在 x86_64 上裸 `nix build`，会报 platform mismatch。

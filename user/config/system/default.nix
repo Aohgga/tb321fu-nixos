@@ -7,6 +7,7 @@
     ../../modules/hardware/tb321fu-userland.nix
     ../../../modules/system/tb321fu-boot-slot.nix
     ../../../modules/system/tb321fu-reboot.nix
+    ./prebuilt-kernel.nix
   ];
 
   system.stateVersion = "26.11";

@@ -53,6 +53,12 @@ TB321FU_NIX_STORE="$HOME/.cache/tb321fu-nixroot" ./tools/nix-aarch64.sh build \
 
 输出在 `images/out/`，不进 git。内核保持固定输入，修改平板常规配置不会触发内核重编。
 
+## 预编译内核
+
+仓库的 `prebuilt/kernel/` 是一个只包含内核的本地 Nix binary cache（普通 Git 文件，不占 Git LFS）。`user/config/system/prebuilt-kernel.nix` 把它作为 `file:///etc/nixos/prebuilt/kernel` 加入 substituter，并用 `tb321fu-kernel-1` 公钥校验。把仓库 clone 到 `/etc/nixos` 后，NixOS 构建会直接使用这个已编译内核，不会为了内核本身重新编译。
+
+缓存只包含内核，不含其他自建包、DSH 或 initrd 构建输入。更新内核或改动内核输入后，需要重新生成并签名 `prebuilt/kernel/`；签名私钥不提交进仓库。
+
 ## 平板
 
 先把仓库 clone 到平板的持久化 `/etc/nixos` 位置（仓库使用 Git LFS，见下）。平板当前配置已包含 `git-lfs`；首次 clone 前若还没有，可以用 `nix shell nixpkgs#git-lfs` 临时提供：
@@ -69,7 +75,7 @@ cd /etc/nixos && nix shell nixpkgs#git-lfs -c git lfs pull
 sudo nixos-rebuild switch --flake /etc/nixos#tb321fu
 ```
 
-`nixos-rebuild build` 不需要 root，`switch`/`boot`/`test` 需要 root。普通服务、用户、包和配置变更可在平板本地完成；修改 initrd 或内核仍需要外部构建，因为平板 store 没有完整 initrd 构建输入。启动菜单保留多个 generation；root wipe 会清理 root/home，persistent 数据在 `/persistent`。
+`nixos-rebuild build` 不需要 root，`switch`/`boot`/`test` 需要 root。普通服务、用户、包和配置变更可在平板本地完成；修改 initrd 仍需要外部构建或完整的 initrd 构建输入。启动菜单保留多个 generation；root wipe 会清理 root/home，persistent 数据在 `/persistent`。
 
 ## DSH
 

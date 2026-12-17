@@ -50,6 +50,13 @@
 - 上游 CI 支持 `aarch64-linux`；构建验证使用 `.#packages.aarch64-linux.dsh`。
 - DSH 凭据和会话数据属于用户运行期数据，放 home/persistent，不入库。
 
+## 预编译内核
+
+- `prebuilt/kernel/` 只放内核的本地 Nix binary cache；不要加入其他预编译包、DSH 或镜像。
+- `user/config/system/prebuilt-kernel.nix` 通过 `file:///etc/nixos/prebuilt/kernel` 使用它。
+- 内核或内核输入变化后重新生成缓存并签名；签名私钥不入库，公钥写进配置。
+- 缓存不包含 initrd 构建输入，修改 initrd 仍需外部构建。
+
 ## 编辑规则
 
 - 不重排、不批量格式化现有 Nix 文件；改动保持原有顺序与缩进。
