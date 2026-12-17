@@ -5,7 +5,7 @@
 { pkgs, ... }:
 
 let
-  bridge = import ../../../pkgs/steinerd-bridge { inherit pkgs; };
+  bridge = import ../../pkgs/steinerd-bridge { inherit pkgs; };
 in
 {
   # The NixOS D-Bus module owns /etc/dbus-1 as one generated tree;

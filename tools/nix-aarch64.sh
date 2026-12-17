@@ -12,7 +12,7 @@
 #     pkgsStatic.qemu-user if TB321FU_QEMU_STATIC is not set)
 #
 # Usage:
-#   tools/nix-aarch64.sh build .#packages.x86_64-linux.tb321fu-kernel
+#   tools/nix-aarch64.sh build ./user#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel
 #   TB321FU_NIX_STORE=... tools/nix-aarch64.sh build .#...
 set -euo pipefail
 

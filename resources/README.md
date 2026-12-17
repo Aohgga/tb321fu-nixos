@@ -1,6 +1,7 @@
 # 资产来源与校验值
 
-这些文件是构建和刷机所需的固定版本输入，已随项目保存。日期：2026-12-16。
+启动链、固件、内核补丁和硬件配置随项目保存；Droidloom/Denial/Denial 应用的
+Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.zst`。日期：2026-12-17。
 
 ## 启动链（GUF296/ubuntu-y700-build-ci）
 
@@ -42,19 +43,19 @@
 
 以下文件来自 armada commit `af373b1b0545ecb6796c0cba734429e7a71102f4`：
 
-- `hardware/ucm/`：`system_files/usr/share/alsa/ucm2/` 中 TB321FU 相关的
+- `user/resources/hardware/ucm/`：`system_files/usr/share/alsa/ucm2/` 中 TB321FU 相关的
   Qualcomm/codecs/conf.d 覆盖文件；
-- `hardware/wireplumber/51-lenovo-tb321fu-alsa.conf`；
-- `hardware/udev/`：TB321FU 触摸方向、DMA-heap、传感器 udev 规则。
+- `user/resources/hardware/wireplumber/51-lenovo-tb321fu-alsa.conf`；
+- `user/resources/hardware/udev/`：TB321FU 触摸方向、DMA-heap、传感器 udev 规则。
 
-## Denial（Arch aarch64 包）
+## Denial（官方 GitHub release）
 
-- 来源：<https://packages.denialwm.org/arch/aarch64/>
-- `denial/denial-0.7.3-aarch64.pkg.tar.zst`
+- 来源：<https://github.com/denialwm/denial/releases/tag/v0.7.3>
+- `denial-0.7.3-1-aarch64.pkg.tar.zst`
   - sha256：`b37ce8e7d8566b3e690037d99e7715d5fb6a9347daef5331ceaf6c57eb81bbb1`
-- `denial/denial-flutter-engine-1:0.7.3-1-aarch64.pkg.tar.zst`
-  - 项目文件名：`denial/denial-flutter-engine-0.7.3-aarch64.pkg.tar.zst`
+- `denial-flutter-engine-1.0.7.3-1-aarch64.pkg.tar.zst`
   - sha256：`d98d567775365f7ba2ff9100d6190668b864f1743233d4d1adb633bb042ab302`
+- 由 `user/pkgs/denial/default.nix` 通过 `fetchurl` 下载。
 
 ## Droidloom（GitHub release `packages`）
 
@@ -69,31 +70,33 @@
   - 未默认下载；`programs.droidloom.gapps = true` 时由 Nix `fetchurl`
     从同一个 release 获取，sha256
     `6c696d176776df9f0e726da087d27869e52c6748d437dcfc26452a91eaf0d688`。
+- 以上包由 `user/pkgs/droidloom/default.nix` 通过 `fetchurl` 下载，不在仓库中保存。
 
 ## 传感器与振动（GUF296）
 
-- `hardware/sensor-payload/`：来自
+- `user/resources/hardware/sensor-payload/`：来自
   <https://github.com/GUF296/tb321fu-sensor-debs> release
   `tb321fu-sensor-debs-20260627.1` 中的
   `tb321fu-sensor-debs_20260627.1_arm64.tar.gz`（包含 `qcom-sns-hexagonrpc`、
   `qcom-sns-iio-sensor-proxy`、`qcom-sns-libssc`、`tb321fu-sensors` 四个 deb）。
-- `hardware/haptics-payload/`：来自
+- `user/resources/hardware/haptics-payload/`：来自
   <https://github.com/GUF296/tb321fu-haptics-debs> release
   `tb321fu-haptics-debs-20260627.2`。
   只保留用户态脚本、测试工具与 udev 规则；7.1.1 的外置 `.ko` 不使用（内核驱动
   由 armada 内核提供）。
 
-## Denial 应用（denial-apps）
+## Denial 应用（denial-apps，官方包仓库）
 
-- 来源：<https://packages.denialwm.org/phone/aarch64/>，从 [denial-apps](https://github.com/denialwm/denial-apps) 2026-12-15 的 `r144` 构建。
-- `denial-app-calls-2026.12.15.r144-1-aarch64.pkg.tar.zst`
-  - sha256：`a1e9f79ddea0aba904f84d7f6a5ba8d782f00c2dbb1bc5b4af617003b4f8f441`
-- `denial-app-camera-2026.12.15.r144-1-aarch64.pkg.tar.zst`
-  - sha256：`108f45cb8308519138bac2455675e9dd134ec5222067c3f2b811b422701fda13`
-- `denial-app-messages-2026.12.15.r144-1-aarch64.pkg.tar.zst`
-  - sha256：`5c5b7cdb9f612a6cdf2d1968b0654b1e0d12d30f5d240655828bcec81c674308`
-- `denial-app-sensors-2026.12.15.r144-1-aarch64.pkg.tar.zst`
-  - sha256：`fbf977df858031d1e85442c7a23d0a5b5acc64da0dcd2af17dd7ed2dd49e4286`
+- 来源：<https://packages.denialwm.org/phone/aarch64/> 的 r179 构建。[denial-apps](https://github.com/denialwm/denial-apps) 的 GitHub 仓库没有发布 Arch 包资产，因此使用其官方包仓库。
+- `denial-app-calls-2026.12.17.r179-1-aarch64.pkg.tar.zst`
+  - sha256：`57793faf8776bf4c1b0c6b72314b7c49f72408f43b4c0ec2bacfef46073d75aa`
+- `denial-app-camera-2026.12.17.r179-1-aarch64.pkg.tar.zst`
+  - sha256：`18f6acb59a318ad864c3d6ea4501a6d91d4fd4a113929d6bf223f48401415f2d`
+- `denial-app-messages-2026.12.17.r179-1-aarch64.pkg.tar.zst`
+  - sha256：`8e3955a9f70da62e4eaef1f72408845404409b0f37ff47bef279590d8681ec1a`
+- `denial-app-sensors-2026.12.17.r179-1-aarch64.pkg.tar.zst`
+  - sha256：`5893ca4b28b83d138cb8602ddd17f8d0493b6859bd3bac2bbcd01c30758aeec8`
+- 由 `user/pkgs/denial-apps/default.nix` 通过 `fetchurl` 下载。
 - Settings 与 Polkit agent 由 Denial 自身的包提供，不在这四个包中。
 - 这些包是 Arch Linux ARM 二进制；calls/messages/camera/sensors 分别需要 Phonewave 的
   dmail/braun/steinerd 才能工作，当前镜像未安装 Phonewave 设备栈。

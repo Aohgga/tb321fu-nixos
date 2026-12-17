@@ -1,13 +1,10 @@
 { config, lib, pkgs, ... }:
 {
   imports = [
-    ../../../modules/hardware/tb321fu-hardware.nix
-    ../../../modules/system/tb321fu-btrfs.nix
-    ../../../modules/system/tb321fu-persistence.nix
+    ../../modules/system/tb321fu-persistence.nix
+    ../../modules/hardware/tb321fu-hardware-extras.nix
     ../../modules/hardware/tb321fu-userland.nix
-    ../../../modules/system/tb321fu-boot-slot.nix
-    ../../../modules/system/tb321fu-reboot.nix
-    ./prebuilt-kernel.nix
+    ./unstable-apps.nix
   ];
 
   system.stateVersion = "26.11";
@@ -15,7 +12,7 @@
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     (final: prev: {
-      zen-browser = final.callPackage ../../../pkgs/zen/package.nix { };
+      zen-browser = final.callPackage ../../pkgs/zen/package.nix { };
     })
   ];
   nix.settings.experimental-features = [
@@ -54,7 +51,7 @@
   };
 
   fonts.packages = with pkgs; [
-    (pkgs.callPackage ../../../pkgs/pingfang { })
+    (pkgs.callPackage ../../pkgs/pingfang { })
     inter
     maple-mono.NL-NF-CN-unhinted
     noto-fonts
@@ -106,7 +103,6 @@
     luciole
     splayer-next
     git
-    git-lfs
     zen-browser
     neovim
     vim

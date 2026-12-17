@@ -11,3 +11,4 @@ private/
 secrets/*
 !secrets/README.md
 resources/mihomo/config.yaml
+resources/**/*.pkg.tar.zst

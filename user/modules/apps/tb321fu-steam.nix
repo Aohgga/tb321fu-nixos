@@ -19,7 +19,7 @@ let
   imagePath = "${imageDir}/${imageName}";
   guestRoot = "/usr/share/guestos/fex-mesa";
 
-  steam = pkgs.callPackage ../../../pkgs/denial-steam { };
+  steam = pkgs.callPackage ../../pkgs/denial-steam { };
 
   # The gamescope session from nixpkgs normally launches nixpkgs' x86 Steam.
   # TB321FU uses the ARM64 Steam build with FEX instead, so keep the gamescope

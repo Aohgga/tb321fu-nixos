@@ -8,8 +8,8 @@
   ...
 }:
 let
-  sensors = import ../../../pkgs/tb321fu-sensors { inherit pkgs; };
-  haptics = import ../../../pkgs/tb321fu-haptics { inherit pkgs; };
+  sensors = import ../../pkgs/tb321fu-sensors { inherit pkgs; };
+  haptics = import ../../pkgs/tb321fu-haptics { inherit pkgs; };
 in
 {
   environment.systemPackages = [
@@ -25,7 +25,7 @@ in
     sensors
     haptics
   ];
-  services.udev.extraRules = builtins.readFile ../../../resources/hardware/udev/80-tb321fu-sensors.rules;
+  services.udev.extraRules = builtins.readFile ../../resources/hardware/udev/80-tb321fu-sensors.rules;
 
   systemd.services.qcom-sns-init = {
     description = "Initialize the TB321FU Qualcomm SNS sensor registry";

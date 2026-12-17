@@ -1,177 +1,188 @@
 # tb321fu-nixos
 
-Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。flake 提供 `nixosConfigurations.tb321fu`。
+Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。仓库分为两层：
 
-## 目录
+- **基础层**：不需要 flake，也不需要先有用户；只够把平板启动到 tty。基础层不能直接拿来登录使用。
+- **个人层**：在 `user/` 下定制定制，负责用户、桌面、应用、DSH、持久化和个人资源。个人层可以**使用 flake**，也可以**不使用 flake 而使用 channel**，由你选择。
 
-| 路径 | 内容 |
-|---|---|
-| `user/config/system/` | 本机的系统配置：账户、硬件值、引导/文件系统、Nix、语言、基础包 |
-| `user/config/startup/` | 启动清单：启用哪些服务和应用 |
-| `user/config/desktop/` | 显示、Greeter、输入、主题、XDG |
-| `user/config/apps/` | 应用配置入口 |
-| `user/modules/` | 非核心模块：桌面、主题、输入、应用、DSH、sensors/haptics |
-| `user/home/` | 用户个人配置与点文件（UMBRIEL/Noctalia） |
-| `modules/` | 只够启动到 tty 的精简基础系统：硬件、Btrfs、持久化、boot slot、reboot |
-| `resources/` | 固件、字体、运行资源、启动镜像资源 |
-| `prebuilt/` | 预编译内核的本地 Nix binary cache |
-| `images/` | super/Btrfs-root 镜像构建 |
-| `pkgs/` | 自建包、内核、DSH 包 |
-| `tools/` | 镜像/构建脚本 |
-| `secrets/`、`private/` | 私有材料；不纳入 git |
+## 推荐：让 AI 帮你安装
 
-边界规则：`modules/` 不放桌面、应用或用户偏好；桌面/应用等非系统模块放 `user/modules/`。`user/config/startup/` 是启用服务/应用的清单，模块本身不替用户决定启用什么。
+这个仓库的配置项较多。最省事的方式是让 AI 读仓库、问你几个选择，然后替你完成配置、制作镜像、刷入和首次验证。**任何能读写文件和执行命令的 AI 都可以使用**（DSH、Claude Code、Codex、IDE 内置 AI 等）；如果它不能执行命令，也可以让它给出逐步命令由你执行。
 
-## 预编译内核
-
-内核单独做成仓库内的本地 Nix binary cache，克隆仓库后不需要重新编译内核。
-
-### 缓存内容
-
-`prebuilt/kernel/` 只包含一个内核输出：
+把下面这段直接发给 AI：
 
 ```text
-prebuilt/kernel/
-├── nix-cache-info
-├── dg02m5zf5nq02f3cvhf6fw8p0xa92jai.narinfo
-└── nar/1lwcikmix4canraccww0rgjp3mf9z9w4sx650qqhcp7gw1m4hr3y.nar.xz
+请阅读本仓库的 README.md 和 AGENTS.md，帮我把这台 TB321FU 安装成我的系统。
+你可以负责全部步骤：检查环境、备份数据、询问我的定制选择、修改 user/ 配置、选择使用 flake 还是 channel、制作镜像、刷入，以及首次开机验证。
+开始前请一次问清我的用户名、密码、桌面/应用选择和是否使用 flake；如果我明确授权，你可以直接刷机。
+刷机前先核对设备型号和 boot slot；不要把密码、密钥、Wi-Fi 配置提交进仓库。
 ```
 
-对应 store path：
+AI 可以负责全部安装流程；仓库建议在清空 userdata、刷机这类不可逆操作前确认一次，除非你已经在提示词里明确授权它直接执行。AI 打不开文件或不能运行命令时，你应该让它先给出计划，再按它的命令操作。
 
-```text
-/nix/store/dg02m5zf5nq02f3cvhf6fw8p0xa92jai-linux-tb321fu-aarch64-unknown-linux-gnu-7.3.9
-```
+## 手动安装
 
-- 内核版本：7.3.9，目标架构 aarch64。
-- 该 store path 约 214 MiB，压缩后的 NAR 约 19 MB，因此是普通 Git 文件，不使用 Git LFS。
-- 缓存只包含内核包本身；不包含 `linux-modules-shrunk`、initrd 构建输入、其他自建包或 DSH。
-- 缓存签名密钥为 `tb321fu-kernel-1`。私钥不进入仓库。
+### 1. 准备
 
-### 自动使用方式
+- 一台 x86_64 Linux 构建机，安装支持 flakes 的 Nix；下文命令需要 `git`。
+- 一台 TB321FU；USB 线、`adb` 和 `fastboot`。
+- 平板 bootloader 已解锁；数据已备份。刷机会清空 userdata。
+- 制作镜像需要网络和较大磁盘空间；首次构建会比较久。
+- 如果使用 channel 方式，还需要在构建机上配置 `nixpkgs` 和 `nixpkgs-unstable` 两个 channel。
 
-`user/config/system/prebuilt-kernel.nix` 把缓存目录加入 substituter，并配置公钥：
-
-```nix
-nix.settings = {
-  substituters = lib.mkAfter [
-    "file:///etc/nixos/prebuilt/kernel"
-  ];
-  trusted-public-keys = lib.mkAfter [
-    "tb321fu-kernel-1:6kjLf6BQTIAcmp/R89N7WskUxwWD8QnNedZtjIxazqM="
-  ];
-};
-```
-
-仓库按前面的方式 clone 到 `/etc/nixos` 时，NixOS 构建会自动使用这个缓存，不需要额外命令。若仓库不在 `/etc/nixos`，需要同步修改该文件里的路径。
-
-### 验证
-
-在平板上可以直接确认缓存已经可读：
+### 2. 克隆仓库
 
 ```bash
-nix path-info --store file:///etc/nixos/prebuilt/kernel \
-  /nix/store/dg02m5zf5nq02f3cvhf6fw8p0xa92jai-linux-tb321fu-aarch64-unknown-linux-gnu-7.3.9
+git clone https://github.com/Aohgga/tb321fu-nixos.git
+cd tb321fu-nixos
 ```
 
-查看缓存文件：
+### 3. 改成自己的系统
+
+根目录的 `default.nix` 是基础层，不包含用户，不能直接使用；必须编辑 `user/` 下的个人配置后才会生成可用的系统。
+
+在 GitHub 上 fork 仓库并 clone 自己的 fork，或者直接修改本地仓库。要定制的入口：
+
+- `user/config/system/default.nix`：用户、密码、主机名、时区、语言、系统包、硬件值等。
+- `user/config/startup/`：启用哪些服务和应用。
+- `user/config/desktop/`、`user/home/`：UMBRIEL/Noctalia、输入法、主题和桌面点文件。
+- `user/modules/`：桌面、应用、个人硬件扩展等非基础模块。
+- `user/pkgs/`、`user/resources/`：个人包、个人静态资源。
+- `user/flake.nix`：选择 flake 时的个人入口，输入固定。
+- `user/default.nix`、`user/images.nix`：选择 channel 时的个人系统入口和镜像入口。
+
+`aohg` 这个用户名还出现在部分桌面、持久化、输入和应用模块里。最简单是保留用户名只改密码；如果要换用户名，全局搜索 `aohg` 并逐处修改，再构建验证。
+
+不要提交 Mihomo 配置、Wi-Fi 密码、密钥或真实登录凭据。基础层没有默认用户，也不包含 DSH、Noctalia、Denial、Droidloom 等个人内容；这些都在 `user/` 里。
+
+### 4. 制作镜像
+
+使用 flake 时，Nix 只能看到 git 可见的文件，先执行：
 
 ```bash
-cat prebuilt/kernel/nix-cache-info
-cat prebuilt/kernel/dg02m5zf5nq02f3cvhf6fw8p0xa92jai.narinfo
-```
-
-`narinfo` 中应包含 `Sig: tb321fu-kernel-1:...`。
-
-### 更新内核缓存
-
-修改内核源码、配置或补丁后，按以下流程重建缓存：
-
-```bash
-STORE="$HOME/.cache/tb321fu-nixroot"
-KEY="$HOME/.cache/tb321fu-kernel-key.sec"
-
-# 1. 编译内核输出（x86_64 宿主机交叉构建）
-KERNEL="$(nix --store "$STORE" build --no-link --print-out-paths \
-  .#packages.x86_64-linux.tb321fu-kernel)"
-
-# 2. 用现有私钥签名
-nix --store "$STORE" store sign --key-file "$KEY" "$KERNEL"
-
-# 3. 写入仓库内缓存
-nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
-```
-
-如果重新生成签名密钥，需要同时更新 `prebuilt-kernel.nix` 里的公钥；私钥不要提交。替换内核后，旧缓存文件应从 `prebuilt/kernel/` 移除，避免仓库同时保留多个内核。
-
-## 构建
-
-宿主机为 `x86_64-linux`，aarch64 构建通过 `tools/nix-aarch64.sh`（qemu + 私有 chroot store）完成。先让 Nix 看见新文件：
-
-```bash
-git add -N .
-
-# 检查私有文件、内核缓存和 flake 求值
-./tools/check.sh
-```
-
-其余自建包和 NixOS 系统按需构建；内核请优先使用上面的预编译缓存：
-
-```bash
-# NixOS 系统
-./tools/nix-aarch64.sh build --no-link --print-out-paths \
-  .#nixosConfigurations.tb321fu.config.system.build.toplevel
-
-# 镜像
+git add .
 ./tools/build-image.sh
 ```
 
-镜像输出在 `images/out/`，不进 git。
-
-## 平板
-
-把仓库 clone 到平板的持久化 `/etc/nixos` 位置。仓库中的 Droidloom 源包使用 Git LFS，clone 前需要 `git-lfs`；仓库配置已包含该包：
+不使用 flake 时，构建机需要先配置两个 channel：
 
 ```bash
-nix shell nixpkgs#git-lfs -c bash -c \
-  'git lfs install && git clone git@github.com:Aohgga/tb321fu-nixos.git /etc/nixos'
-cd /etc/nixos && nix shell nixpkgs#git-lfs -c git lfs pull
+sudo nix-channel --add https://channels.nixos.org/nixos-26.11/nixpkgs nixpkgs
+sudo nix-channel --add https://channels.nixos.org/nixpkgs-unstable/nixpkgs nixpkgs-unstable
+sudo nix-channel --update
+TB321FU_IMAGE_MODE=channel ./tools/build-image.sh
 ```
 
-本地 rebuild：
+脚本会生成：
+
+```text
+images/out/boot.img
+images/out/super.img
+images/out/rootfs.img
+images/out/flash.sh
+images/out/SHA256SUMS
+```
+
+内核已经预编译并随仓库提供，不需要先编译内核。首次构建会下载系统包和 Droidloom/Denial 官方包，耗时较长。使用 flake 时，修改后未加入 git 的新文件 Nix 看不到，因此构建前要 `git add .`。
+
+### 5. 刷入
+
+先备份数据并确认 bootloader 已解锁，然后：
 
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#tb321fu
+cd images/out
+./flash.sh
 ```
 
-`nixos-rebuild build` 不需要 root，`switch`/`boot`/`test` 需要 root。修改 initrd 仍需要外部构建或完整的 initrd 构建输入；预编译缓存只覆盖内核。启动菜单保留多个 generation；root wipe 会清理 root/home，persistent 数据在 `/persistent`。
+脚本会要求输入 `YES` 确认。它会选择当前 boot slot 刷入 `boot.img`，刷入 `super.img`，并用 `rootfs.img` 覆盖 `userdata`；**userdata 会被清空**。也可以按脚本末尾的提示手动使用 `adb`/`fastboot`。
 
-## DSH
+### 6. 首次使用
 
-DSH 定义在 `pkgs/dsh.nix`，使用固定输入；没有放进预编译内核缓存。安装后的命令为 `dsh`。
+1. 开机进入系统启动菜单，选择 NixOS。
+2. 第一次启动可能较慢；root/home 会被初始化，持久数据位于 `/persistent`。
+3. 登录界面默认使用 UMBRIEL；默认用户 `aohg`，默认密码 `nixos`。登录后尽快执行 `passwd` 改密码。
+4. 连接 Wi-Fi，检查网络和显示方向。
+5. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
+6. DSH 已安装，终端命令是 `dsh`。
+
+如果改过用户名或初始密码，请使用你自己的值。
+
+### 7. 之后修改系统
+
+仓库在平板上位于 `/etc/nixos` 时：
+
+```bash
+cd /etc/nixos
+git pull
+# 修改 user/ 下的配置
+```
+
+使用 flake 时：
+
+```bash
+git add .
+sudo nixos-rebuild switch --flake /etc/nixos/user#tb321fu
+```
+
+不使用 flake 时：
+
+```bash
+sudo nixos-rebuild switch -f /etc/nixos/user/default.nix
+```
+
+不想在平板上构建时，就修改构建机上的仓库，重新制作镜像并刷入。修改 initrd 仍需要构建机或完整的 initrd 构建输入；内核升级属于维护操作，见 `AGENTS.md`。
+
+## 预编译内核
+
+仓库自带一个已验证的预编译内核，放在 `prebuilt/kernel/`：
+
+- 内核版本 7.3.9，目标架构 aarch64。
+- 缓存约 19 MB；系统构建会自动使用它，普通用户不需要执行任何内核编译步骤。
+- 只包含内核本身，不包含内核模块、initrd 构建输入、DSH、Droidloom 或 Denial。
+- 更换内核源码、配置或补丁属于维护操作；具体流程放在 `AGENTS.md`。
+
+## 目录
+
+| 路径 | 用途 |
+|---|---|
+| `default.nix` | 基础层入口，不使用 flake，不含用户 |
+| `base/` | 基础系统配置和预编译内核设置 |
+| `modules/` | 基础模块：硬件、Btrfs、boot-slot、reboot |
+| `pkgs/` | 基础内核和固件 |
+| `resources/` | 基础启动资源和固件 |
+| `prebuilt/kernel/` | 预编译内核的本地 Nix 缓存 |
+| `images/` | super、rootfs 和启动镜像构建 |
+| `tools/` | 构建、检查和镜像脚本 |
+| `user/flake.nix` | 个人层的可选 flake 入口 |
+| `user/default.nix` | 个人层的 channel 系统入口 |
+| `user/images.nix` | 个人层的 channel 镜像入口 |
+| `user/config/` | 个人系统、启动、桌面和应用配置 |
+| `user/modules/` | 个人桌面、应用、硬件扩展和持久化模块 |
+| `user/home/` | UMBRIEL/Noctalia 的个人配置和点文件 |
+| `user/pkgs/` | 个人包，包括 DSH、Denial、Droidloom |
+| `user/resources/` | 个人字体、Mihomo 资源和硬件资源 |
+| `secrets/`、`private/` | 私有材料，不提交 |
+
+基础层没有默认用户，也没有 DSH、Noctalia 或桌面；这些内容必须由个人层引入。根目录不放 flake，flake 只在 `user/flake.nix`。
 
 ## 限制
 
-- `prebuilt/kernel/` 只有内核；不包含内核模块、initrd 构建输入、DSH、Droidloom、Denial 或其他自建包。
-- 修改 initrd 仍可能需要外部构建或完整的 initrd 构建输入；预编译内核不能替代 initrd 构建。
-- DSH 的完整 aarch64 构建尚未完成端到端验证，当前只已验证包求值。
-- `resources/` 中 Droidloom/Denial 的 `.pkg.tar.zst` 是构建这些应用的输入，不是预编译缓存；没有放进 `prebuilt/`。
-- 仓库中的 Droidloom 源包使用 Git LFS；首次 clone 必须安装 `git-lfs`。
-- 内核缓存按 `/etc/nixos/prebuilt/kernel` 配置；仓库放在其他位置时需要修改 `prebuilt-kernel.nix` 的 file URL。
+- 基础层不能直接使用；必须先完成个人定制。
+- 预编译缓存只有内核；其他自建包、DSH 和 initrd 构建输入仍需网络或本地构建。
+- Droidloom、Denial 和 Denial 应用的包在构建时从上游下载，首次构建需要网络。
+- DSH 的完整 aarch64 构建尚未完成端到端验证。
+- 修改 initrd 仍可能需要构建机和完整构建输入。
+- 刷机会擦除 userdata；首次刷入前务必解锁 bootloader 并备份。
 
 ## 私有配置
 
-Mihomo 的 `config.yaml` 不在仓库中，镜像只预置公开的 `GEOIP.metadb` 和 `GEOSITE.dat`。平板运行期配置位于：
+Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 
 ```text
 /persistent/var/lib/mihomo-config/config.yaml
 ```
 
-不要把代理节点、Wi-Fi 密码、密钥或 DSH 登录凭据提交到仓库。`secrets/`、`private/` 和 `resources/mihomo/config.yaml` 均被忽略。
-
-## Git LFS
-
-`resources/droidloom/droidloom-base-*.pkg.tar.zst` 超过 GitHub 普通文件限制，使用 Git LFS 存储。clone 前需安装 `git-lfs`，否则该文件是 LFS 指针，构建会失败。
+镜像只预置公开的 `GEOIP.metadb` 和 `GEOSITE.dat`。`secrets/`、`private/` 和 `user/resources/mihomo/config.yaml` 都不提交；代理节点、Wi-Fi 密码、密钥和 DSH 登录凭据也不要放进仓库。
 
 ## 参考项目与上游
 
@@ -179,4 +190,13 @@ Mihomo 的 `config.yaml` 不在仓库中，镜像只预置公开的 `GEOIP.metad
 - [Droidloom](https://github.com/denialwm/droidloom)、[Denial](https://github.com/denialwm/denial)、[denial-apps](https://github.com/denialwm/denial-apps)、[Phonewave](https://github.com/denialwm/phonewave)、[denial-gaming](https://github.com/denialwm/denial-gaming)：设备应用、启动器和应用负载。
 - Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296 以及 `pkgs/kernel/PATCHES.md` 中列出的上游工作。
 
-完整的上游清单、许可证与设备限制见 `docs/legacy-README.md`。
+完整的上游清单和许可证见 `docs/legacy-README.md`。
+
+## 维护
+
+普通用户不需要阅读以下文件。维护人员或 AI 在改系统、内核缓存、测试或发布前阅读：
+
+- `AGENTS.md`：维护规则、AI 安装流程、构建/测试、内核缓存维护、包来源和 AI 工作边界。
+- `docs/design.md`：系统结构和设计说明。
+- `skills/tb321fu-nixos/SKILL.md`：仓库级 AI skill。
+- `tools/check.sh`：自动检查脚本。

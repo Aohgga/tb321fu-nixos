@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   tbKernel,
@@ -24,20 +23,6 @@ let
     "qca/hmtbtfw20.tlv"
   ];
 
-  # The armada tree overlays TB321FU's ALSA UCM setup on the upstream
-  # alsa-ucm-conf. Rebuilding alsa-lib/alsa-ucm-conf through an overlay would
-  # change the hash of every audio package; instead combine the trees in a
-  # standalone directory and point ALSA_UCM_CONFIG_DIR at it.
-  ucm = pkgs.runCommand "tb321fu-alsa-ucm" { } ''
-    mkdir -p $out
-    cp -a ${pkgs.alsa-ucm-conf}/share/alsa/ucm2/. $out/
-    chmod -R u+w $out
-    cp -a ${../../resources/hardware/ucm}/. $out/
-  '';
-
-  wireplumberConfig = pkgs.writeTextDir
-    "share/wireplumber/wireplumber.conf.d/51-lenovo-tb321fu-alsa.conf"
-    (builtins.readFile ../../resources/hardware/wireplumber/51-lenovo-tb321fu-alsa.conf);
 in
 {
   boot.kernelPackages = pkgs.linuxPackagesFor tbKernel;
@@ -47,24 +32,6 @@ in
   # The armada config is a phone/tablet config and intentionally lacks some
   # x86/legacy modules in NixOS' default initrd list (e.g. ata_piix).
   boot.initrd.allowMissingModules = true;
-
-  # Audio: TB321FU UCM and the PipeWire/WirePlumber buffer tuning from the
-  # armada hardware bring-up.
-  environment.sessionVariables.ALSA_CONFIG_UCM2 = "${ucm}";
-  systemd.user.services.wireplumber.environment.ALSA_CONFIG_UCM2 = "${ucm}";
-  services.pipewire.wireplumber.configPackages = [ wireplumberConfig ];
-
-  # Touchscreen orientation and the DMA-heap uaccess rule used by the
-  # camera stack. Rules that depend on Armada-only services (sensors, USB host,
-  # charging, Legion G9) are intentionally not installed yet.
-  services.udev.extraRules = lib.concatStringsSep "\n" [
-    (builtins.readFile ../../resources/hardware/udev/90-lenovo-tb321fu-touch.rules)
-    (builtins.readFile ../../resources/hardware/udev/70-dma-heap-uaccess.rules)
-    ''
-      ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="ktz8866-backlight", RUN+="${pkgs.coreutils}/bin/chown root:video /sys/class/backlight/%k/brightness"
-      ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="ktz8866-backlight", RUN+="${pkgs.coreutils}/bin/chmod 0664 /sys/class/backlight/%k/brightness"
-    ''
-  ];
 
   # The boot chain (GUF296 GRUB/FAT template on super, rootfs on userdata)
   # provides root=PARTLABEL=userdata in the GRUB command line. ext4 is built

@@ -1,1 +1,0 @@
-resources/droidloom/droidloom-base-*.pkg.tar.zst filter=lfs diff=lfs merge=lfs -text

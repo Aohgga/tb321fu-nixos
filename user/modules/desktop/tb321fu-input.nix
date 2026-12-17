@@ -11,7 +11,7 @@
 }:
 
 let
-  mouselook = pkgs.callPackage ../../../pkgs/mouselook { };
+  mouselook = pkgs.callPackage ../../pkgs/mouselook { };
 in
 {
   hardware.uinput.enable = true;

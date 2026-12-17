@@ -1,6 +1,6 @@
 # NixOS integration for Denial, adapted from denialwm/denial's
 # nix/module.nix (GPL-3.0-or-later). Unlike upstream, the package is the
-# aarch64 Arch package repacked in pkgs/denial.
+# aarch64 Arch package repacked in user/pkgs/denial.
 {
   config,
   lib,
@@ -16,7 +16,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = import ../../../pkgs/denial { inherit pkgs; };
+      default = import ../../pkgs/denial { inherit pkgs; };
       defaultText = lib.literalExpression "tb321fu pkgs.denial";
       description = "Denial package to install.";
     };

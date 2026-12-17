@@ -1,0 +1,3 @@
+# Lenovo TB321FU: leave the raw NT36523 touch coordinates alone.  KWin and
+# Denial/Smithay both map touch through the output transform; the old
+# gamescope calibration matrix made both compositors rotate touch twice.
