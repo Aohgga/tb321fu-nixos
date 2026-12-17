@@ -1,0 +1,130 @@
+# NixOS integration for Droidloom, adapted from denialwm/droidloom's nixos
+# branch (packaging/nixos/module.nix, GPL-3.0-or-later). The package here is
+# the aarch64 Arch package set repacked in pkgs/droidloom.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.programs.droidloom;
+  package = import ../../../pkgs/droidloom {
+    inherit pkgs;
+    inherit (cfg) gapps;
+  };
+in
+{
+  options.programs.droidloom = {
+    enable = lib.mkEnableOption "Droidloom, Android applications in native Wayland windows";
+    gapps = lib.mkEnableOption "Google apps, chosen before Android first starts";
+  };
+
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages = [
+      package
+      pkgs.android-tools
+      pkgs.e2fsprogs
+      pkgs.iproute2
+      pkgs.iptables
+      pkgs.nftables
+    ];
+    systemd.packages = [ package ];
+    services.udev.packages = [ package ];
+    security.polkit.enable = true;
+    services.pipewire.enable = lib.mkDefault true;
+
+    # Droidloom expects these fixed paths. /usr/lib/droidloom is also created
+    # by the rootfs image builder so the bind mount has a mountpoint at boot.
+    systemd.mounts = [
+      {
+        what = "${package}/lib/droidloom";
+        where = "/usr/lib/droidloom";
+        type = "none";
+        options = "bind,ro";
+        wantedBy = [ "local-fs.target" ];
+        mountConfig.LazyUnmount = true;
+      }
+    ];
+    systemd.tmpfiles.rules = [
+      "d /usr/lib/droidloom 0755 root root -"
+      # Denial's native Settings probes the FHS unit path to decide whether
+      # Droidloom is installed.  NixOS's systemd.packages puts the same unit
+      # under /etc/systemd/user; expose a symlink at the expected path too.
+      "d /usr/lib/systemd/user 0755 root root -"
+      "L+ /usr/lib/systemd/user/droidloom.service - - - - ${package}/share/systemd/user/droidloom.service"
+      "L+ /usr/share/droidloom - - - - ${package}/share/droidloom"
+    ]
+    ++ map (name: "L+ /usr/bin/${name} - - - - ${package}/bin/${name}") [
+      "droidloom-applications"
+      "droidloom-supervisor"
+      "droidloom-wayland"
+      "droidloomctl"
+    ];
+
+    # The user unit is linked by Droidloom's first-run setup
+    # (`droidloomctl start`), not started for every user/greeter session.
+    systemd.user.services.droidloom = {
+      enableDefaultPath = false;
+      restartIfChanged = false;
+      # The greeter has its own user manager; this unit is only for nixos.
+      unitConfig.ConditionUser = "1000";
+    };
+    systemd.services.droidloomd = {
+      path = [ "/run/current-system/sw" ];
+      restartIfChanged = false;
+    };
+
+    # Droidloom's first start needs /etc/droidloom and root-owned Android data.
+    # Upstream asks the desktop user to run `droidloomctl start`, which uses
+    # pkexec for this; create the same setup non-interactively on first boot so
+    # a freshly flashed image is already installed.
+    systemd.services.droidloom-setup = {
+      description = "First-run Droidloom configuration";
+      wantedBy = [ "multi-user.target" ];
+      after = [
+        "local-fs.target"
+        "usr-lib-droidloom.mount"
+        "dev-dri-renderD128.device"
+        "systemd-udev-settle.service"
+      ];
+      wants = [
+        "usr-lib-droidloom.mount"
+        "dev-dri-renderD128.device"
+        "systemd-udev-settle.service"
+      ];
+      path = [
+        "/run/current-system/sw"
+        package
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        # The GPU is not always probed when multi-user.target starts.  The
+        # helper's --gpu auto otherwise reports "found: none" and leaves no
+        # cell.json.  Wait briefly for /dev/dri/renderD128 as well.
+        ExecStartPre = pkgs.writeShellScript "droidloom-wait-gpu" ''
+          i=0
+          while [ "$i" -lt 120 ]; do
+            [ -e /dev/dri/renderD128 ] && exit 0
+            ${pkgs.coreutils}/bin/sleep 1
+            i=$((i + 1))
+          done
+          exit 0
+        '';
+      };
+      # The NixOS user is dynamically allocated, so config.users.users.aohg.uid
+      # is null at evaluation time. Resolve the UID at runtime; otherwise the
+      # generated --uid argument is empty and the helper exits with
+      # "invalid value '' for '--uid <UID>'".
+      script = ''
+        uid="$(id -u aohg)"
+        export PKEXEC_UID="$uid" SUDO_UID="$uid"
+        if [ ! -e /etc/droidloom/cell.json ]; then
+          "${package}/lib/droidloom/droidloom-package-helper" setup \
+            --uid "$uid" --gpu auto
+        fi
+      '';
+    };
+  };
+}

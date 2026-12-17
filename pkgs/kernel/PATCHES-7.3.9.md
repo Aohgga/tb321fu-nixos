@@ -1,0 +1,52 @@
+# Linux 7.3.9 patch set for TB321FU
+
+The active kernel is upstream Linux **7.3.9** (`cdn.kernel.org`) plus the
+eleven grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
+patches are a TB321FU-only rebase of the `armada-tb321fu` 7.2.6 series
+(`enij90/armada-tb321fu`, commit
+`af373b1b0545ecb6796c0cba734429e7a71102f4`), merged with the 7.3.9 tree.
+
+The old 7.2.6 series (`patches/`, `series`, `series.clean`, `PATCHES.md`)
+is kept unchanged for reference and is not used by the build.
+
+## Groups
+
+| Patch | Contents |
+| --- | --- |
+| `0001-drm-display.patch` | MSM display, DSI, DPU, panel and DRM helper changes, including the TB321FU BOE/CSOT NT36523 panel, touch panel support and display stability fixes; external-DP controller core is the 7.3.9 upstream driver |
+| `0002-audio.patch` | AW882xx speaker amplifiers, WCD939x/SoundWire/HPH PCM, AudioReach TDM and secondary-TDM support, q6apm/q6prm fixes |
+| `0003-input-haptics-light-backlight.patch` | Novatek NT36523 touchscreen, AW86937 haptics, KTZ8866 backlight, TB321FU ambient light sensor |
+| `0004-media-camera.patch` | WL2868C regulator, GC13A0/Y700 SmartSens/OV13B10 sensors and CAMSS fixes |
+| `0005-usb-typec.patch` | PS5169 redriver, UCSI/GLINK, DWC3 and alt-mode fixes |
+| `0006-wireless-bluetooth.patch` | ath12k WCN7850 fixes and Wi-Fi/Bluetooth MAC from the SoC serial |
+| `0007-power-regulator-thermal-rtc.patch` | battmgr charging/current properties, RPMh regulator and tsens fixes |
+| `0008-platform-clk-bus.patch` | SM8650 GCC/PCIe, UFS, power-domain, soundwire and interconnect fixes |
+| `0009-arm64-core-compat.patch` | arm64 unaligned-atomics and compat-input support used by x86/FEX user space |
+| `0010-dts.patch` | SM8650/SM8550/SM8450 DTSI prerequisites |
+| `0011-bindings-docs.patch` | GCC DT binding updates needed by the DTS patches |
+
+The two TB321FU DTS files (`dts/sm8650-lenovo-tb321fu.dts` and its CSOT
+overlay) are installed by `pkgs/kernel/default.nix`, not carried as patches.
+
+## Deliberately not carried from the armada 7.2.6 series
+
+- Board, panel, touchscreen, gamepad, haptic, audio-codec and camera support
+  for other handhelds (SM8250, SM8750, SM7750, AYN/AYANEO/KONKR/Retroid/etc.).
+  Most of those patches were unrelated to TB321FU and were removed before the
+  rebase.
+- Armada's experimental external-DP HDR, DSC, YCbCr and DP-to-HDMI converter
+  handling.  The DP controller/display core comes from upstream 7.3.9; only
+  shared DRM/HDMI-audio helper pieces that survived the merge are present.
+  The DPU's armada DP DSC/YCbCr call sites are kept compiling through
+  `msm_drv.h` stubs that report those features unavailable.
+- Armada's 7.3 backports that are already in 7.3.9, and upstream UFS fixes
+  that 7.3.9 already contains.
+
+The kernel configuration is generated on 7.3.9 with:
+`make ARCH=arm64 defconfig` followed by
+`scripts/kconfig/merge_config.sh .config .../config.overrides` and
+`make olddefconfig`.
+
+The port's config overrides additionally set `CONFIG_DEBUG_INFO_NONE=y`
+(full DWARF made the 16 GiB build host run out of memory and swap heavily)
+and disable the unrelated large `DRM_NOUVEAU`, `MLX4` and `MLX5` drivers.

@@ -1,0 +1,94 @@
+{ pkgs, gapps ? false }:
+
+let
+  inherit (pkgs) lib;
+
+  baseArchive = ../../resources/droidloom/droidloom-base-0.1.0-49-aarch64.pkg.tar.zst;
+  runtimeArchive = ../../resources/droidloom/droidloom-runtime-0.1.0-66-aarch64.pkg.tar.zst;
+  imageArchive = ../../resources/droidloom/droidloom-image-0.1.0-66-aarch64.pkg.tar.zst;
+
+  # AArch64 Google apps package from the same upstream release (49 is the
+  # aarch64 base/gapps generation; runtime and image are 66).
+  gappsArchive = pkgs.fetchurl {
+    url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-gapps-4.9.20260513-49-aarch64.pkg.tar.zst";
+    hash = "sha256-bGltF2d2358Ocm2gh9J4aeUsZ0jUN9z8JkUqkerw1og=";
+  };
+in
+pkgs.stdenvNoCC.mkDerivation {
+  pname = "droidloom";
+  version = "0.1.0-66";
+  dontUnpack = true;
+  dontStrip = true;
+  dontPatchELF = true;
+  dontPatchShebangs = true;
+  dontAutoPatchelf = true;
+
+  # Upstream currently publishes the NixOS flake only for x86_64, while the
+  # Arch Linux ARM packages are available for aarch64. Repackage that set for
+  # NixOS. The base package is 0.1.0-49 for aarch64; image/runtime are -66.
+  nativeBuildInputs = with pkgs; [
+    libarchive
+    autoPatchelfHook
+  ];
+
+  buildInputs = with pkgs; [
+    glib
+    libdrm
+    libgbm
+    libgcc
+    libxkbcommon
+    mesa
+    pipewire
+    polkit
+    systemd
+    vulkan-loader
+    wayland
+  ];
+  runtimeDependencies = with pkgs; [
+    vulkan-loader
+    wayland
+  ];
+
+  installPhase = ''
+    runHook preInstall
+
+    mkdir -p $out
+    for archive in ${baseArchive} ${runtimeArchive} ${imageArchive} ${
+      lib.optionalString gapps "${gappsArchive}"
+    }; do
+      ${pkgs.libarchive}/bin/bsdtar -xf "$archive" -C $out --strip-components=1 usr
+    done
+    chmod -R u+w $out
+
+    rm -rf $out/share/libalpm
+
+    # The service units assume an FHS /usr layout. Point the host executables
+    # at the store; Droidloom's own /usr/lib/droidloom and /usr/share/droidloom
+    # mounts are set up by modules/droidloom.nix.
+    # /usr/bin/env is used by the optional before-start ExecStartPre.  Map it
+    # to coreutils before the generic /usr/bin/ rewrite, otherwise it becomes
+    # $out/bin/env (which does not exist) and systemd logs status=203/EXEC.
+    sed -i "s|/usr/bin/env|${pkgs.coreutils}/bin/env|g; s|/usr/bin/systemctl|${pkgs.systemd}/bin/systemctl|g; s|/usr/bin/|$out/bin/|g" \
+      $out/lib/systemd/*/*.service
+
+    runHook postInstall
+  '';
+
+  postFixup = ''
+    autoPatchelf $out/bin $out/lib/droidloom/droidloom-package-helper
+  '';
+
+  preFixup = ''
+    export PYTHONPATH="${
+      pkgs.python3.withPackages (ps: [ ps.pyelftools ])
+    }/lib/python${pkgs.lib.versions.majorMinor pkgs.python3.version}/site-packages"
+  '';
+
+  meta = {
+    description = "Droidloom: Android apps in native Wayland windows";
+    homepage = "https://github.com/denialwm/droidloom";
+    license = lib.licenses.gpl3Plus;
+    platforms = [ "aarch64-linux" ];
+    mainProgram = "droidloomctl";
+  };
+}

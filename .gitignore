@@ -1,0 +1,13 @@
+result
+result-*
+*.qcow2
+images/*.img
+images/out/
+images/out-backup-*/
+
+# Private runtime configuration: never commit proxy profiles, keys, or
+# machine-specific network credentials.
+private/
+secrets/*
+!secrets/README.md
+resources/mihomo/config.yaml
