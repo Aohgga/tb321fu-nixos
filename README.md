@@ -110,6 +110,9 @@ nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
 
 ```bash
 git add -N .
+
+# 检查私有文件、内核缓存和 flake 求值
+./tools/check.sh
 ```
 
 其余自建包和 NixOS 系统按需构建；内核请优先使用上面的预编译缓存：
@@ -146,6 +149,15 @@ sudo nixos-rebuild switch --flake /etc/nixos#tb321fu
 ## DSH
 
 DSH 定义在 `pkgs/dsh.nix`，使用固定输入；没有放进预编译内核缓存。安装后的命令为 `dsh`。
+
+## 限制
+
+- `prebuilt/kernel/` 只有内核；不包含内核模块、initrd 构建输入、DSH、Droidloom、Denial 或其他自建包。
+- 修改 initrd 仍可能需要外部构建或完整的 initrd 构建输入；预编译内核不能替代 initrd 构建。
+- DSH 的完整 aarch64 构建尚未完成端到端验证，当前只已验证包求值。
+- `resources/` 中 Droidloom/Denial 的 `.pkg.tar.zst` 是构建这些应用的输入，不是预编译缓存；没有放进 `prebuilt/`。
+- 仓库中的 Droidloom 源包使用 Git LFS；首次 clone 必须安装 `git-lfs`。
+- 内核缓存按 `/etc/nixos/prebuilt/kernel` 配置；仓库放在其他位置时需要修改 `prebuilt-kernel.nix` 的 file URL。
 
 ## 私有配置
 

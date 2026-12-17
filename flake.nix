@@ -122,7 +122,6 @@
         dsh = dsh;
         denial-steam = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/denial-steam { };
         firmware = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/firmware { };
-        flclash = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/flclash { };
         luciole = unstablePkgs.luciole;
         mouselook = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/mouselook { };
         pingfang = nixpkgs.legacyPackages.${hostSystem}.callPackage ./pkgs/pingfang { };

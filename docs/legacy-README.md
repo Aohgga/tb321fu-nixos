@@ -87,7 +87,7 @@ armada 7.2.6 补丁仍保留在 `pkgs/kernel/patches/` 作参考，但不参与�
   不影响 NixOS 基本启动）；NixOS 以 `CONFIG_BINFMT_ELF=y` 等基本要求运行。
 - 默认镜像启用了 SSH 密码登录，且默认账号密码已知。首次启动后请修改密码、
   删除 SSH 访问或重新构建关闭 SSH。
-- 专有固件（Lenovo/Qualcomm）随镜像分发，来源与校验值见 `assets/README.md`。
+- 专有固件（Lenovo/Qualcomm）随镜像分发，来源与校验值见 `resources/README.md`。
 
 ## 安装后与原 Android 的关系
 
@@ -255,7 +255,7 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
 - `pkgs/firmware/`、`pkgs/tb321fu-sensors/`、`pkgs/tb321fu-haptics/`：设备固件/用户态包；
 - `modules/`：NixOS 模块（硬件、Denial、Droidloom、传感器/振动）；
 - `images/`：rootfs、super、boot 镜像与 `flash.sh`；
-- `assets/`：上游二进制/固件/配置的本地副本（见 `assets/README.md`）；
+- `resources/`：上游二进制/固件/配置的本地副本（见 `resources/README.md`）；
 - `tools/`：x86_64 上构建 aarch64 的辅助脚本。
 
 ## 上游与许可

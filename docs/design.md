@@ -74,6 +74,12 @@ user/config/
 
 模块负责实现和选项；本机具体值和启用状态仍回到 `user/config/`。
 
+`user/modules/desktop/tb321fu-umbriel.nix` 是这台平板的 UMBRIEL/Noctalia
+集成：Greeter 和默认会话、显示输出与旋转、输入、主题、用户 home 下的
+默认文件以及 UMBRIEL/Noctalia 的启动缓存。它不是 UMBRIEL 包的重打包；
+UMBRIEL 包来自 `nixpkgs-unstable` 的 `programs.umbriel`，本模块负责本机
+配置和用户文件安装。
+
 ### 个人配置：`user/home/`
 
 `user/home/` 放用户个人文件与点文件，目前包括 UMBRIEL/Noctalia 的配置资源。它们由桌面模块安装到 `aohg` 用户目录；系统选项不应直接写进这些个人文件。
