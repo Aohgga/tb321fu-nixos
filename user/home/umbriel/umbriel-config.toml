@@ -63,7 +63,7 @@ SDL_VIDEODRIVER = "wayland"
 
 [general]
 attach_modal_dialogs = false
-autostart = ["echo 'Xft.dpi:192' | xrdb -merge"]
+autostart = ["echo 'Xft.dpi:192' | xrdb -merge", "antimicrox --tray --eventgen uinput"]
 focus_on_activate = false
 honor_restored_maximize = false
 mod_key = "Super"
