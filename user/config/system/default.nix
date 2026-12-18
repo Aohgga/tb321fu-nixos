@@ -21,6 +21,7 @@
     "nix-command"
     "flakes"
   ];
+  nix.settings.use-xdg-base-directories = true;
 
   hardware.enableRedistributableFirmware = true;
   hardware.graphics.enable = true;
@@ -84,7 +85,6 @@
 
   users.users.aohg = {
     isNormalUser = true;
-    description = "TB321FU user";
     initialPassword = "nixos";
     extraGroups = [
       "wheel"

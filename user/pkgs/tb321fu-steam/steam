@@ -5,12 +5,31 @@
 # Steam Runtime into Steam/runtime-libs.
 #   DENIAL_STEAM_BETA=1 steam   installs the public beta instead
 root=${XDG_DATA_HOME:-$HOME/.local/share}/Steam
-bootstrap=/usr/lib/denial-steam/steam-bootstrap
+bootstrap=/usr/lib/tb321fu-steam/steam-bootstrap
+log=${XDG_STATE_HOME:-$HOME/.local/state}/tb321fu-steam/steam-bootstrap.log
+mkdir -p "${log%/*}"
+: > "$log"
 
 tell() {
 	echo "steam: $1" >&2
 	command -v notify-send >/dev/null && notify-send -a Steam -i steam Steam "$1" 2>/dev/null
 	return 0
+}
+
+run_bootstrap() {
+	statusfile=$(mktemp)
+	{
+		"$bootstrap" "$@" 2>&1
+		printf '%s\n' "$?" > "$statusfile"
+	} | tee -a "$log"
+	status=$(cat "$statusfile")
+	rm -f "$statusfile"
+	return "$status"
+}
+
+failed() {
+	detail=$(tail -n 1 "$log" 2>/dev/null)
+	tell "$1${detail:+: $detail} (log: $log)"
 }
 
 if [ "$(getconf PAGESIZE)" != 4096 ]; then
@@ -20,10 +39,16 @@ fi
 
 if [ ! -x "$root/steamrtarm64/steam" ]; then
 	tell "Installing Valve's Steam client (about 500 MB). It opens when done."
-	"$bootstrap" client "$root" || { tell "Installing Valve's Steam client failed."; exit 1; }
+	if ! run_bootstrap client "$root"; then
+		failed "Installing Valve's Steam client failed"
+		exit 1
+	fi
 fi
 if [ ! -e "$root/runtime-libs/libgtk-x11-2.0.so.0" ]; then
-	"$bootstrap" runtime-libs "$root" || { tell "Fetching Steam's GTK 2 libraries failed."; exit 1; }
+	if ! run_bootstrap runtime-libs "$root"; then
+		failed "Fetching Steam's GTK 2 libraries failed"
+		exit 1
+	fi
 fi
 
 # The links Valve's steam.sh makes. sdk32 and sdk64 hold the x86 steamclient

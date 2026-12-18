@@ -10,16 +10,17 @@ itself up to date.
 """
 import hashlib
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
-import urllib.request
 import zipfile
 
 CLIENT = "https://client-update.fastly.steamstatic.com/"
-RUNTIME = ("https://repo.steampowered.com/steamrt3c/images/"
-           "latest-steam-client-general-availability/")
+RUNTIME_IMAGES = "https://repo.steampowered.com/steamrt3c/images/"
+RUNTIME = RUNTIME_IMAGES + "latest-steam-client-general-availability/"
 RUNTIME_TAR = "com.valvesoftware.SteamRuntime.Platform-arm64-steamrt3c-runtime.tar.gz"
 # What the client's main binary links and Arch Linux ARM lacks: GTK 2 and
 # the tray (ayatana-appindicator, dbusmenu). Each with its .so links.
@@ -28,15 +29,95 @@ RUNTIME_LIBS = ("libgtk-x11-2.0.so", "libgdk-x11-2.0.so",
                 "libayatana-indicator.so", "libdbusmenu-glib.so",
                 "libdbusmenu-gtk.so")
 CHUNK = 1 << 20
+CURL = [
+    "curl", "-fsSL", "-A", "tb321fu-steam",
+    "--retry", "10", "--retry-delay", "5", "--retry-all-errors",
+    "--connect-timeout", "60",
+]
+DOWNLOAD_ATTEMPTS = 3
+RUNTIME_VERSION_RE = re.compile(r"Index of /steamrt3c/images/([^/]+)/")
 
 
 def say(text):
     print(f"steam: {text}", file=sys.stderr, flush=True)
 
 
-def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "denial-steam"})
-    return urllib.request.urlopen(request, timeout=60)
+def curl_bytes(url):
+    result = subprocess.run(
+        CURL + ["--max-time", "300", url],
+        capture_output=True,
+    )
+    if result.returncode:
+        lines = result.stderr.decode(errors="replace").strip().splitlines()
+        detail = lines[-1] if lines else f"curl exited {result.returncode}"
+        raise SystemExit(f"steam: fetching {url} failed: {detail}")
+    return result.stdout
+
+
+def runtime_base():
+    """The unversioned image URL can serve a stale CDN copy of SHA256SUMS.
+    Resolve the current image directory and use its own manifest and files."""
+    listing = curl_bytes(RUNTIME).decode(errors="replace")
+    match = RUNTIME_VERSION_RE.search(listing)
+    if not match:
+        say("could not resolve the versioned Steam Runtime image; using latest")
+        return RUNTIME
+    base = f"{RUNTIME_IMAGES}{match.group(1)}/"
+    say(f"using Steam Runtime image {match.group(1)}")
+    return base
+
+
+def file_digest(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        while chunk := source.read(CHUNK):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def matches(path, sha256, size=None):
+    if not os.path.isfile(path):
+        return False
+    try:
+        if size is not None and os.path.getsize(path) != int(size):
+            return False
+        return file_digest(path) == sha256.lower()
+    except OSError:
+        return False
+
+
+def download(url, path, sha256, size=None):
+    """Download with resumable retries, then check Valve's hash and size."""
+    last_error = "no download attempted"
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        if matches(path, sha256, size):
+            return
+        if (os.path.exists(path) and size is not None
+                and os.path.getsize(path) > int(size)):
+            os.unlink(path)
+        say(f"{os.path.basename(path)}: download attempt "
+            f"{attempt}/{DOWNLOAD_ATTEMPTS}")
+        result = subprocess.run(
+            CURL + [
+                "--speed-time", "300",
+                "--speed-limit", "1024",
+                "-C", "-",
+                "-o", path,
+                url,
+            ]
+        )
+        if result.returncode == 0:
+            if matches(path, sha256, size):
+                return
+            last_error = f"{url}: SHA-256 or size differs from Valve's manifest"
+            say(last_error + "; removing the partial file")
+            os.unlink(path)
+        else:
+            last_error = f"{url}: curl exited {result.returncode}"
+            say(last_error)
+            if result.returncode in (33, 36) and os.path.exists(path):
+                os.unlink(path)
+    raise SystemExit(f"steam: {last_error}")
 
 
 def parse_vdf(text):
@@ -74,18 +155,6 @@ def parse_vdf(text):
     return stack[0]
 
 
-def download(url, path, sha256, size=None):
-    digest = hashlib.sha256()
-    with fetch(url) as response, open(path, "wb") as out:
-        while chunk := response.read(CHUNK):
-            digest.update(chunk)
-            out.write(chunk)
-    if digest.hexdigest() != sha256.lower():
-        raise SystemExit(f"steam: {url}: SHA-256 differs from Valve's manifest")
-    if size is not None and os.path.getsize(path) != int(size):
-        raise SystemExit(f"steam: {url}: size differs from Valve's manifest")
-
-
 def extract_client_zip(path, root):
     """Valve's zips name folders with backslashes and carry no Unix modes:
     turn the separators around, then 755 for programs, 644 for the rest."""
@@ -113,8 +182,7 @@ def extract_client_zip(path, root):
 def install_client(root):
     beta = os.environ.get("DENIAL_STEAM_BETA") == "1"
     name = "steam_client_publicbeta_linuxarm64" if beta else "steam_client_linuxarm64"
-    with fetch(CLIENT + name) as response:
-        manifest = parse_vdf(response.read().decode())["linuxarm64"]
+    manifest = parse_vdf(curl_bytes(CLIENT + name).decode())["linuxarm64"]
     # Platform-independent parts and the arm64 client; the other arm64
     # components come with the client's first self-update.
     components = {key: value for key, value in manifest.items()
@@ -124,7 +192,7 @@ def install_client(root):
     say(f"installing Valve's client {manifest.get('version')} into {root} "
         f"({total // 1000000} MB to download)")
     os.makedirs(root, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=root, prefix=".denial-steam-") as tmp:
+    with tempfile.TemporaryDirectory(dir=root, prefix=".tb321fu-steam-") as tmp:
         for key, component in sorted(components.items()):
             path = os.path.join(tmp, component["file"])
             say(f"  {key}")
@@ -136,53 +204,41 @@ def install_client(root):
         raise SystemExit("steam: Valve's manifest brought no steamrtarm64/steam")
 
 
-class HashingReader:
-    def __init__(self, raw):
-        self.raw, self.digest = raw, hashlib.sha256()
-
-    def read(self, size=-1):
-        data = self.raw.read(size)
-        self.digest.update(data)
-        return data
-
-
 def install_runtime_libs(root):
-    """The runtime tarball is 125 MB: read it as a stream, keep only the
-    libraries, and move them in only when the whole stream matches."""
-    with fetch(RUNTIME + "SHA256SUMS") as response:
-        sums = dict(reversed(line.split(maxsplit=1))
-                    for line in response.read().decode().splitlines() if line.strip())
+    """The runtime tarball is 125 MB: download it resumably, verify it, then
+    keep only the libraries and move them in."""
+    base = runtime_base()
+    sums = dict(reversed(line.split(maxsplit=1))
+                for line in curl_bytes(base + "SHA256SUMS").decode().splitlines()
+                if line.strip())
     sha256 = sums.get("*" + RUNTIME_TAR) or sums.get(RUNTIME_TAR)
     if not sha256:
         raise SystemExit(f"steam: {RUNTIME_TAR} is not in Valve's SHA256SUMS")
     say("fetching GTK 2 and the tray libraries from Valve's arm64 Steam Runtime (125 MB)")
     final = os.path.join(root, "runtime-libs")
     os.makedirs(root, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=root, prefix=".denial-steam-") as tmp:
-        with fetch(RUNTIME + RUNTIME_TAR) as response:
-            reader = HashingReader(response)
-            with tarfile.open(fileobj=reader, mode="r|gz") as archive:
-                for member in archive:
-                    name = member.name.removeprefix("./")
-                    folder, base = os.path.split(name)
-                    if folder != "files/lib/aarch64-linux-gnu" or not base.startswith(RUNTIME_LIBS):
-                        continue
-                    target = os.path.join(tmp, base)
-                    if member.issym() and "/" not in member.linkname:
-                        os.symlink(member.linkname, target)
-                    elif member.isfile():
-                        with archive.extractfile(member) as src, open(target, "wb") as dst:
-                            shutil.copyfileobj(src, dst, CHUNK)
-                        os.chmod(target, 0o644)
-            while reader.read(CHUNK):
-                pass
-        if reader.digest.hexdigest() != sha256:
-            raise SystemExit(f"steam: {RUNTIME_TAR}: SHA-256 differs from Valve's SHA256SUMS")
+    partial = os.path.join(root, f".tb321fu-steam-runtime-{sha256[:16]}.tar.gz.part")
+    download(base + RUNTIME_TAR, partial, sha256)
+    with tempfile.TemporaryDirectory(dir=root, prefix=".tb321fu-steam-") as tmp:
+        with tarfile.open(partial, mode="r:gz") as archive:
+            for member in archive:
+                name = member.name.removeprefix("./")
+                folder, base = os.path.split(name)
+                if folder != "files/lib/aarch64-linux-gnu" or not base.startswith(RUNTIME_LIBS):
+                    continue
+                target = os.path.join(tmp, base)
+                if member.issym() and "/" not in member.linkname:
+                    os.symlink(member.linkname, target)
+                elif member.isfile():
+                    with archive.extractfile(member) as src, open(target, "wb") as dst:
+                        shutil.copyfileobj(src, dst, CHUNK)
+                    os.chmod(target, 0o644)
         if not os.path.exists(os.path.join(tmp, "libgtk-x11-2.0.so.0")):
             raise SystemExit(f"steam: {RUNTIME_TAR} holds no libgtk-x11-2.0.so.0")
         os.makedirs(final, exist_ok=True)
         for name in os.listdir(tmp):
             os.replace(os.path.join(tmp, name), os.path.join(final, name))
+    os.unlink(partial)
 
 
 def main():

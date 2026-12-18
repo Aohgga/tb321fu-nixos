@@ -103,6 +103,7 @@ let
       dirOwner=$3
       dirMode=$4
       migrate=''${5:-0}
+      allowTrash=''${6:-0}
 
       if [ ! -d "$src" ]; then
         if [ "$migrate" = 1 ] && [ -d "$dst" ]; then
@@ -117,7 +118,11 @@ let
 
       mkdir -p "$dst"
       if ! mountpoint_present "$dst"; then
-        mount --bind "$src" "$dst"
+        if [ "$allowTrash" = 1 ]; then
+          mount --bind -o x-gvfs-trash "$src" "$dst"
+        else
+          mount --bind "$src" "$dst"
+        fi
       fi
     }
 
@@ -161,7 +166,9 @@ let
       case "$p" in
         .ssh|.gnupg) mode=0700 ;;
       esac
-      bind_dir "$homePersist/$p" "$home/$p" "$homeOwner" "$mode" 1
+      # x-gvfs-trash lets the file manager move files in persistent home
+      # directories to Trash, matching the aohg-nixos impermanence setup.
+      bind_dir "$homePersist/$p" "$home/$p" "$homeOwner" "$mode" 1 1
     done
 
     for p in "''${homeFiles[@]}"; do

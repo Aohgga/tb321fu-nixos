@@ -15,18 +15,18 @@ let
   '';
 
   files = pkgs.stdenvNoCC.mkDerivation {
-    pname = "denial-steam-files";
+    pname = "tb321fu-steam-files";
     version = "1";
     src = ./.;
     installPhase = ''
       install -Dm755 steam "$out/bin/steam"
-      install -Dm755 steam-bootstrap "$out/lib/denial-steam/steam-bootstrap"
+      install -Dm755 steam-bootstrap "$out/lib/tb321fu-steam/steam-bootstrap"
       install -Dm644 steam.desktop "$out/share/applications/steam.desktop"
     '';
   };
 in
 pkgs.buildFHSEnv {
-  pname = "denial-steam";
+  pname = "tb321fu-steam";
   version = "1";
   executableName = "steam";
 
@@ -117,7 +117,7 @@ pkgs.buildFHSEnv {
   '';
 
   # Steam downloads its own runtime; run the launcher script installed from
-  # denial-steam-files above.
+  # tb321fu-steam-files above.
   runScript = "/usr/bin/steam";
 
   # Steam's FEX compatibility tool looks for the x86 root at this host path.
