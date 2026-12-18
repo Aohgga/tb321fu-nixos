@@ -88,15 +88,15 @@ Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.
 
 ## Denial 应用（denial-apps，官方包仓库）
 
-- 来源：<https://packages.denialwm.org/phone/aarch64/> 的 r179 构建。[denial-apps](https://github.com/denialwm/denial-apps) 的 GitHub 仓库没有发布 Arch 包资产，因此使用其官方包仓库。
-- `denial-app-calls-2026.12.17.r179-1-aarch64.pkg.tar.zst`
-  - sha256：`57793faf8776bf4c1b0c6b72314b7c49f72408f43b4c0ec2bacfef46073d75aa`
-- `denial-app-camera-2026.12.17.r179-1-aarch64.pkg.tar.zst`
-  - sha256：`18f6acb59a318ad864c3d6ea4501a6d91d4fd4a113929d6bf223f48401415f2d`
-- `denial-app-messages-2026.12.17.r179-1-aarch64.pkg.tar.zst`
-  - sha256：`8e3955a9f70da62e4eaef1f72408845404409b0f37ff47bef279590d8681ec1a`
-- `denial-app-sensors-2026.12.17.r179-1-aarch64.pkg.tar.zst`
-  - sha256：`5893ca4b28b83d138cb8602ddd17f8d0493b6859bd3bac2bbcd01c30758aeec8`
+- 来源：<https://packages.denialwm.org/phone/aarch64/> 的 r183 构建。[denial-apps](https://github.com/denialwm/denial-apps) 的 GitHub 仓库没有发布 Arch 包资产，因此使用其官方包仓库。
+- `denial-app-calls-2026.12.18.r183-1-aarch64.pkg.tar.zst`
+  - sha256：`1297c094d414a00bb602fa338bdc04f4c1404f4fdf08f90e207461e8ebf54dd9`
+- `denial-app-camera-2026.12.18.r183-1-aarch64.pkg.tar.zst`
+  - sha256：`574171a292111efb99a3671450d6534272c6131afc3e0dcbd555db04de049140`
+- `denial-app-messages-2026.12.18.r183-1-aarch64.pkg.tar.zst`
+  - sha256：`bd102481c02dc44e3a957ace863a097b9c4e329973ccec6eccbb39f7d085b5c5`
+- `denial-app-sensors-2026.12.18.r183-1-aarch64.pkg.tar.zst`
+  - sha256：`7c62400b4a791b88abe5cef35962eb383356ff2242fa84da12bc26a2f29b9a45`
 - 由 `user/pkgs/denial-apps/default.nix` 通过 `fetchurl` 下载。
 - Settings 与 Polkit agent 由 Denial 自身的包提供，不在这四个包中。
 - 这些包是 Arch Linux ARM 二进制；calls/messages/camera/sensors 分别需要 Phonewave 的

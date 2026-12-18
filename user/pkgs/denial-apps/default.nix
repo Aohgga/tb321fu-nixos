@@ -24,26 +24,26 @@ let
   # package repository is the upstream binary source.
   sources = [
     (pkgs.fetchurl {
-      url = "https://packages.denialwm.org/phone/aarch64/denial-app-calls-2026.12.17.r179-1-aarch64.pkg.tar.zst";
-      hash = "sha256-V3k/r4d2v0wbDGtyMUt8SfckCPQ7TA7Cus/vRgc9dao=";
+      url = "https://packages.denialwm.org/phone/aarch64/denial-app-calls-2026.12.18.r183-1-aarch64.pkg.tar.zst";
+      hash = "sha256-EpfAlNQUoAu2Avozi9wE9MFAT0/fCPkOIHRh6Ov1Tdk=";
     })
     (pkgs.fetchurl {
-      url = "https://packages.denialwm.org/phone/aarch64/denial-app-camera-2026.12.17.r179-1-aarch64.pkg.tar.zst";
-      hash = "sha256-GPastZoxithkw9bqRQGm2R1P1KETkp1r8iP0hAFBXy0=";
+      url = "https://packages.denialwm.org/phone/aarch64/denial-app-camera-2026.12.18.r183-1-aarch64.pkg.tar.zst";
+      hash = "sha256-V0FxopIRHvuZo2cUNZTQnLGExr8Pg3L1VXbBN4EkUA=";
     })
     (pkgs.fetchurl {
-      url = "https://packages.denialwm.org/phone/aarch64/denial-app-messages-2026.12.17.r179-1-aarch64.pkg.tar.zst";
-      hash = "sha256-jjlVqfcNpi5OrvH3JAiEVARAmw83/0e+8nlZDYaB7Bo=";
+      url = "https://packages.denialwm.org/phone/aarch64/denial-app-messages-2026.12.18.r183-1-aarch64.pkg.tar.zst";
+      hash = "sha256-vRAkgcAtxE46lXrOhjoJe5xOMplzzOxuzLs599CFtcU=";
     })
     (pkgs.fetchurl {
-      url = "https://packages.denialwm.org/phone/aarch64/denial-app-sensors-2026.12.17.r179-1-aarch64.pkg.tar.zst";
-      hash = "sha256-WJPKSyi4PROMuGAt3Rf40Ek7aFm9O6wrvNAcMHWK7sg=";
+      url = "https://packages.denialwm.org/phone/aarch64/denial-app-sensors-2026.12.18.r183-1-aarch64.pkg.tar.zst";
+      hash = "sha256-fGJAC0p5G4ir5c7zWWLrODNW/yJC+oTaErwmovKbmkU=";
     })
   ];
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "denial-apps";
-  version = "2026.12.17.r179";
+  version = "2026.12.18.r183";
   dontUnpack = true;
   dontStrip = true;
 
