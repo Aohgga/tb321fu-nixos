@@ -29,7 +29,7 @@ let
     })
     (pkgs.fetchurl {
       url = "https://packages.denialwm.org/phone/aarch64/denial-app-camera-2026.12.18.r183-1-aarch64.pkg.tar.zst";
-      hash = "sha256-V0FxopIRHvuZo2cUNZTQnLGExr8Pg3L1VXbBN4EkUA=";
+      hash = "sha256-V0FxopIRHvuZo2cUUNZTQnLGExr8Pg3L1VXbBN4EkUA=";
     })
     (pkgs.fetchurl {
       url = "https://packages.denialwm.org/phone/aarch64/denial-app-messages-2026.12.18.r183-1-aarch64.pkg.tar.zst";
