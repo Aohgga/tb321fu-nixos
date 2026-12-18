@@ -9,6 +9,7 @@
 
   system.stateVersion = "26.11";
   networking.hostName = "tb321fu";
+  programs.nano.enable = false;
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     (final: prev: {
