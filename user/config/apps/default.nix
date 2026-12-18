@@ -8,6 +8,5 @@
     ../../modules/apps/tb321fu-flatpak.nix
     ../../modules/apps/tb321fu-steam.nix
     ../../modules/apps/tb321fu-mihomo.nix
-    ../../modules/apps/dsh.nix
   ];
 }
