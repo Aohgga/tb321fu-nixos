@@ -1,0 +1,176 @@
+config_version = 20
+
+[bar.default]
+border_width = 1.0
+capsule_radius = 8
+center = [ "bar", "wallpaper" ]
+contact_shadow = true
+end = [
+    "tray",
+    "notifications",
+    "clipboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "control-center",
+    "clock"
+]
+margin_edge = 10
+margin_ends = 10
+padding = 8
+position = "left"
+start = [ "launcher", "workspaces", "Up", "Down", "Left", "Right", "Kitty", "Keyboard", "Close" ]
+thickness = 49
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@DSI-1" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DSI-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 640.0
+    cy = 618.0
+    output = "DSI-1"
+    placement_height = 800.0
+    placement_width = 1280.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DSI-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[osd]
+background_opacity = 0.5999999865889549
+offset_y = 20
+position = "bottom_center"
+
+[plugins]
+enabled = [ "noctalia/umbriel-companion" ]
+
+[shell]
+font_family = "PingFang SC"
+launch_apps_as_systemd_services = true
+password_style = "random"
+polkit_agent = true
+umbriel_audio_provider_enabled = true
+umbriel_overview_close_on_launch_enabled = true
+umbriel_overview_type_to_launch_enabled = true
+
+    [shell.launcher]
+    categories = false
+    layout = "simple"
+
+    [shell.panel]
+    control_center_placement = "floating"
+    open_near_click_control_center = true
+    session_placement = "floating"
+    session_position = "center"
+    transparency_mode = "glass"
+    wallpaper_placement = "floating"
+
+[theme]
+builtin = "Noctalia"
+community_palette = "Oxocarbon"
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+[widget.Close]
+capsule = true
+glyph = "close"
+type = "custom_button"
+
+    [widget.Close.actions]
+    left = "exec umbriel msg window-close"
+
+[widget.Down]
+capsule = true
+glyph = "arrow-down"
+type = "custom_button"
+
+    [widget.Down.actions]
+    left = "exec umbriel msg workspace-next"
+
+[widget.Kitty]
+capsule = true
+glyph = "cat"
+type = "custom_button"
+
+    [widget.Kitty.actions]
+    left = "exec kitty"
+
+[widget.Left]
+capsule = true
+glyph = "arrow-left"
+type = "custom_button"
+
+    [widget.Left.actions]
+    left = "exec umbriel msg window-focus-left"
+
+[widget.Right]
+capsule = true
+glyph = "arrow-right"
+type = "custom_button"
+
+    [widget.Right.actions]
+    left = "exec umbriel msg window-focus-right"
+
+[widget.Up]
+capsule = true
+glyph = "arrow-up"
+type = "custom_button"
+
+    [widget.Up.actions]
+    left = "exec umbriel msg workspace-previous"
+
+[widget.bar]
+capsule = true
+type = "noctalia/umbriel-companion:bar"
+
+[widget.clipboard]
+capsule = true
+
+[widget.clock]
+capsule = true
+capsule_radius = 8
+
+[widget.launcher]
+capsule = true
+
+[widget.wallpaper]
+capsule = true
+
+[widget.workspaces]
+style = "minimal"
+
+
+[widget.Keyboard]
+capsule = true
+glyph = "keyboard"
+type = "custom_button"
+
+    [widget.Keyboard.actions]
+    left = "exec /run/current-system/sw/bin/squeekboard-toggle"

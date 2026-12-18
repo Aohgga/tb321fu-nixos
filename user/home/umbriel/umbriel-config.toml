@@ -63,7 +63,7 @@ SDL_VIDEODRIVER = "wayland"
 
 [general]
 attach_modal_dialogs = false
-autostart = ["echo 'Xft.dpi:192' | xrdb -merge", "wvkbd-mobintl --hidden"]
+autostart = ["echo 'Xft.dpi:192' | xrdb -merge"]
 focus_on_activate = false
 honor_restored_maximize = false
 mod_key = "Super"
@@ -80,7 +80,7 @@ delay_ms = 500
 enabled = false
 
 [hot_corners.bottom_right]
-action = "spawn wvkbd-toggle"
+action = "spawn squeekboard-toggle"
 delay_ms = 400
 enabled = true
 
@@ -203,7 +203,7 @@ tap_and_drag = true
 "Mod+L" = "window-focus-right"
 "Mod+Left" = "window-focus-left"
 "Mod+Minus" = "window-modify-primary-extent -0.1"
-"Mod+Alt+K" = "spawn wvkbd-toggle"
+"Mod+Alt+K" = "spawn squeekboard-toggle"
 "Mod+MouseMiddle" = "layout-scroll-drag"
 "Mod+O" = "workspace-next"
 "Mod+Page_Down" = "workspace-next"

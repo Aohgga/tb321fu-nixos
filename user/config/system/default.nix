@@ -10,6 +10,7 @@
   system.stateVersion = "26.11";
   networking.hostName = "tb321fu";
   programs.nano.enable = false;
+  programs.fish.enable = true;
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     (final: prev: {
@@ -100,6 +101,7 @@
     xdg-user-dirs
     gsettings-desktop-schemas
     kitty
+    fish
     bibata-cursors
     yazi
     fastfetch

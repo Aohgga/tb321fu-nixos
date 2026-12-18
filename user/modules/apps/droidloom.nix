@@ -93,16 +93,14 @@ in
     systemd.services.droidloom-setup = {
       description = "Droidloom package setup and configuration";
       wantedBy = [ "multi-user.target" ];
-      before = [ "greetd.service" ];
+      before = [ "display-manager.service" ];
       after = [
         "local-fs.target"
         "usr-lib-droidloom.mount"
-        "dev-dri-renderD128.device"
         "systemd-udev-settle.service"
       ];
       wants = [
         "usr-lib-droidloom.mount"
-        "dev-dri-renderD128.device"
         "systemd-udev-settle.service"
       ];
       path = [

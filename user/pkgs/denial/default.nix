@@ -81,6 +81,10 @@ pkgs.stdenvNoCC.mkDerivation {
     # Desktop files and application entries.
     sed -i "s|/usr/bin/denial-session|$out/bin/denial-session|g" \
       $out/share/wayland-sessions/denial.desktop
+    # The display manager autologins this session, so use Denial's native
+    # startup lock (docs/SESSION_STARTUP.md) instead of leaving it unlocked.
+    sed -i "s|^Exec=$out/bin/denial-session|Exec=$out/bin/denial-session --start-locked|" \
+      $out/share/wayland-sessions/denial.desktop
     sed -i "s|/usr/lib/denial-apps/settings|$out/lib/denial-apps/settings|g" \
       $out/share/applications/*.desktop
 

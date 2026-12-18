@@ -29,17 +29,42 @@ let
     })
     (lib.filesystem.listFilesRecursive nvimSrc);
 
-  # wvkbd is the on-screen keyboard.  Noctalia only uses the virtual-keyboard
-  # protocol for paste shortcuts; it does not ship a full on-screen keyboard.
-  wvkbdToggle = pkgs.writeShellScriptBin "wvkbd-toggle" ''
-    if ${pkgs.procps}/bin/pgrep -x wvkbd-mobintl >/dev/null 2>&1; then
-      ${pkgs.procps}/bin/pkill -34 -x wvkbd-mobintl
+  # Squeekboard is started on demand so Fcitx5 stays the session's input
+  # method. The installed terminal layout keeps Ctrl/Alt/Shift available.
+  squeekboardToggle = pkgs.writeShellScriptBin "squeekboard-toggle" ''
+    set -eu
+    busctl=${pkgs.systemd}/bin/busctl
+    systemctl=${pkgs.systemd}/bin/systemctl
+    grep=${pkgs.gnugrep}/bin/grep
+
+    export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -z "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+    fi
+
+    if ! "$busctl" --user list --no-legend --no-pager 2>/dev/null \
+      | "$grep" -q '^sm\.puri\.OSK0 '; then
+      "$systemctl" --user start squeekboard.service
+      i=0
+      while [ "$i" -lt 50 ]; do
+        "$busctl" --user list --no-legend --no-pager 2>/dev/null \
+          | "$grep" -q '^sm\.puri\.OSK0 ' && break
+        ${pkgs.coreutils}/bin/sleep 0.1
+        i=$((i + 1))
+      done
+    fi
+
+    if "$busctl" --user get-property sm.puri.OSK0 /sm/puri/OSK0 \
+      sm.puri.OSK0 Visible 2>/dev/null | "$grep" -q '^b true$'; then
+      "$busctl" --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 \
+        SetVisible b false
     else
-      ${pkgs.util-linux}/bin/setsid ${pkgs.wvkbd}/bin/wvkbd-mobintl >/dev/null 2>&1 &
+      "$busctl" --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 \
+        SetVisible b true
     fi
   '';
 
-  wvkbdDesktop = pkgs.writeTextFile {
+  squeekboardDesktop = pkgs.writeTextFile {
     name = "on-screen-keyboard";
     destination = "/share/applications/on-screen-keyboard.desktop";
     text = ''
@@ -47,8 +72,8 @@ let
       Type=Application
       Name=On-Screen Keyboard
       Name[zh_CN]=屏幕键盘
-      Comment=Toggle the wvkbd on-screen keyboard
-      Exec=${wvkbdToggle}/bin/wvkbd-toggle
+      Comment=Toggle the Squeekboard on-screen keyboard
+      Exec=${squeekboardToggle}/bin/squeekboard-toggle
       Icon=input-keyboard
       Categories=Utility;
     '';
@@ -66,6 +91,8 @@ let
     ".config/noctalia/templates/fcitx5-mellow"
     ".config/gtk-3.0"
     ".config/gtk-4.0"
+    ".config/kitty"
+    ".config/fastfetch"
     ".config/fcitx5"
     ".config/fcitx5/conf"
     ".cache"
@@ -74,6 +101,8 @@ let
     ".local"
     ".local/share"
     ".local/share/color-schemes"
+    ".local/share/squeekboard"
+    ".local/share/squeekboard/keyboards"
     ".local/share/fcitx5"
     ".local/share/fcitx5/themes"
     ".local/share/fcitx5/themes/noctalia-mellow"
@@ -83,6 +112,22 @@ let
   ];
 
   homeFiles = [
+    {
+      path = ".config/fastfetch/config.jsonc";
+      source = "${umbrielSrc}/fastfetch/config.jsonc";
+    }
+    {
+      path = ".config/kitty/kitty.conf";
+      source = "${umbrielSrc}/kitty.conf";
+    }
+    {
+      path = ".local/share/squeekboard/keyboards/us_wide.yaml";
+      source = "${umbrielSrc}/squeekboard/us_wide.yaml";
+    }
+    {
+      path = ".local/state/noctalia/settings.toml";
+      source = "${umbrielSrc}/noctalia-settings.toml";
+    }
     {
       path = ".config/umbriel/config.toml";
       source = "${umbrielSrc}/umbriel-config.toml";
@@ -205,50 +250,30 @@ in
       systemd.enable = true;
     };
 
-    # No initial_session: boot stops at Noctalia Greeter and the session is
-    # chosen manually.  UMBRIEL and Denial are both available.
-    services.displayManager.noctalia-greeter = {
-      enable = true;
-      package = pkgs.noctalia-greeter;
-      # Keep the greeter pinned to the internal panel.  The greeter only maps
-      # the cursor to an output when a preferred output is configured; that
-      # mapping is what makes wlroots apply DSI-1's 270-degree transform to
-      # absolute touch events.  Without it the UI is rotated but touch stays
-      # at 0 degrees (and taps land on the wrong session/controls).
-      passwordlessSyncUsers = [ userName ];
-      settings = {
-        session.default = "umbriel";
-        user.default = userName;
-        output = {
-          name = "DSI-1";
-          use_synced_settings = false;
-          transforms = "DSI-1:270";
-          scales = "DSI-1:2";
-        };
+    # Started on demand from the Noctalia button; keep Fcitx5 as the input
+    # method and avoid starting Squeekboard in a Denial session.
+    systemd.user.services.squeekboard = {
+      description = "Squeekboard on-screen keyboard";
+      partOf = [ "graphical-session.target" ];
+      unitConfig.ConditionEnvironment = "XDG_CURRENT_DESKTOP=umbriel";
+      serviceConfig = {
+        ExecStart = "${pkgs.squeekboard}/bin/squeekboard";
+        Restart = "on-failure";
+        RestartSec = "1s";
       };
     };
 
-    # While the Greeter is being brought up on the new boot layout, do not
-    # restart it in a tight loop: a failing Greeter on tty1 makes the other
-    # VTs unusable for debugging.  Re-enable automatic restart after the
-    # Greeter has been verified.
-    services.greetd.restart = lib.mkForce false;
-    systemd.services.greetd = {
-      unitConfig.StartLimitIntervalSec = 0;
-      serviceConfig.RestartSec = 1;
-    };
-
     environment.systemPackages = [
-      pkgs.wvkbd
-      wvkbdToggle
-      wvkbdDesktop
+      pkgs.squeekboard
+      squeekboardToggle
+      squeekboardDesktop
       pkgs.playerctl
     ];
 
     systemd.services.tb321fu-home-files = {
       description = "Seed Umbriel/Noctalia home configuration";
       wantedBy = [ "multi-user.target" ];
-      before = [ "greetd.service" ];
+      before = [ "display-manager.service" ];
       after = [ "local-fs.target" ];
       path = [ pkgs.coreutils ];
       serviceConfig = {

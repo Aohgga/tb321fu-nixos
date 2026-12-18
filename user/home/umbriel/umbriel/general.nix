@@ -6,7 +6,6 @@
     general = {
       autostart = [
         "echo 'Xft.dpi:192' | xrdb -merge"
-        "${pkgs.wvkbd}/bin/wvkbd-mobintl --hidden"
       ];
       mod_key = "Super";
       xwayland = true;
@@ -34,7 +33,7 @@
         enabled = false;
       };
       bottom_right = {
-        action = "spawn wvkbd-toggle";
+        action = "spawn squeekboard-toggle";
         delay_ms = 400;
         enabled = true;
       };

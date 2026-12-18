@@ -4,7 +4,7 @@
   systemd.services.tb321fu-xdg-user-dirs = {
     description = "Create XDG user directories";
     wantedBy = [ "multi-user.target" ];
-    before = [ "greetd.service" ];
+    before = [ "display-manager.service" ];
     serviceConfig.Type = "oneshot";
     serviceConfig.RemainAfterExit = true;
     path = [ pkgs.coreutils ];

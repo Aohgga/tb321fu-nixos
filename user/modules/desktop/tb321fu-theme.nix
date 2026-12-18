@@ -4,8 +4,8 @@
 # qtengine + darkly and read Noctalia's KColorScheme output.  The custom GTK,
 # UMBRIEL, Fcitx5 and Zen templates are configured by tb321fu-umbriel.nix.
 # The Qt/GTK environment variables go through pam_env as well as the NixOS
-# session environment because greetd starts Denial directly and does not read
-# /etc/profile.
+# session environment because the display manager starts the session directly
+# and does not read /etc/profile.
 {
   config,
   lib,
@@ -129,8 +129,7 @@ in
   ];
 
   # NixOS 26.11 has no security.pam.environment option.  environment.sessionVariables
-  # reaches the greetd session on this image (the existing
-  # DENIAL_NO_HARDWARE_CURSOR value proves it), so keep all desktop variables there.
+  # reaches the display-manager session on this image, so keep all desktop variables there.
   environment.sessionVariables = {
     GTK3_MODULES = "${pkgs.kdePackages.kde-gtk-config}/lib/gtk-3.0/modules/libcolorreload-gtk-module.so";
     GTK_USE_PORTAL = "1";

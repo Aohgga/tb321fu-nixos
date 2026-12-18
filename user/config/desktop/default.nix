@@ -2,6 +2,7 @@
 {
   imports = [
     ../../modules/desktop/tb321fu-umbriel.nix
+    ../../modules/desktop/tb321fu-session.nix
     ../../modules/desktop/tb321fu-theme.nix
     ../../modules/desktop/tb321fu-input.nix
     ./input.nix
