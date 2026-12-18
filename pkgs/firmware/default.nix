@@ -3,6 +3,9 @@
 stdenvNoCC.mkDerivation {
   pname = "tb321fu-firmware";
   version = "2026.10.15";
+  # The release tarball has a single top-level "usr" directory. Nix would
+  # otherwise cd into it and hide the sibling README.md/SHA256SUMS.
+  sourceRoot = ".";
 
   # Armada's build_files/tb321fu-firmware.env pins this same release asset.
   # The proprietary firmware is not stored in this repository; it is fetched
