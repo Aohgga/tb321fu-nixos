@@ -83,14 +83,6 @@ export SDL_JOYSTICK_DISABLE_UDEV=1 GTK_IM_MODULE=xim
 # its own Wayland display and keeps the inherited setting.
 if [ -z "${GAMESCOPE_WAYLAND_DISPLAY:-}" ]; then
 	export SDL_VIDEODRIVER=x11
-	# UMBRIEL runs XWayland at native resolution and exposes Xft.dpi=192 for
-	# X11 clients. Steam's CEF UI does not follow Xft.dpi and drops back to
-	# 1x after the login screen; force the UMBRIEL output scale instead.
-	case "${XDG_CURRENT_DESKTOP:-}" in
-	umbriel|Umbriel)
-		export STEAM_FORCE_DESKTOPUI_SCALING=2
-		;;
-	esac
 fi
 # Pick up Denial's FidelityFX NPU shims when denial-ffx is installed.
 if [ -r /etc/profile.d/denial-ffx.sh ]; then
