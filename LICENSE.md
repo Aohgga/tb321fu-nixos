@@ -1,63 +1,52 @@
-# Licenses
+# 许可
 
-This repository is a personal NixOS configuration for the Lenovo Legion Y700 /
-TB321FU. It contains original code and configuration and adapts work from
-several upstream projects.
+[简体中文](LICENSE.md) | [English](LICENSE.en.md)
 
-## Repository code
+本仓库是 Lenovo Legion Y700 / TB321FU 的个人 NixOS 配置，包含原创代码和配置，并改编了多个上游项目的工作。
 
-Copyright (C) 2026 Aohgga and contributors.
+本中文页是默认版本；正式许可证全文以 [LICENSE](LICENSE) 和 [LICENSES/](LICENSES/) 中的英文原文为准。
 
-Original software and scripts written for this repository are licensed under
-the GNU General Public License, version 2 or (at your option) any later version
-(`GPL-2.0-or-later`). The GPL-2.0 text is in [LICENSE](LICENSE); the "or later"
-option is stated here.
+## 仓库代码
 
-## Adapted GPL-3.0-or-later files
+Copyright (C) 2026 Aohgga 及贡献者。
 
-Some files are adaptations of third-party GPL-3.0-or-later works and remain
-under that license:
+本仓库原创的软件和脚本按 GNU 通用公共许可证第 2 版或（由你选择）任何更高版本（`GPL-2.0-or-later`）授权。GPL-2.0 全文见 [LICENSE](LICENSE)；“或更高版本”的声明见本文件。
 
-- `user/modules/apps/denial.nix` — adapted from Denial, copyright Doctor Logix.
-- `user/modules/apps/droidloom.nix` — adapted from Droidloom, copyright Doctor Logix.
-- `user/home/umbriel/squeekboard/us_wide.yaml` — copied from Squeekboard 1.43.1.
+## 作者早期工作
 
-The GPL-3.0-or-later text is in
-[LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt). Because the
-repository includes these files, a combined distribution must comply with
-GPL-3.0-or-later. GPL-2.0-or-later permits use under GPLv3.
+本配置的一部分（包括 `user/pkgs/mouselook`）移植自作者的早期仓库 [aohg-nixos](https://github.com/Aohgga/aohg-nixos)（`dinit/pkgs/mouselook`）。`mouselook` 源代码带有 MIT SPDX 标识；该早期仓库中没有找到仓库级许可证文件。
 
-## Upstream and bundled works
+## 改编的 GPL-3.0-or-later 文件
 
-Other source, configuration and binary resources come from other projects and
-retain their upstream licenses. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the upstream license files
-in [LICENSES/upstream/](LICENSES/upstream/). In particular:
+以下文件改编或复制自第三方 GPL-3.0-or-later 作品，继续按该许可证授权：
 
-- Armada's own code is GPL-2.0-or-later.
-- The Linux kernel is GPL-2.0; device trees may be BSD-3-Clause; individual
-  patches retain their SPDX notices.
-- Denial, Droidloom and denial-apps are GPL-3.0-or-later; denial-apps icons are
-  CC BY-SA 4.0.
-- Phonewave and denial-gaming are MIT.
-- Noctalia and Umbriel are MIT.
-- Squeekboard is GPL-3.0-or-later.
-- MetaCubeX meta-rules-dat (GEOIP/GEOSITE) is GPL-3.0.
-- Nvim/LazyVim are Apache-2.0; mouselook is MIT.
+- `user/modules/apps/denial.nix` — 改编自 Denial，版权 Doctor Logix。
+- `user/modules/apps/droidloom.nix` — 改编自 Droidloom，版权 Doctor Logix。
+- `user/home/umbriel/squeekboard/us_wide.yaml` — 复制自 Squeekboard 1.43.1。
 
-This list is a summary; the notices and upstream license texts control.
+GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)。由于仓库包含这些文件，组合分发必须遵守 GPL-3.0-or-later；GPL-2.0-or-later 允许按 GPLv3 使用。
 
-## Proprietary and unlicensed components
+## 上游和随附组件
 
-Some device firmware, Apple PingFang fonts and some GUF296 boot/sensor/haptics
-payloads are proprietary or have no license declaration. They are not covered by
-the GPL or any other open-source license in this repository; see
-[PROPRIETARY.md](PROPRIETARY.md). They are kept only for the device owner's use
-and should be removed or expressly authorized before public distribution.
+其他源代码、配置和二进制资源来自其他项目，保留各自的上游许可证。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（中文）/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)（English）以及 [LICENSES/upstream/](LICENSES/upstream/) 中的上游声明。主要包括：
 
-## Full texts
+- Armada 自有代码为 GPL-2.0-or-later。
+- Linux 内核为 GPL-2.0；设备树可能为 BSD-3-Clause；各补丁保留自己的 SPDX 声明。
+- Denial、Droidloom 和 denial-apps 为 GPL-3.0-or-later；denial-apps 图标为 CC BY-SA 4.0。
+- Phonewave 和 denial-gaming 为 MIT。
+- Noctalia 和 Umbriel 为 MIT。
+- Squeekboard 为 GPL-3.0-or-later。
+- MetaCubeX meta-rules-dat（GEOIP/GEOSITE）为 GPL-3.0。
+- Nvim/LazyVim 为 Apache-2.0；mouselook 为 MIT。
 
-Standard license texts are in [LICENSES/](LICENSES/). Upstream-specific notices
-are in [LICENSES/upstream/](LICENSES/upstream/).
+以上只是摘要；以第三方声明和上游许可证文本为准。
 
-This repository is provided without any warranty.
+## 专有和未授权组件
+
+部分设备固件、Apple PingFang 字体及部分 GUF296 启动/传感器/振动载荷属于专有内容或上游未声明许可证。它们不属于本仓库的 GPL 或任何其他开源许可范围，详见 [PROPRIETARY.md](PROPRIETARY.md)（中文）/[PROPRIETARY.en.md](PROPRIETARY.en.md)（English）。这些文件目前只按设备所有者本机使用来保留；公开分发前应移除或取得明确授权。
+
+## 许可证全文
+
+标准许可证全文在 [LICENSES/](LICENSES/)；上游项目特有的声明在 [LICENSES/upstream/](LICENSES/upstream/)。
+
+本仓库不提供任何担保。

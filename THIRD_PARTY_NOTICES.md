@@ -1,119 +1,68 @@
-# Third-Party Notices
+# 第三方声明
 
-This repository combines and adapts third-party works. The upstream terms apply
-to those components. Full standard license texts are in
-[LICENSES/](LICENSES/); exact upstream notices for the projects that publish
-custom notices are in [LICENSES/upstream/](LICENSES/upstream/). See
-[LICENSE.md](LICENSE.md) for the repository's own license and the file-specific
-GPL-3.0-or-later exception.
+[简体中文](THIRD_PARTY_NOTICES.md) | [English](THIRD_PARTY_NOTICES.en.md)
+
+本仓库组合并改编了若干第三方作品，这些组件继续适用各自的上游条款。标准许可证全文在 [LICENSES/](LICENSES/)；发布自定义许可声明的上游项目，其声明原文在 [LICENSES/upstream/](LICENSES/upstream/)。本仓库自身的许可及文件级 GPL-3.0-or-later 例外见 [LICENSE.md](LICENSE.md)。
 
 ## Armada
 
-- Source: <https://github.com/enij90/armada-tb321fu>
-- License: GPL-2.0-or-later; copyright the Armada contributors. The notice is
-  copied to [LICENSES/upstream/armada-LICENSE.md](LICENSES/upstream/armada-LICENSE.md).
-- This repository derives device support, UCM/WirePlumber/udev configuration and
-  other hardware resources from Armada. Armada's `LICENSE.md` also notes that
-  its image build tooling derives from Universal Blue `image-template` and
-  Bazzite (Apache-2.0) and that device support was adapted from ROCKNIX; those
-  components retain their own licenses.
-- Armada itself does not store proprietary firmware in its repository. This
-  repository currently contains copies under `resources/firmware/`; see
-  [PROPRIETARY.md](PROPRIETARY.md).
+- 来源：<https://github.com/enij90/armada-tb321fu>
+- 许可：GPL-2.0-or-later；版权归 Armada 贡献者所有。声明原文复制在 [LICENSES/upstream/armada-LICENSE.md](LICENSES/upstream/armada-LICENSE.md)。
+- 本仓库的设备支持、UCM/WirePlumber/udev 配置及其他硬件资源改编自 Armada。Armada 的 `LICENSE.md` 还注明其镜像构建工具源自 Universal Blue 的 `image-template` 和 Bazzite（Apache-2.0），设备支持改编自 ROCKNIX；这些组件保留各自许可。
+- Armada 自身不把专有固件放在其仓库中。本仓库目前在 `resources/firmware/` 中保存了副本；见 [PROPRIETARY.md](PROPRIETARY.md)。
 
-## Linux kernel and device trees
+## Linux 内核和设备树
 
-- Source: Linux 7.3.9, <https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz>
-  (SHA-256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`), plus the patches,
-  configuration and DTS under [pkgs/kernel/](pkgs/kernel/).
-- License: GPL-2.0 for the kernel and kernel patches; the DTS files also carry
-  BSD-3-Clause and other SPDX notices. Individual patches in
-  [pkgs/kernel/patches/](pkgs/kernel/patches/) retain their own SPDX and
-  copyright notices. See [LICENSES/GPL-2.0-only.txt](LICENSES/GPL-2.0-only.txt)
-  and [LICENSES/BSD-3-Clause.txt](LICENSES/BSD-3-Clause.txt).
-- The prebuilt kernel cache in [prebuilt/kernel/](prebuilt/kernel/) is a binary
-  build of the kernel source and patches above.
+- 源码：Linux 7.3.9，<https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz>
+  （SHA-256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`），加上 [pkgs/kernel/](pkgs/kernel/) 下的补丁、配置和 DTS。
+- 许可：内核和内核补丁为 GPL-2.0；DTS 文件还带有 BSD-3-Clause 等 SPDX 声明。[pkgs/kernel/patches/](pkgs/kernel/patches/) 中的各补丁保留自己的 SPDX 和版权声明。许可证见 [LICENSES/GPL-2.0-only.txt](LICENSES/GPL-2.0-only.txt) 和 [LICENSES/BSD-3-Clause.txt](LICENSES/BSD-3-Clause.txt)。
+- [prebuilt/kernel/](prebuilt/kernel/) 中的预编译内核缓存是上述内核源码和补丁的二进制构建。
 
-### Source availability for the prebuilt kernel
+### 预编译内核的源码提供
 
-The complete corresponding source for the prebuilt kernel is Linux 7.3.9 from
-the URL above together with the patches and configuration in `pkgs/kernel/`.
-The repository owner offers, for at least three years from the date a binary is
-distributed from this repository, to provide a copy of that corresponding source
-on request through <https://github.com/Aohgga/tb321fu-nixos/issues>. This offer
-applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
+预编译内核的完整对应源码是上述 URL 的 Linux 7.3.9，加上 `pkgs/kernel/` 中的补丁和配置。仓库所有者承诺：自本仓库每次分发二进制之日起至少三年内，可经 <https://github.com/Aohgga/tb321fu-nixos/issues> 请求提供该对应源码副本。该承诺仅适用于 `prebuilt/kernel/` 中的预编译内核二进制。
 
-## Denial, Droidloom and denial-apps
+## Denial、Droidloom 和 denial-apps
 
-- Sources: <https://github.com/denialwm/denial>,
-  <https://github.com/denialwm/droidloom>,
-  <https://github.com/denialwm/denial-apps>.
-- License: GPL-3.0-or-later for the original project code; copyright Doctor
-  Logix. Their notices are copied to
-  [LICENSES/upstream/denial-LICENSE.txt](LICENSES/upstream/denial-LICENSE.txt),
-  [LICENSES/upstream/droidloom-LICENSE.txt](LICENSES/upstream/droidloom-LICENSE.txt)
-  and [LICENSES/upstream/denial-apps-LICENSE.md](LICENSES/upstream/denial-apps-LICENSE.md).
-- The NixOS integration files `user/modules/apps/denial.nix` and
-  `user/modules/apps/droidloom.nix` are adaptations of those projects and retain
-  GPL-3.0-or-later.
-- denial-apps application icons are CC BY-SA 4.0; other bundled components and
-  media retain their own licenses and attribution notices.
+- 来源：<https://github.com/denialwm/denial>、<https://github.com/denialwm/droidloom>、<https://github.com/denialwm/denial-apps>。
+- 许可：项目原创代码为 GPL-3.0-or-later；版权 Doctor Logix。其声明原文分别复制在 [LICENSES/upstream/denial-LICENSE.txt](LICENSES/upstream/denial-LICENSE.txt)、[LICENSES/upstream/droidloom-LICENSE.txt](LICENSES/upstream/droidloom-LICENSE.txt) 和 [LICENSES/upstream/denial-apps-LICENSE.md](LICENSES/upstream/denial-apps-LICENSE.md)。
+- `user/modules/apps/denial.nix` 和 `user/modules/apps/droidloom.nix` 是对这些项目的 NixOS 集成改编，继续按 GPL-3.0-or-later 授权。
+- denial-apps 的应用图标为 CC BY-SA 4.0；其他随附组件和媒体保留各自许可和归属声明。
 
-## Phonewave and denial-gaming
+## Phonewave 和 denial-gaming
 
-- Sources: <https://github.com/denialwm/phonewave>,
-  <https://github.com/denialwm/denial-gaming>.
-- License: MIT; copyright notices are in
-  [LICENSES/upstream/phonewave-LICENSE.txt](LICENSES/upstream/phonewave-LICENSE.txt)
-  and [LICENSES/upstream/denial-gaming-LICENSE.txt](LICENSES/upstream/denial-gaming-LICENSE.txt).
-  These packages are not distributed by this repository; the notices are kept
-  for completeness and for compatibility with the device application stack.
+- 来源：<https://github.com/denialwm/phonewave>、<https://github.com/denialwm/denial-gaming>。
+- 许可：MIT；版权声明分别在 [LICENSES/upstream/phonewave-LICENSE.txt](LICENSES/upstream/phonewave-LICENSE.txt) 和 [LICENSES/upstream/denial-gaming-LICENSE.txt](LICENSES/upstream/denial-gaming-LICENSE.txt)。本仓库不分发这两个项目的软件包；保留声明仅为完整性和设备应用栈兼容性。
 
-## Noctalia and Umbriel
+## Noctalia 和 Umbriel
 
-- Sources: <https://github.com/noctalia-dev/noctalia>,
-  <https://github.com/noctalia-dev/umbriel>.
-- License: MIT; copyright Noctalia Authors and Umbriel Authors. Notices are in
-  [LICENSES/upstream/noctalia-LICENSE.txt](LICENSES/upstream/noctalia-LICENSE.txt)
-  and [LICENSES/upstream/umbriel-LICENSE.txt](LICENSES/upstream/umbriel-LICENSE.txt).
-- The Noctalia/UMBRIEL configuration and theme files in this repository are
-  adapted from or written for those projects and retain their MIT license.
+- 来源：<https://github.com/noctalia-dev/noctalia>、<https://github.com/noctalia-dev/umbriel>。
+- 许可：MIT；版权归 Noctalia Authors 和 Umbriel Authors 所有。声明在 [LICENSES/upstream/noctalia-LICENSE.txt](LICENSES/upstream/noctalia-LICENSE.txt) 和 [LICENSES/upstream/umbriel-LICENSE.txt](LICENSES/upstream/umbriel-LICENSE.txt)。
+- 本仓库的 Noctalia/UMBRIEL 配置和主题文件改编自这些项目或为其编写，保留 MIT 许可。
 
 ## Squeekboard
 
-- Source: Squeekboard 1.43.1, `data/keyboards/terminal/us_wide.yaml`.
-- License: GPL-3.0-or-later.
-- The copied layout is `user/home/umbriel/squeekboard/us_wide.yaml`.
+- 来源：Squeekboard 1.43.1 的 `data/keyboards/terminal/us_wide.yaml`。
+- 许可：GPL-3.0-or-later。
+- 复制到 `user/home/umbriel/squeekboard/us_wide.yaml` 的布局文件适用该许可。
 
 ## MetaCubeX meta-rules-dat
 
-- Source: <https://github.com/MetaCubeX/meta-rules-dat>.
-- License: GPL-3.0.
-- The `GEOIP.metadb` and `GEOSITE.dat` files in `user/resources/mihomo/` come
-  from that project.
+- 来源：<https://github.com/MetaCubeX/meta-rules-dat>。
+- 许可：GPL-3.0。
+- `user/resources/mihomo/` 中的 `GEOIP.metadb` 和 `GEOSITE.dat` 来自该项目。
 
 ## Nvim / LazyVim
 
-- License: Apache-2.0. The license text is in
-  [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) and the configuration keeps
-  its own [user/home/umbriel/nvim/LICENSE](user/home/umbriel/nvim/LICENSE).
-- Container plugins are not vendored here; they retain their own licenses.
+- 许可：Apache-2.0。许可证全文在 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)，配置自身也保留了 [user/home/umbriel/nvim/LICENSE](user/home/umbriel/nvim/LICENSE)。
+- 容器插件不在本仓库内随附；它们保留自己的许可。
 
-## mouselook
+## NixOS 和 Nixpkgs
 
-- Source: [user/pkgs/mouselook/mouselook.c](user/pkgs/mouselook/mouselook.c).
-- License: MIT (SPDX header in the source).
+- 本仓库基于 NixOS/Nixpkgs 构建，Nixpkgs 为 MIT 许可。本仓库不随附 Nixpkgs 源码。
+- 从 Nixpkgs 安装且未修改的软件包（例如 Metacubexd 和 mihomo）不在本仓库内随附，继续适用其上游许可以及 Nixpkgs 的包元数据；因此不在本文件逐项列出。
 
-## NixOS and Nixpkgs
+## 设备专用组件
 
-- This repository builds against NixOS/Nixpkgs, which is MIT-licensed. No
-  Nixpkgs source is vendored here.
-
-## Device-specific components
-
-- Lenovo/Qualcomm firmware, Apple PingFang fonts and some GUF296 boot, sensor and
-  haptics payloads have no open-source license in this repository. See
-  [PROPRIETARY.md](PROPRIETARY.md).
-- The `tb321fu-steam` wrapper code is MIT-licensed packaging; it downloads
-  Valve's proprietary Steam client at runtime, which remains subject to Valve's
-  terms.
+- Lenovo/Qualcomm 固件、Apple PingFang 字体以及部分 GUF296 启动、传感器和振动载荷在本仓库中没有开源许可；见 [PROPRIETARY.md](PROPRIETARY.md)。
+- `tb321fu-steam` 的包装代码是按 MIT 授权的打包代码；它在运行时从 Valve 下载专有的 Steam 客户端，Steam 客户端仍适用 Valve 的条款。
