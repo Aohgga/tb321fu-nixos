@@ -193,10 +193,18 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 ## 参考项目与上游
 
 - [aohg-nixos](https://github.com/Aohgga/aohg-nixos)：模块分层、启动清单、UMBRIEL/Noctalia 用户配置、持久化和打包约定。
+- [Armada](https://github.com/enij90/armada-tb321fu)：设备支持、启动链和硬件配置；
+  自有代码 GPL-2.0-or-later，专有固件放在独立仓库。
 - [Droidloom](https://github.com/denialwm/droidloom)、[Denial](https://github.com/denialwm/denial)、[denial-apps](https://github.com/denialwm/denial-apps)、[Phonewave](https://github.com/denialwm/phonewave)、[denial-gaming](https://github.com/denialwm/denial-gaming)：设备应用、启动器和应用负载。
 - Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296 以及 `pkgs/kernel/PATCHES.md` 中列出的上游工作。
 
-完整的上游清单和许可证见 `docs/legacy-README.md`。
+上游来源见 `docs/legacy-README.md`；许可证全文和逐项声明见 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`。
+
+## 许可
+
+本仓库自有代码按 GPL-2.0-or-later（与 Armada 一致）授权；从 Denial、Droidloom 和 Squeekboard 改编的文件保留 GPL-3.0-or-later。由于包含这些文件，组合分发需同时遵守 GPL-3.0-or-later。内核补丁/DTS 和第三方组件各自保留许可，详见 [LICENSE.md](LICENSE.md) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+Lenovo/Qualcomm 固件、Apple PingFang 字体及部分 GUF296 启动/传感器/振动资产没有开源许可，详见 [PROPRIETARY.md](PROPRIETARY.md)，公开再分发前需取得授权或移除。
 
 ## 维护
 

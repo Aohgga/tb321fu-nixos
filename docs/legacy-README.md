@@ -260,6 +260,10 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
 
 ## 上游与许可
 
+- 本仓库自有代码：GPL-2.0-or-later；部分改编文件保留 GPL-3.0-or-later。完整说明见
+  根目录 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`；
+- [Armada](https://github.com/enij90/armada-tb321fu)：GPL-2.0-or-later；设备支持、
+  启动链和硬件配置来自其工作，专有固件在其独立仓库；
 - Linux 内核：GPL-2.0，7.3.9 上移植的补丁/DTS 来自 armada-tb321fu 与 GUF296 的工作；
 - GUF296 GRUB/FAT 模板、`boot.img`、DTB、传感器/振动包：见各上游仓库；
 - [Denial](https://github.com/denialwm/denial)：GPL-3.0-or-later 等，包来自其 Arch
@@ -270,5 +274,6 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
   组件许可；
 - [Phonewave](https://github.com/denialwm/phonewave) 与
   [denial-gaming](https://github.com/denialwm/denial-gaming)：MIT；本镜像未分发。
-- Lenovo/Qualcomm 固件：专有，仅用于该设备；
+- Lenovo/Qualcomm 固件：专有，仅用于该设备；Apple PingFang 字体：专有；
+  GUF296 启动/传感器/振动载荷：上游未声明许可证，详见 `PROPRIETARY.md`；
 - 本项目仅集成与重打包，不提供任何设备变砖或数据丢失保证。

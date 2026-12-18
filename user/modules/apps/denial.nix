@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # NixOS integration for Denial, adapted from denialwm/denial's
 # nix/module.nix (GPL-3.0-or-later). Unlike upstream, the package is the
 # aarch64 Arch package repacked in user/pkgs/denial.

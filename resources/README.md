@@ -107,3 +107,16 @@ Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.
 - 未列出的系统包（KDE Plasma、NixOS 基础系统等）由 NixOS 26.11 的二进制缓存提供。
 - 内核配置中请求的 `CONFIG_DEBUG_INFO_BTF`、`CONFIG_SCHED_CLASS_EXT` 在生成时因
   工具/依赖缺失未保留，其余主要硬件选项已保留；这不影响本镜像的基本启动路径。
+
+## 许可与归属
+
+本目录中的启动链、固件、内核补丁、DTS 和硬件配置来自各自上游，保留原许可证。
+本仓库自有代码按 GPL-2.0-or-later 授权；第三方组件的完整清单见
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)，许可证全文在
+[LICENSES/](../LICENSES/)。
+
+- Lenovo/Qualcomm 固件（`firmware/`）为专有，上游明确不授予许可证；见
+  [PROPRIETARY.md](../PROPRIETARY.md)。
+- Apple PingFang 字体和 GUF296 的启动/传感器/振动载荷也没有开源许可；见
+  [PROPRIETARY.md](../PROPRIETARY.md)。
+- 内核补丁/DTS 保留 GPL-2.0 或 BSD-3-Clause 等各自 SPDX 声明。

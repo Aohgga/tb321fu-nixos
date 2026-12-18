@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Copied from Squeekboard 1.43.1 data/keyboards/terminal/us_wide.yaml
 # (GPL-3.0-or-later). Using it as the default wide US layout keeps
 # Ctrl/Alt/Shift and arrow keys available for multi-key shortcuts.

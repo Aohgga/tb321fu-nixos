@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # NixOS integration for Droidloom, adapted from denialwm/droidloom's nixos
 # branch (packaging/nixos/module.nix, GPL-3.0-or-later). The package here is
 # the aarch64 Arch package set repacked in user/pkgs/droidloom.
