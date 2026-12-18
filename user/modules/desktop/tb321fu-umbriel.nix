@@ -64,21 +64,6 @@ let
     fi
   '';
 
-  squeekboardDesktop = pkgs.writeTextFile {
-    name = "on-screen-keyboard";
-    destination = "/share/applications/on-screen-keyboard.desktop";
-    text = ''
-      [Desktop Entry]
-      Type=Application
-      Name=On-Screen Keyboard
-      Name[zh_CN]=屏幕键盘
-      Comment=Toggle the Squeekboard on-screen keyboard
-      Exec=${squeekboardToggle}/bin/squeekboard-toggle
-      Icon=input-keyboard
-      Categories=Utility;
-    '';
-  };
-
   homeDirs = [
     ".config"
     ".config/umbriel"
@@ -266,7 +251,6 @@ in
     environment.systemPackages = [
       pkgs.squeekboard
       squeekboardToggle
-      squeekboardDesktop
       pkgs.playerctl
     ];
 
