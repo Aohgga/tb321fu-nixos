@@ -107,6 +107,7 @@ cd images/out
 7. DSH 已安装，终端命令是 `dsh`。
 8. UMBRIEL 顶栏的键盘按钮（或右下角热区、`Mod+Alt+K`）开关 Squeekboard 屏幕键盘（终端布局含 Ctrl/Alt/Shift）；Kitty 默认使用 fish，其他终端的 shell 不变。
 9. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
+10. Denial 的 Camera 应用由 Phonewave 的 `braun` 服务提供；可预览和拍照，但目前没有 TB321FU 的镜头校准，颜色尚未调校。
 
 这台设备的 16GB 物理内存中约 2.4GiB 被高通平台固件、安全世界、多媒体等保留，Linux 可见内存约 13.63GiB；zram 不会增加可见内存。`fastfetch` 的电池行隐藏了电池型号，只显示电量、剩余时间和充放电状态。
 

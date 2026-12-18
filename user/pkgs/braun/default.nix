@@ -1,0 +1,72 @@
+# Phonewave's braun camera service, repacked from the Arch Linux ARM build.
+# Denial's Camera app talks to org.braun on the system bus.
+{ pkgs }:
+
+let
+  runtimeLibraryPath = pkgs.lib.makeLibraryPath (
+    with pkgs;
+    [
+      glibc
+      libgcc
+      libglvnd
+      mesa
+      vulkan-loader
+    ]
+  );
+in
+pkgs.stdenvNoCC.mkDerivation {
+  pname = "braun";
+  version = "2026.12.16.r17";
+
+  src = pkgs.fetchurl {
+    url = "https://packages.denialwm.org/phone/aarch64/braun-2026.12.16.r17-1-aarch64.pkg.tar.zst";
+    hash = "sha256-hkAFDys7/+rXOcYFS8RPRHbHPxmk4ajq4zYk08OVb+o=";
+  };
+
+  dontUnpack = true;
+  dontStrip = true;
+
+  nativeBuildInputs = with pkgs; [
+    libarchive
+    autoPatchelfHook
+    patchelf
+  ];
+
+  buildInputs = with pkgs; [
+    glibc
+    libgcc
+    libglvnd
+    mesa
+    vulkan-loader
+  ];
+
+  installPhase = ''
+    runHook preInstall
+
+    mkdir -p unpack $out
+    ${pkgs.libarchive}/bin/bsdtar -xf "$src" -C unpack
+    cp -a unpack/usr/. $out/
+    chmod -R u+w $out
+
+    substituteInPlace $out/share/dbus-1/system-services/org.braun.service \
+      --replace-fail '/usr/bin/braun' "$out/bin/braun"
+    substituteInPlace $out/lib/systemd/system/braun.service \
+      --replace-fail '/usr/bin/braun' "$out/bin/braun"
+
+    runHook postInstall
+  '';
+
+  postFixup = ''
+    for app in $out/bin/braun $out/bin/braunctl; do
+      patchelf --add-rpath "${runtimeLibraryPath}" "$app"
+    done
+  '';
+
+  meta = {
+    description = "Phonewave camera service for Denial";
+    homepage = "https://github.com/denialwm/phonewave";
+    license = pkgs.lib.licenses.mit;
+    platforms = [ "aarch64-linux" ];
+    mainProgram = "braun";
+  };
+}
