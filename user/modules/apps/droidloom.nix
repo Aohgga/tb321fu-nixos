@@ -32,6 +32,17 @@ in
     systemd.packages = [ package ];
     services.udev.packages = [ package ];
     security.polkit.enable = true;
+    # Droidloom's setup helper writes the same rule, but /etc is ephemeral:
+    # keep the authorization available before the helper has run.
+    security.polkit.extraConfig = ''
+      polkit.addRule(function(action, subject) {
+        if (action.id === "org.freedesktop.systemd1.manage-units" &&
+            subject.user === "aohg" &&
+            action.lookup("unit") === "droidloomd.service" &&
+            (action.lookup("verb") === "start" || action.lookup("verb") === "stop"))
+          return polkit.Result.YES;
+      });
+    '';
     services.pipewire.enable = lib.mkDefault true;
 
     # Droidloom expects these fixed paths. /usr/lib/droidloom is also created
@@ -80,8 +91,9 @@ in
     # pkexec for this; create the same setup non-interactively on first boot so
     # a freshly flashed image is already installed.
     systemd.services.droidloom-setup = {
-      description = "First-run Droidloom configuration";
+      description = "Droidloom package setup and configuration";
       wantedBy = [ "multi-user.target" ];
+      before = [ "greetd.service" ];
       after = [
         "local-fs.target"
         "usr-lib-droidloom.mount"
@@ -120,10 +132,11 @@ in
       script = ''
         uid="$(id -u aohg)"
         export PKEXEC_UID="$uid" SUDO_UID="$uid"
-        if [ ! -e /etc/droidloom/cell.json ]; then
-          "${package}/lib/droidloom/droidloom-package-helper" setup \
-            --uid "$uid" --gpu auto
-        fi
+        # Run setup on every start: after a root wipe it recreates the
+        # configuration, and after a package update it advances package-state
+        # so droidloomctl's `prepare` does not invoke pkexec.
+        "${package}/lib/droidloom/droidloom-package-helper" setup \
+          --uid "$uid" --gpu auto
         ${lib.optionalString cfg.gapps ''
           # /etc is wiped on boot, so setup recreates cell.json without the
           # GApps add-on once Android data exists. Restore gapps_dir when the
