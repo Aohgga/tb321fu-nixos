@@ -260,7 +260,7 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
 
 ## 上游与许可
 
-- 本仓库自有代码：GPL-2.0-or-later；部分改编文件保留 GPL-3.0-or-later。完整说明见
+- 本仓库自有代码及改编文件：GPL-3.0-or-later。完整说明见
   根目录 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`；
 - [Armada](https://github.com/enij90/armada-tb321fu)：GPL-2.0-or-later；设备支持、
   启动链和硬件配置来自其工作，专有固件在其独立仓库；

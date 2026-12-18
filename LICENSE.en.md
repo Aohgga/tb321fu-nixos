@@ -13,10 +13,10 @@ several upstream projects.
 
 Copyright (C) 2026 Aohgga and contributors.
 
-Original software and scripts written for this repository are licensed under
-the GNU General Public License, version 2 or (at your option) any later version
-(`GPL-2.0-or-later`). The GPL-2.0 text is in [LICENSE](LICENSE); the "or later"
-option is stated here.
+Except for files that explicitly carry another license, original software and
+scripts written for this repository are licensed under the GNU General Public
+License, version 3 or any later version (`GPL-3.0-or-later`). The GPL-3.0 text
+is in [LICENSE](LICENSE); the "or later" option is stated here.
 
 ## Prior work
 
@@ -25,19 +25,17 @@ the author's earlier [aohg-nixos](https://github.com/Aohgga/aohg-nixos)
 repository (`dinit/pkgs/mouselook`). The `mouselook` source carries an MIT SPDX
 header; no repository-wide license file was found in that earlier repository.
 
-## Adapted GPL-3.0-or-later files
+## Adapted upstream files
 
-Some files are adaptations of third-party GPL-3.0-or-later works and remain
-under that license:
+The following files are adaptations or copies of third-party
+GPL-3.0-or-later works and are under the same license:
 
 - `user/modules/apps/denial.nix` — adapted from Denial, copyright Doctor Logix.
 - `user/modules/apps/droidloom.nix` — adapted from Droidloom, copyright Doctor Logix.
 - `user/home/umbriel/squeekboard/us_wide.yaml` — copied from Squeekboard 1.43.1.
 
 The GPL-3.0-or-later text is in
-[LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt). Because the
-repository includes these files, a combined distribution must comply with
-GPL-3.0-or-later. GPL-2.0-or-later permits use under GPLv3.
+[LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt).
 
 ## Upstream and bundled works
 

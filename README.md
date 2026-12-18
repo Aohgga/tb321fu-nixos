@@ -203,7 +203,7 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 
 ## 许可
 
-本仓库自有代码按 GPL-2.0-or-later（与 Armada 一致）授权；从 Denial、Droidloom 和 Squeekboard 改编的文件保留 GPL-3.0-or-later。由于包含这些文件，组合分发需同时遵守 GPL-3.0-or-later。内核补丁/DTS 和第三方组件各自保留许可，详见 [LICENSE.md](LICENSE.md)（中文默认）/[LICENSE.en.md](LICENSE.en.md)（English）和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)。
+本仓库自有代码按 GPL-3.0-or-later 授权；从 Denial、Droidloom 和 Squeekboard 改编的文件也按该许可证授权。Armada 的 GPL-2.0-or-later 代码可以被包含。内核补丁/DTS 和第三方组件各自保留其许可证，详见 [LICENSE.md](LICENSE.md)（中文默认）/[LICENSE.en.md](LICENSE.en.md)（English）和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)。
 
 Lenovo/Qualcomm 固件和部分 GUF296 启动/传感器/振动资产没有开源许可；它们不在仓库中保存，而是在构建时从上游下载。详见 [PROPRIETARY.md](PROPRIETARY.md)/[PROPRIETARY.en.md](PROPRIETARY.en.md)。
 

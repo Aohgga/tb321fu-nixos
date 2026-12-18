@@ -6,8 +6,7 @@ This repository combines and adapts third-party works. The upstream terms apply
 to those components. Full standard license texts are in
 [LICENSES/](LICENSES/); exact upstream notices for the projects that publish
 custom notices are in [LICENSES/upstream/](LICENSES/upstream/). See
-[LICENSE.en.md](LICENSE.en.md) for the repository's own license and the file-specific
-GPL-3.0-or-later exception.
+[LICENSE.en.md](LICENSE.en.md) for the repository's own license.
 
 ## Armada
 

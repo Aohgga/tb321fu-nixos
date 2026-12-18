@@ -2,7 +2,7 @@
 
 [简体中文](THIRD_PARTY_NOTICES.md) | [English](THIRD_PARTY_NOTICES.en.md)
 
-本仓库组合并改编了若干第三方作品，这些组件继续适用各自的上游条款。标准许可证全文在 [LICENSES/](LICENSES/)；发布自定义许可声明的上游项目，其声明原文在 [LICENSES/upstream/](LICENSES/upstream/)。本仓库自身的许可及文件级 GPL-3.0-or-later 例外见 [LICENSE.md](LICENSE.md)。
+本仓库组合并改编了若干第三方作品，这些组件继续适用各自的上游条款。标准许可证全文在 [LICENSES/](LICENSES/)；发布自定义许可声明的上游项目，其声明原文在 [LICENSES/upstream/](LICENSES/upstream/)。本仓库自身的许可见 [LICENSE.md](LICENSE.md)。
 
 ## Armada
 

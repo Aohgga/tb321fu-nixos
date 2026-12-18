@@ -10,21 +10,21 @@
 
 Copyright (C) 2026 Aohgga 及贡献者。
 
-本仓库原创的软件和脚本按 GNU 通用公共许可证第 2 版或（由你选择）任何更高版本（`GPL-2.0-or-later`）授权。GPL-2.0 全文见 [LICENSE](LICENSE)；“或更高版本”的声明见本文件。
+除明确标注其他许可证的文件外，本仓库原创的软件和脚本按 GNU 通用公共许可证第 3 版或任何更高版本（`GPL-3.0-or-later`）授权。GPL-3.0 全文见 [LICENSE](LICENSE)；“或更高版本”的声明见本文件。
 
 ## 作者早期工作
 
 本配置的一部分（包括 `user/pkgs/mouselook`）移植自作者的早期仓库 [aohg-nixos](https://github.com/Aohgga/aohg-nixos)（`dinit/pkgs/mouselook`）。`mouselook` 源代码带有 MIT SPDX 标识；该早期仓库中没有找到仓库级许可证文件。
 
-## 改编的 GPL-3.0-or-later 文件
+## 改编自上游的文件
 
-以下文件改编或复制自第三方 GPL-3.0-or-later 作品，继续按该许可证授权：
+以下文件改编或复制自第三方 GPL-3.0-or-later 作品，按同一许可证授权：
 
 - `user/modules/apps/denial.nix` — 改编自 Denial，版权 Doctor Logix。
 - `user/modules/apps/droidloom.nix` — 改编自 Droidloom，版权 Doctor Logix。
 - `user/home/umbriel/squeekboard/us_wide.yaml` — 复制自 Squeekboard 1.43.1。
 
-GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)。由于仓库包含这些文件，组合分发必须遵守 GPL-3.0-or-later；GPL-2.0-or-later 允许按 GPLv3 使用。
+GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)。
 
 ## 上游和随附组件
 
