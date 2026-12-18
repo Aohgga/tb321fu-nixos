@@ -9,7 +9,7 @@
 - 来源：<https://github.com/enij90/armada-tb321fu>
 - 许可：GPL-2.0-or-later；版权归 Armada 贡献者所有。声明原文复制在 [LICENSES/upstream/armada-LICENSE.md](LICENSES/upstream/armada-LICENSE.md)。
 - 本仓库的设备支持、UCM/WirePlumber/udev 配置及其他硬件资源改编自 Armada。Armada 的 `LICENSE.md` 还注明其镜像构建工具源自 Universal Blue 的 `image-template` 和 Bazzite（Apache-2.0），设备支持改编自 ROCKNIX；这些组件保留各自许可。
-- Armada 自身不把专有固件放在其仓库中。本仓库目前在 `resources/firmware/` 中保存了副本；见 [PROPRIETARY.md](PROPRIETARY.md)。
+- Armada 自身不把专有固件放在其仓库中。本仓库也通过 `pkgs/firmware` 在构建时从它的独立固件仓库下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
 
 ## Linux 内核和设备树
 
@@ -21,6 +21,12 @@
 ### 预编译内核的源码提供
 
 预编译内核的完整对应源码是上述 URL 的 Linux 7.3.9，加上 `pkgs/kernel/` 中的补丁和配置。仓库所有者承诺：自本仓库每次分发二进制之日起至少三年内，可经 <https://github.com/Aohgga/tb321fu-nixos/issues> 请求提供该对应源码副本。该承诺仅适用于 `prebuilt/kernel/` 中的预编译内核二进制。
+
+## GUF296
+
+- 来源：<https://github.com/GUF296>。
+- Linux 内核分支 <https://github.com/GUF296/linux> 保留 Linux 的 GPL-2.0（`COPYING` 写明 `GPL-2.0 WITH Linux-syscall-note`）。
+- GUF296 的构建仓库（`ubuntu-y700-build-ci`、`tb321fu-sensor-debs`、`tb321fu-haptics-debs`）没有仓库级许可证文件。本仓库的启动、传感器和振动载荷在构建时从这些上游下载，不在仓库中保存；其许可证状态见 [PROPRIETARY.md](PROPRIETARY.md)。
 
 ## Denial、Droidloom 和 denial-apps
 
@@ -64,5 +70,5 @@
 
 ## 设备专用组件
 
-- Lenovo/Qualcomm 固件、Apple PingFang 字体以及部分 GUF296 启动、传感器和振动载荷在本仓库中没有开源许可；见 [PROPRIETARY.md](PROPRIETARY.md)。
+- Lenovo/Qualcomm 固件及部分 GUF296 启动、传感器和振动载荷在本仓库中没有开源许可；它们由构建时从上游下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
 - `tb321fu-steam` 的包装代码是按 MIT 授权的打包代码；它在运行时从 Valve 下载专有的 Steam 客户端，Steam 客户端仍适用 Valve 的条款。

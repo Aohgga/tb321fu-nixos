@@ -12,11 +12,8 @@ let
   # from linux-firmware. Built-in DRM_MSM and the ADSP/CDSP remoteproc drivers
   # probe before the root filesystem is available, so these must be in the
   # initrd. makeModulesClosure checks each name and its .xz/.zst variants.
-  tbFirmwareDir = ../../resources/firmware/usr/lib/firmware/qcom/sm8650/lenovo/tb321fu;
-  tbFirmwareFiles = lib.mapAttrsToList (
-    name: type: "qcom/sm8650/lenovo/tb321fu/${name}"
-  ) (lib.filterAttrs (_: type: type != "directory") (builtins.readDir tbFirmwareDir));
-  earlyFirmware = tbFirmwareFiles ++ [
+  earlyFirmware = map (name: "qcom/sm8650/lenovo/tb321fu/${name}")
+    (import ../../pkgs/firmware/early-files.nix) ++ [
     "qcom/gen70900_sqe.fw"
     "qcom/gmu_gen70900.bin"
     "qca/hmtnv20_Kirby_row.bin"

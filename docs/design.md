@@ -25,7 +25,7 @@
 - `modules/system/tb321fu-btrfs.nix`：userdata 的 Btrfs 布局、root wipe 和挂载。
 - `modules/system/tb321fu-boot-slot.nix`、`tb321fu-reboot.nix`：启动槽和特殊重启流程。
 - `pkgs/kernel/`、`pkgs/firmware/`：基础内核源码和固件包。
-- `resources/boot/`、`resources/firmware/`：基础启动资源和固件文件。
+- 基础启动 loader 和固件由 `images/`、`pkgs/firmware/` 在构建时从上游下载，不在仓库中保存。
 - `prebuilt/kernel/`：唯一预编译包缓存。
 - `images/`、`tools/`：镜像构建和 aarch64 构建工具。
 

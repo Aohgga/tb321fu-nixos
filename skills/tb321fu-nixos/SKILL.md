@@ -7,7 +7,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：区�
 
 ## 分层
 
-- 基础层不使用 flake，也不含用户：`default.nix`、`base/`、`modules/`、`pkgs/kernel`、`pkgs/firmware`、`resources/boot`、`resources/firmware`、`prebuilt/kernel/`、`images/`、`tools/`。基础层只到 tty，必须先定制个人层才能登录。
+- 基础层不使用 flake，也不含用户：`default.nix`、`base/`、`modules/`、`pkgs/kernel`、`pkgs/firmware`、`prebuilt/kernel/`、`images/`、`tools/`。启动 loader、固件和 GUF 载荷构建时下载，不提交二进制。基础层只到 tty，必须先定制个人层才能登录。
 - 个人层在 `user/`：`config/`、`modules/`、`home/`、`pkgs/`、`resources/`。
 - 个人层可选 flake：`user/flake.nix`；或不使用 flake 使用 channel：`user/default.nix`（系统）、`user/images.nix`（镜像）、`user/result.nix`（共用求值）。
 - 根目录不放 `flake.nix`；flake 只属于个人层。DSH、Noctalia、UMBRIEL、Denial、Droidloom、持久化、音频/触摸/摄像头都是个人内容。

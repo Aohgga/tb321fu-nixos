@@ -20,7 +20,8 @@ GPL-3.0-or-later exception.
   Bazzite (Apache-2.0) and that device support was adapted from ROCKNIX; those
   components retain their own licenses.
 - Armada itself does not store proprietary firmware in its repository. This
-  repository currently contains copies under `resources/firmware/`; see
+  repository also downloads it at build time through `pkgs/firmware` from that
+  separate repository and does not store it; see
   [PROPRIETARY.en.md](PROPRIETARY.en.md).
 
 ## Linux kernel and device trees
@@ -44,6 +45,17 @@ The repository owner offers, for at least three years from the date a binary is
 distributed from this repository, to provide a copy of that corresponding source
 on request through <https://github.com/Aohgga/tb321fu-nixos/issues>. This offer
 applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
+
+## GUF296
+
+- Source: <https://github.com/GUF296>.
+- The Linux kernel branch at <https://github.com/GUF296/linux> retains the
+  Linux GPL-2.0 license (`COPYING` states `GPL-2.0 WITH Linux-syscall-note`).
+- GUF296's build repositories (`ubuntu-y700-build-ci`, `tb321fu-sensor-debs`,
+  `tb321fu-haptics-debs`) have no repository-level license file. This
+  repository fetches the boot, sensor and haptics payloads from those upstream
+  repositories at build time rather than storing them; see
+  [PROPRIETARY.en.md](PROPRIETARY.en.md) for their license status.
 
 ## Denial, Droidloom and denial-apps
 
@@ -111,8 +123,9 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
 
 ## Device-specific components
 
-- Lenovo/Qualcomm firmware, Apple PingFang fonts and some GUF296 boot, sensor and
-  haptics payloads have no open-source license in this repository. See
+- Lenovo/Qualcomm firmware and some GUF296 boot, sensor and haptics payloads
+  have no open-source license in this repository. They are fetched from
+  upstream at build time and not stored here; see
   [PROPRIETARY.en.md](PROPRIETARY.en.md).
 - The `tb321fu-steam` wrapper code is MIT-licensed packaging; it downloads
   Valve's proprietary Steam client at runtime, which remains subject to Valve's

@@ -2,15 +2,18 @@
 
 [简体中文](PROPRIETARY.md) | [English](PROPRIETARY.en.md)
 
-本文件列出的组件**不**在本仓库的 GPL 许可范围内，也**没有**被授予任何开源许可。它们仅为设备支持和离线构建而保留，不表示允许再分发。如果要公开本仓库，请移除这些组件或取得权利人的许可。
+本文件列出的组件**不**在本仓库的 GPL 许可范围内，也**没有**被授予任何开源许可。它们不在仓库中保存，而是在构建时从上游下载；这也不表示允许再分发。如果要公开分发本仓库或构建出的镜像，请移除这些组件或取得权利人的许可。
 
 ## Lenovo/Qualcomm 固件
 
-路径：`resources/firmware/`
+构建时由 `pkgs/firmware` 从
+<https://github.com/enij90/firmware-lenovo-tb321fu> 的 release
+`v2026.10.15` 下载 `firmware-lenovo-tb321fu-2026.10.15.tar.gz`，并校验
+SHA-256 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`。
+仓库不再保存固件文件。
 
-来源：<https://github.com/enij90/firmware-lenovo-tb321fu>（其 README 副本在 [LICENSES/upstream/firmware-lenovo-tb321fu-README.md](LICENSES/upstream/firmware-lenovo-tb321fu-README.md)）。
-
-上游 README 的原文声明：
+该仓库的 README 副本在
+[LICENSES/upstream/firmware-lenovo-tb321fu-README.md](LICENSES/upstream/firmware-lenovo-tb321fu-README.md)，其中声明：
 
 > These files are the property of Qualcomm Technologies, Inc., Lenovo and their
 > suppliers. They are redistributed only so that owners of this tablet can run
@@ -20,25 +23,30 @@
 
 中文大意：这些文件属于 Qualcomm Technologies, Inc.、Lenovo 及其供应商的财产；只为平板所有者能在该设备上运行 Linux 而再分发；本仓库不授予任何许可证；权利人若要求移除，可提 issue 删除。
 
-该声明说明的是上游仓库的政策，不会给本仓库保存的副本增加许可。
-
-Armada 本身把专有固件放在上述独立仓库中，在镜像构建时下载。本仓库当前在本地保存了固件副本。
-
-## Apple PingFang 字体
-
-路径：`user/resources/fonts/pingfang/`
-
-PingFang 是 Apple 的专有系统字体。本仓库没有包含这些 24 个 `.otf` 文件的任何许可证、许可声明或源码授权。除非拥有必要许可，否则不要公开再分发；完全开源的仓库需要替换为开源字体。
+该声明说明的是上游仓库的政策，不会给本仓库下载的固件增加许可。Armada 也是从同一独立仓库下载固件，而不是把固件放进代码仓库。
 
 ## GUF296 启动、传感器和振动载荷
 
-路径：
+这些载荷不再保存在仓库中，由构建时从 GUF296 上游下载：
 
-- `resources/boot/` — 来自 <https://github.com/GUF296/ubuntu-y700-build-ci> 的启动/GRUB 镜像；
-- `user/resources/hardware/sensor-payload/` — 来自 <https://github.com/GUF296/tb321fu-sensor-debs> 的载荷；
-- `user/resources/hardware/haptics-payload/` — 来自 <https://github.com/GUF296/tb321fu-haptics-debs> 的载荷。
+- 启动：`images/default.nix` 从 <https://github.com/GUF296/ubuntu-y700-build-ci>
+  commit `4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3` 的
+  `source/boot-image/boot.img.7z` 下载，SHA-256
+  `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`；解出
+  `boot.img` 作为 `boot_a` UEFI loader。仓库不再保存此前修改过 logo 的
+  `boot-nixos.img`。
+- 传感器：`user/pkgs/tb321fu-sensors` 从
+  <https://github.com/GUF296/tb321fu-sensor-debs> release
+  `tb321fu-sensor-debs-20260627.1` 的
+  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` 下载，SHA-256
+  `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`。
+- 振动：`user/pkgs/tb321fu-haptics` 从
+  <https://github.com/GUF296/tb321fu-haptics-debs> release
+  `tb321fu-haptics-debs-20260627.2` 的
+  `tb321fu-haptics-debs_20260627.2_arm64.tar.gz` 下载，SHA-256
+  `5a87f510ad07ba60a8a2a663a0782e6f186a56b1586d52c816425fab45b20a37`。
 
-这里检查的上游仓库没有许可证文件。部分头文件或源码组件可能带有自己的 GPL/LGPL 声明，但二进制载荷也可能包含没有声明许可证的厂商固件或数据。本仓库不授予任何再分发许可；分发这些文件前请向 GUF296 和相关权利人确认条款。
+GUF296 的 Linux 内核源码保留 GPL-2.0，但这些构建仓库和二进制载荷没有仓库级许可证文件；其中也可能包含没有单独许可的厂商数据。本仓库不授予再分发许可；分发这些载荷前请向 GUF296 和相关权利人确认条款。
 
 ## Valve Steam 客户端
 
@@ -46,4 +54,4 @@ PingFang 是 Apple 的专有系统字体。本仓库没有包含这些 24 个 `.
 
 ## Armada 的专有组件政策
 
-Armada 的 [LICENSE.md](LICENSES/upstream/armada-LICENSE.md) 只处理其开源代码，并明确指向独立的专有固件仓库。本仓库中的固件副本遵循该独立仓库的政策，不适用 Armada 的 GPL 许可。
+Armada 的 [LICENSE.md](LICENSES/upstream/armada-LICENSE.md) 只处理其开源代码，并明确指向独立的专有固件仓库。本仓库也按同样的方式在构建时从该固件仓库下载，不把固件纳入 GPL 授权。

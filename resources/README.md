@@ -1,27 +1,26 @@
 # 资产来源与校验值
 
-启动链、固件、内核补丁和硬件配置随项目保存；Droidloom/Denial/Denial 应用的
-Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.zst`。日期：2026-12-18。
+内核补丁和硬件配置随项目保存；启动链、固件、GUF296 启动/传感器/振动载荷和
+Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上游下载，
+仓库不再保存这些二进制。日期：2026-12-18。
 
 ## 启动链（GUF296/ubuntu-y700-build-ci）
 
-- `boot/boot.img.7z`
-  - 来源：<https://github.com/GUF296/ubuntu-y700-build-ci>，
-    `source/boot-image/boot.img.7z`（main 分支）
-  - 内容：`boot.img`，刷入 `boot_a` 的 UEFI loader
-  - sha256：`a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`
-- `boot/grub.img.7z`
-  - 来源：同一仓库 release
-    `tb321fu-kubuntu2604-fcitx5-plasma-keyboard-clean-20260629` 的 `grub.img.7z`
-  - 内容：GUF296 已验证的 256 MiB FAT/GRUB 模板；本项目只替换内核、initrd、
-    DTB 和 GRUB 配置
-  - sha256：`526daa1c50fc9fa8f7dc525d5f4b2133fe3362b70f23d14a01ef0ce922129045`
+- 启动 loader 由 `images/default.nix` 在构建时从
+  <https://github.com/GUF296/ubuntu-y700-build-ci> commit
+  `4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3` 的
+  `source/boot-image/boot.img.7z` 下载，sha256 为
+  `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`；
+  解出 `boot.img` 作为刷入 `boot_a` 的 UEFI loader。旧的自定义
+  `boot-nixos.img` 不再保存。旧的 `grub.img.7z` 模板不再使用，也不再提交。
 
 ## 固件（enij90/firmware-lenovo-tb321fu）
 
-- `firmware/`：版本 **2026.10.15**，从
-  <https://github.com/enij90/firmware-lenovo-tb321fu> 的 `main` 分支文件抓取
-  （`usr/lib/firmware` + `usr/share/qcom`），已通过仓库自带的 `SHA256SUMS` 校验。
+- 版本 **2026.10.15**：`pkgs/firmware` 在构建时从
+  <https://github.com/enij90/firmware-lenovo-tb321fu> 的 release
+  `v2026.10.15` 下载 `firmware-lenovo-tb321fu-2026.10.15.tar.gz`，sha256
+  `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`，包含
+  `usr/lib/firmware` 和 `usr/share/qcom`。仓库不再保存固件文件。
 - 另由 NixOS 的 `linux-firmware` 提供 Adreno `gen70900` SQE/GMU 以及 Wi-Fi/BT
   通用固件。
 
@@ -75,15 +74,18 @@ Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.
 
 ## 传感器与振动（GUF296）
 
-- `user/resources/hardware/sensor-payload/`：来自
+- `user/pkgs/tb321fu-sensors` 在构建时从
   <https://github.com/GUF296/tb321fu-sensor-debs> release
-  `tb321fu-sensor-debs-20260627.1` 中的
-  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz`（包含 `qcom-sns-hexagonrpc`、
-  `qcom-sns-iio-sensor-proxy`、`qcom-sns-libssc`、`tb321fu-sensors` 四个 deb）。
-- `user/resources/hardware/haptics-payload/`：来自
+  `tb321fu-sensor-debs-20260627.1` 下载
+  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz`（sha256
+  `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`），
+  解出其中四个 deb。
+- `user/pkgs/tb321fu-haptics` 在构建时从
   <https://github.com/GUF296/tb321fu-haptics-debs> release
-  `tb321fu-haptics-debs-20260627.2`。
-  只保留用户态脚本、测试工具与 udev 规则；7.1.1 的外置 `.ko` 不使用（内核驱动
+  `tb321fu-haptics-debs-20260627.2` 下载
+  `tb321fu-haptics-debs_20260627.2_arm64.tar.gz`（sha256
+  `5a87f510ad07ba60a8a2a663a0782e6f186a56b1586d52c816425fab45b20a37`）。
+  只使用用户态脚本、测试工具与 udev 规则；7.1.1 的外置 `.ko` 不使用（内核驱动
   由 armada 内核提供）。
 
 ## Denial 应用（denial-apps，官方包仓库）
@@ -110,13 +112,13 @@ Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.
 
 ## 许可与归属
 
-本目录中的启动链、固件、内核补丁、DTS 和硬件配置来自各自上游，保留原许可证。
+启动链、固件、内核补丁、DTS 和硬件配置来自各自上游，保留原许可证。
 本仓库自有代码按 GPL-2.0-or-later 授权；第三方组件的完整清单见
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)，许可证全文在
 [LICENSES/](../LICENSES/)。
 
-- Lenovo/Qualcomm 固件（`firmware/`）为专有，上游明确不授予许可证；见
+- Lenovo/Qualcomm 固件为专有，上游明确不授予许可证；构建时下载，不在仓库中保存；见
   [PROPRIETARY.md](../PROPRIETARY.md)。
-- Apple PingFang 字体和 GUF296 的启动/传感器/振动载荷也没有开源许可；见
+- GUF296 的启动/传感器/振动载荷也没有开源许可；构建时下载，不在仓库中保存；见
   [PROPRIETARY.md](../PROPRIETARY.md)。
 - 内核补丁/DTS 保留 GPL-2.0 或 BSD-3-Clause 等各自 SPDX 声明。

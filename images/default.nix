@@ -38,6 +38,20 @@ let
   dtbBoe = "${kernel}/dtbs/qcom/sm8650-lenovo-tb321fu.dtb";
   dtbCsot = "${kernel}/dtbs/qcom/sm8650-lenovo-tb321fu-csot.dtb";
 
+  # boot_a UEFI loader from GUF296, fetched at build time instead of being
+  # stored in this repository. The release asset is pinned by hash.
+  boot7z = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/GUF296/ubuntu-y700-build-ci/4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3/source/boot-image/boot.img.7z";
+    sha256 = "a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02";
+  };
+  bootImage = pkgs.runCommand "tb321fu-boot.img" {
+    nativeBuildInputs = [ pkgs._7zz ];
+  } ''
+    mkdir -p unpack
+    7zz x -y -o"unpack" ${boot7z} >/dev/null
+    install -Dm644 unpack/boot.img $out
+  '';
+
   specialOptions = flag: "${cmdlineBase} tb321fu.reboot=${flag}";
 
   loaderConf = ''
@@ -214,10 +228,10 @@ let
     fsck.fat -n $out
   '';
 
-  # boot_a UEFI loader (DuoWoA) with the Armada logo replaced by the NixOS
-  # snowflake.  The image was rebuilt with UEFITool 0.28's UEFIReplace; the
-  # stock Lenovo/Android imagefv logo is still shown before this stage.
-  boot = ../resources/boot/boot-nixos.img;
+  # boot_a UEFI loader (DuoWoA) from GUF296.  It still shows the stock
+  # Lenovo/Android imagefv logo before systemd-boot; the previous locally
+  # modified NixOS-logo image is no longer stored in the repository.
+  boot = bootImage;
 in
 {
   inherit rootfs super boot;

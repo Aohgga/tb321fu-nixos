@@ -59,7 +59,6 @@
   };
 
   fonts.packages = with pkgs; [
-    (pkgs.callPackage ../../pkgs/pingfang { })
     inter
     maple-mono.NL-NF-CN-unhinted
     noto-fonts

@@ -3,17 +3,23 @@
 pkgs.stdenvNoCC.mkDerivation {
   pname = "tb321fu-sensors";
   version = "20260627.1";
-  dontUnpack = true;
   dontStrip = true;
   # libssc.so and libhexagonrpc.so live in this same output; they are wired up
   # with a RUNPATH in postFixup below.
   autoPatchelfIgnoreMissingDeps = true;
+
+  # GUF296 release asset. The payload is not stored in this repository.
+  src = pkgs.fetchurl {
+    url = "https://github.com/GUF296/tb321fu-sensor-debs/releases/download/tb321fu-sensor-debs-20260627.1/tb321fu-sensor-debs_20260627.1_arm64.tar.gz";
+    sha256 = "62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10";
+  };
 
   # GUF296's verified Qualcomm SNS stack: patched libssc, hexagonrpc,
   # iio-sensor-proxy and the TB321FU sensor registry/config data.
   nativeBuildInputs = with pkgs; [
     autoPatchelfHook
     patchelf
+    dpkg
   ];
   buildInputs = with pkgs; [
     glib
@@ -24,10 +30,19 @@ pkgs.stdenvNoCC.mkDerivation {
     polkit
   ];
 
+  unpackPhase = ''
+    runHook preUnpack
+    mkdir -p debs
+    tar -xzf $src -C debs
+    runHook postUnpack
+  '';
+
   installPhase = ''
     runHook preInstall
     mkdir -p $out
-    cp -a ${../../resources/hardware/sensor-payload}/usr/. $out/
+    mkdir -p root
+    find debs -name '*.deb' -exec dpkg-deb -x {} root \;
+    cp -a root/usr/. $out/
     chmod -R u+w $out
     rm -rf $out/include $out/lib/pkgconfig $out/lib/aarch64-linux-gnu/pkgconfig
 

@@ -6,7 +6,7 @@
 
 ## 分层
 
-- **基础层（无 flake、无默认用户）**：根目录 `default.nix`、`base/`、`modules/`、`pkgs/kernel`、`pkgs/firmware`、`resources/boot`、`resources/firmware`、`prebuilt/kernel/`、`images/`、`tools/`。基础层只提供启动到 tty 所需内容，不能直接登录；必须先在 `user/` 定制出用户后才能构建可用系统。
+- **基础层（无 flake、无默认用户）**：根目录 `default.nix`、`base/`、`modules/`、`pkgs/kernel`、`pkgs/firmware`、`prebuilt/kernel/`、`images/`、`tools/`。启动 loader 和固件由构建时从上游下载，不提交二进制。基础层只提供启动到 tty 所需内容，不能直接登录；必须先在 `user/` 定制出用户后才能构建可用系统。
 - **个人层（可选入口）**：`user/`。包含个人配置、桌面、应用、DSH、持久化、音频、触摸、摄像头、个人包和个人资源。
   - 使用 flake：`user/flake.nix`。
   - 不使用 flake：`user/default.nix`（系统入口）、`user/images.nix`（镜像入口）、`user/result.nix`（共用求值）。
@@ -20,7 +20,7 @@
 | 基础系统配置和预编译内核设置 | `base/` |
 | 基础模块：硬件、Btrfs、boot-slot、reboot | `modules/` |
 | 基础内核和固件包定义 | `pkgs/kernel`、`pkgs/firmware` |
-| 基础启动资源和固件 | `resources/boot`、`resources/firmware` |
+| 构建时下载的启动资源和固件 | `images/default.nix`、`pkgs/firmware/default.nix`（不提交二进制） |
 | 预编译内核缓存 | `prebuilt/kernel/` |
 | 镜像构建 | `images/` |
 | 工具和检查脚本 | `tools/` |
@@ -47,6 +47,7 @@
 - 更新版本时同步修改 URL 和 `hash`，并更新对应资源说明；不要把包文件拷回仓库。
 - 仓库不使用 Git LFS。不要重新加入 LFS 跟踪。
 - 只有 `prebuilt/kernel/` 是预编译缓存；不要加入其他包的预编译输出。
+- 不提交启动 loader、Lenovo/Qualcomm 固件或 GUF296 的启动/传感器/振动载荷；它们由 `images/`、`pkgs/firmware`、`user/pkgs/tb321fu-sensors`、`user/pkgs/tb321fu-haptics` 通过 URL 与 hash 在构建时下载。
 - 不再配置自己的 Cachix workflow；上游 Noctalia/UMBRIEL 的 Cachix 地址是桌面包的上游 substituter，保留即可。
 
 ## 内核缓存维护

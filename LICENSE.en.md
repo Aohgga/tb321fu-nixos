@@ -61,11 +61,11 @@ This list is a summary; the notices and upstream license texts control.
 
 ## Proprietary and unlicensed components
 
-Some device firmware, Apple PingFang fonts and some GUF296 boot/sensor/haptics
-payloads are proprietary or have no license declaration. They are not covered by
-the GPL or any other open-source license in this repository; see
-[PROPRIETARY.en.md](PROPRIETARY.en.md). They are kept only for the device owner's use
-and should be removed or expressly authorized before public distribution.
+Some device firmware and some GUF296 boot/sensor/haptics payloads are
+proprietary or have no license declaration. They are not stored in this
+repository; the build fetches them from upstream. They are not covered by the
+GPL or any other open-source license in this repository; see
+[PROPRIETARY.en.md](PROPRIETARY.en.md).
 
 ## Full texts
 

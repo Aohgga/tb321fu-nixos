@@ -255,7 +255,7 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
 - `pkgs/firmware/`、`pkgs/tb321fu-sensors/`、`pkgs/tb321fu-haptics/`：设备固件/用户态包；
 - `modules/`：NixOS 模块（硬件、Denial、Droidloom、传感器/振动）；
 - `images/`：rootfs、super、boot 镜像与 `flash.sh`；
-- `resources/`：上游二进制/固件/配置的本地副本（见 `resources/README.md`）；
+- `resources/`：上游资源来源与校验值说明；启动/固件/GUF 载荷在构建时下载，不再保存二进制；
 - `tools/`：x86_64 上构建 aarch64 的辅助脚本。
 
 ## 上游与许可
@@ -274,6 +274,6 @@ GRUB/FAT + `userdata` rootfs，而不是典型的 Android `boot.img` 直接启�
   组件许可；
 - [Phonewave](https://github.com/denialwm/phonewave) 与
   [denial-gaming](https://github.com/denialwm/denial-gaming)：MIT；本镜像未分发。
-- Lenovo/Qualcomm 固件：专有，仅用于该设备；Apple PingFang 字体：专有；
-  GUF296 启动/传感器/振动载荷：上游未声明许可证，详见 `PROPRIETARY.md`；
+- Lenovo/Qualcomm 固件：专有，仅用于该设备；GUF296 启动/传感器/振动载荷：
+  上游未声明许可证；两者由构建时下载，不在仓库中保存，详见 `PROPRIETARY.md`；
 - 本项目仅集成与重打包，不提供任何设备变砖或数据丢失保证。
