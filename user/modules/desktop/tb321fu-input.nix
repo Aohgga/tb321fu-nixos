@@ -22,6 +22,7 @@ in
 
   environment.systemPackages = [
     pkgs.ydotool
+    pkgs.antimicrox
     mouselook
   ];
 

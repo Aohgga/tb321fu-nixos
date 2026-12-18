@@ -6,6 +6,7 @@
     general = {
       autostart = [
         "echo 'Xft.dpi:192' | xrdb -merge"
+        "antimicrox --tray --eventgen uinput"
       ];
       mod_key = "Super";
       xwayland = true;

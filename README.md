@@ -108,6 +108,7 @@ cd images/out
 8. UMBRIEL 顶栏的键盘按钮（或右下角热区、`Mod+Alt+K`）开关 Squeekboard 屏幕键盘（终端布局含 Ctrl/Alt/Shift）；Kitty 默认使用 fish，其他终端的 shell 不变。
 9. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
 10. Denial 的 Camera 应用由 Phonewave 的 `braun` 服务提供；可预览和拍照，但目前没有 TB321FU 的镜头校准，颜色尚未调校。
+11. UMBRIEL 已安装 AntiMicroX 并设为自启动（`--tray --eventgen uinput`）；打开它配置手柄到键盘/鼠标的布局即可，不需要 Steam。只有使用 X11/XTest 事件生成时才需要 UMBRIEL 的 `x11_input_allow`。
 
 这台设备的 16GB 物理内存中约 2.4GiB 被高通平台固件、安全世界、多媒体等保留，Linux 可见内存约 13.63GiB；zram 不会增加可见内存。`fastfetch` 的电池行隐藏了电池型号，只显示电量、剩余时间和充放电状态。
 
@@ -155,7 +156,7 @@ sudo nixos-rebuild switch -f /etc/nixos/user/default.nix
 | `base/` | 基础系统配置和预编译内核设置 |
 | `modules/` | 基础模块：硬件、Btrfs、boot-slot、reboot |
 | `pkgs/` | 基础内核和固件 |
-| `resources/` | 基础启动资源和固件 |
+| `resources/` | 资产来源与校验值说明（启动和固件由构建时下载，不提交） |
 | `prebuilt/kernel/` | 预编译内核的本地 Nix 缓存 |
 | `images/` | super、rootfs 和启动镜像构建 |
 | `tools/` | 构建、检查和镜像脚本 |
