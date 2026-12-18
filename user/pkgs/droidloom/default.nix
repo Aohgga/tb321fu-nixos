@@ -8,16 +8,16 @@ let
     hash = "sha256-QHEqbrG8xFHIxL3SylspUfhF0EHEdGpLsqB7Mlm0lHM=";
   };
   runtimeArchive = pkgs.fetchurl {
-    url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-runtime-0.1.0-66-aarch64.pkg.tar.zst";
-    hash = "sha256-jrAagK2lW/UDeKXrFND22OYpkRan9G6MTenDp9+g6BE=";
+    url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-runtime-0.1.0-67-aarch64.pkg.tar.zst";
+    hash = "sha256-kv+8i0DOSTJcpmIJewOMDBxKNAqYZ4Ne7nwYJl9/lVk=";
   };
   imageArchive = pkgs.fetchurl {
-    url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-image-0.1.0-66-aarch64.pkg.tar.zst";
-    hash = "sha256-lrZBNFDP7cIX0ltDKBLoMGiFNVTsk3nXgjuJZkBaPt0=";
+    url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-image-0.1.0-67-aarch64.pkg.tar.zst";
+    hash = "sha256-9GpHaXd9XLwFSUPJZ9UpoTD6YIOMh6RUPmewmqdBios=";
   };
 
-  # AArch64 Google apps package from the same upstream release (49 is the
-  # aarch64 base/gapps generation; runtime and image are 66).
+  # AArch64 Google apps package from the same upstream release (base/gapps
+  # stay at the 49 generation; runtime and image are 67).
   gappsArchive = pkgs.fetchurl {
     url = "https://github.com/denialwm/droidloom/releases/download/packages/droidloom-gapps-4.9.20260513-49-aarch64.pkg.tar.zst";
     hash = "sha256-bGltF2d2358Ocm2gh9J4aeUsZ0jUN9z8JkUqkerw1og=";
@@ -25,7 +25,7 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "droidloom";
-  version = "0.1.0-66";
+  version = "0.1.0-67";
   dontUnpack = true;
   dontStrip = true;
   dontPatchELF = true;
@@ -34,7 +34,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
   # Upstream currently publishes the NixOS flake only for x86_64, while the
   # Arch Linux ARM packages are available for aarch64. Repackage that set for
-  # NixOS. The base package is 0.1.0-49 for aarch64; image/runtime are -66.
+  # NixOS. The base package is 0.1.0-49 for aarch64; image/runtime are -67.
   nativeBuildInputs = with pkgs; [
     libarchive
     autoPatchelfHook

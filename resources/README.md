@@ -1,7 +1,7 @@
 # 资产来源与校验值
 
 启动链、固件、内核补丁和硬件配置随项目保存；Droidloom/Denial/Denial 应用的
-Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.zst`。日期：2026-12-17。
+Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.zst`。日期：2026-12-18。
 
 ## 启动链（GUF296/ubuntu-y700-build-ci）
 
@@ -50,20 +50,21 @@ Arch aarch64 二进制包在构建时从上游下载，仓库不保存 `pkg.tar.
 
 ## Denial（官方 GitHub release）
 
-- 来源：<https://github.com/denialwm/denial/releases/tag/v0.7.3>
-- `denial-0.7.3-1-aarch64.pkg.tar.zst`
-  - sha256：`b37ce8e7d8566b3e690037d99e7715d5fb6a9347daef5331ceaf6c57eb81bbb1`
-- `denial-flutter-engine-1.0.7.3-1-aarch64.pkg.tar.zst`
-  - sha256：`d98d567775365f7ba2ff9100d6190668b864f1743233d4d1adb633bb042ab302`
+- 来源：<https://github.com/denialwm/denial/releases/tag/v0.7.4>
+- `denial-0.7.4-1-aarch64.pkg.tar.zst`
+  - sha256：`4dc16e8a764ba9da2ac5b2d04704772a0efd4432d738baebc3bd4e95ba1af6bc`
+- `denial-flutter-engine-1.0.7.4-1-aarch64.pkg.tar.zst`
+  - sha256：`32c1d5379403121b6f91d2621056ed8ac2b8332dcd4386350596f1d455ae13b4`
 - 由 `user/pkgs/denial/default.nix` 通过 `fetchurl` 下载。
 
 ## Droidloom（GitHub release `packages`）
 
 - 来源：<https://github.com/denialwm/droidloom/releases/tag/packages>
-- `droidloom/droidloom-runtime-0.1.0-66-aarch64.pkg.tar.zst`
-  - sha256：`8eb01a80ada55bf50378a5eb14d0f6d8e6299116a7f46e8c4de9c3a7dfa0e811`
-- `droidloom/droidloom-image-0.1.0-66-aarch64.pkg.tar.zst`
-  - sha256：`96b6413450cfedc217d25b432812e83068853554ec9379d7823b8966405a3edd`
+- aarch64 的 base/gapps 仍为 `0.1.0-49`；runtime/image 更新到 `0.1.0-67`。
+- `droidloom/droidloom-runtime-0.1.0-67-aarch64.pkg.tar.zst`
+  - sha256：`92ffbc8b40ce49325ca662097b038c0c1c4a340a9867835eee7c18265f7f9559`
+- `droidloom/droidloom-image-0.1.0-67-aarch64.pkg.tar.zst`
+  - sha256：`f46a4769777d5cbc054943c967d529a130fa60838c87a4543e67b09aa7418a8b`
 - `droidloom/droidloom-base-0.1.0-49-aarch64.pkg.tar.zst`
   - sha256：`40712a6eb1bcc451c8c4bdd2ca5b2951f845d041c4746a4bb2a07b3259b49473`
 - aarch64 gapps `droidloom-gapps-4.9.20260513-49-aarch64.pkg.tar.zst`

@@ -276,6 +276,10 @@ repeat = false
 action = "spawn noctalia msg panel-toggle session"
 repeat = false
 
+[keybinds.XF86PowerOff]
+action = "spawn noctalia msg panel-toggle session"
+repeat = false
+
 [keybinds."Mod+Grave"]
 action = "overview-toggle"
 repeat = false

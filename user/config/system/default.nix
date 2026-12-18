@@ -27,6 +27,11 @@
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
 
+  # Denial's mobile shell handles the hardware power key itself.  In UMBRIEL,
+  # let the compositor receive it instead of letting logind power off first;
+  # UMBRIEL's XF86PowerOff binding opens Noctalia's session/power panel.
+  services.logind.settings.Login.HandlePowerKey = "ignore";
+
   # Hide Android/vendor partitions from GVfs/UDisks, keep userdata visible.
   services.udev.extraRules = ''
     KERNEL=="sda[0-9]*", SUBSYSTEM=="block", ENV{ID_PART_ENTRY_NAME}!="userdata", ENV{UDISKS_IGNORE}="1"

@@ -121,6 +121,10 @@
         action = "spawn noctalia msg panel-toggle session";
         repeat = false;
       };
+      XF86PowerOff = {
+        action = "spawn noctalia msg panel-toggle session";
+        repeat = false;
+      };
       "Mod+Grave" = {
         action = "overview-toggle";
         repeat = false;
