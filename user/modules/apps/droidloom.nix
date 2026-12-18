@@ -124,6 +124,23 @@ in
           "${package}/lib/droidloom/droidloom-package-helper" setup \
             --uid "$uid" --gpu auto
         fi
+        ${lib.optionalString cfg.gapps ''
+          # /etc is wiped on boot, so setup recreates cell.json without the
+          # GApps add-on once Android data exists. Restore gapps_dir when the
+          # data records a previous GApps initialization.
+          if [ -e "/var/lib/droidloom/users/$uid/data/data/.droidloom-gapps.json" ] \
+            && ! ${pkgs.jq}/bin/jq -e '.gapps_dir | length > 0' \
+              /etc/droidloom/cell.json >/dev/null 2>&1; then
+            if ${pkgs.jq}/bin/jq --arg dir "/usr/lib/droidloom/addons/gapps" \
+              '.gapps_dir = $dir' /etc/droidloom/cell.json \
+              > /etc/droidloom/cell.json.tmp; then
+              ${pkgs.coreutils}/bin/mv /etc/droidloom/cell.json.tmp \
+                /etc/droidloom/cell.json
+            else
+              ${pkgs.coreutils}/bin/rm -f /etc/droidloom/cell.json.tmp
+            fi
+          fi
+        ''}
       '';
     };
   };
