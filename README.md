@@ -105,8 +105,10 @@ cd images/out
 5. 需要切换桌面时，在应用菜单选择 `Switch to UMBRIEL` / `Switch to Denial`，或执行 `systemctl --no-block start tb321fu-session-switch@umbriel.service` / `tb321fu-session-switch@denial.service`。
 6. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
 7. DSH 已安装，终端命令是 `dsh`。
-8. UMBRIEL 顶栏的键盘按钮（或右下角热区、`Mod+Alt+K`）开关屏幕键盘；Kitty 默认使用 fish，其他终端的 shell 不变。
-9. 系统启用了 zram 交换区，大小为可见内存（MemTotal）的 100%。
+8. UMBRIEL 顶栏的键盘按钮（或右下角热区、`Mod+Alt+K`）开关 Squeekboard 屏幕键盘（终端布局含 Ctrl/Alt/Shift）；Kitty 默认使用 fish，其他终端的 shell 不变。
+9. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
+
+这台设备的 16GB 物理内存中约 2.4GiB 被高通平台固件、安全世界、多媒体等保留，Linux 可见内存约 13.63GiB；zram 不会增加可见内存。`fastfetch` 的电池行隐藏了电池型号，只显示电量、剩余时间和充放电状态。
 
 如果改过用户名或初始密码，请使用你自己的值。
 
