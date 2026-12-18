@@ -13,7 +13,7 @@ in
       "file://${kernelCache}"
     ];
     trusted-public-keys = lib.mkAfter [
-      "tb321fu-kernel-1:6kjLf6BQTIAcmp/R89N7WskUxwWD8QnNedZtjIxazqM="
+      "tb321fu-kernel-1:xzA0iQHfCaprP2be7tV0m/3RuyzGy88eh0b0Bkpz6F8="
     ];
   };
 }

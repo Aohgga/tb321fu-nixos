@@ -8,12 +8,19 @@
   ...
 }:
 {
-  environment.systemPackages = [ pkgs.mihomo ];
+  environment.systemPackages = [ pkgs.mihomo pkgs.metacubexd ];
 
   networking.proxy = {
     default = "http://127.0.0.1:7890";
     noProxy = "127.0.0.1,localhost,::1,192.168.0.0/16";
   };
+
+  # Serve the MetaCubeXD dashboard from mihomo's external-ui directory.
+  # The runtime config sets external-ui to /var/lib/mihomo/ui; the symlink
+  # keeps it pointed at the packaged frontend.
+  systemd.tmpfiles.rules = [
+    "L+ /var/lib/mihomo/ui - - - - ${pkgs.metacubexd}"
+  ];
 
   systemd.services.mihomo = {
     description = "Mihomo proxy daemon";

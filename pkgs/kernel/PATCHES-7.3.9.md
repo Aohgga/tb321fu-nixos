@@ -1,7 +1,7 @@
 # Linux 7.3.9 patch set for TB321FU
 
 The active kernel is upstream Linux **7.3.9** (`cdn.kernel.org`) plus the
-eleven grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
+twelve grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
 patches are a TB321FU-only rebase of the `armada-tb321fu` 7.2.6 series
 (`enij90/armada-tb321fu`, commit
 `af373b1b0545ecb6796c0cba734429e7a71102f4`), merged with the 7.3.9 tree.
@@ -24,6 +24,7 @@ is kept unchanged for reference and is not used by the build.
 | `0009-arm64-core-compat.patch` | arm64 unaligned-atomics and compat-input support used by x86/FEX user space |
 | `0010-dts.patch` | SM8650/SM8550/SM8450 DTSI prerequisites |
 | `0011-bindings-docs.patch` | GCC DT binding updates needed by the DTS patches |
+| `0012-bluetooth-hci-qca-crash-loop.patch` | Backport of the WCN7850 hci_qca crash/recovery-loop fix: flush pending TX before closing the serdev port and cancel the queued error_reset work during retry |
 
 The two TB321FU DTS files (`dts/sm8650-lenovo-tb321fu.dts` and its CSOT
 overlay) are installed by `pkgs/kernel/default.nix`, not carried as patches.
