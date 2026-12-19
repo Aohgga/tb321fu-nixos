@@ -24,7 +24,7 @@
 
 ## 持久化与文件安全
 
-- 本系统使用 Mech 风格的 impermanence：每次启动清空 `/` 和 `/home`，只有
+- 本系统使用 Mech 风格的 impermanence（方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库）：每次启动清空 `/` 和 `/home`，只有
   `config/system/persistence/aohg.nix` 的白名单会 bind 到 `/persistent` 和
   `/persist-home`。完整列表和用户说明见 [README](README.md#文件持久化impermanence)。
 - 不要假设 `~/任意目录`、`/etc` 下未列出文件、`/var/lib` 未列出目录、

@@ -42,7 +42,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 - `super` 是 4K-sector FAT32，挂载为 `/boot`，存放 systemd-boot、内核、initrd 和 DTB。
 - systemd-boot 由 NixOS 生成；启动条目使用 raw 文件，不使用 UKI。
 - 根文件系统是 `userdata` 上的 Btrfs；`root` 和 `home-root` 每次启动由 initrd 清理，持久数据在 `persistent` 和 `home-persist` 子卷。
-- 持久化采用 Mech 风格的 impermanence：`tb321fu-persistence` 在启动时把 `config/system/persistence/aohg.nix` 中的白名单 bind 到 `/persistent` 和 `/persist-home`。未列入白名单的 `/`、`/home`、`/etc`、`/var`、`/root`、`/tmp` 内容会在重启后丢失；完整白名单和用户注意事项见 [README](../README.md#文件持久化impermanence)。
+- 持久化采用 Mech 风格的 impermanence（方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库）：`tb321fu-persistence` 在启动时把 `config/system/persistence/aohg.nix` 中的白名单 bind 到 `/persistent` 和 `/persist-home`。未列入白名单的 `/`、`/home`、`/etc`、`/var`、`/root`、`/tmp` 内容会在重启后丢失；完整白名单和用户注意事项见 [README](../README.md#文件持久化impermanence)。
 - `/etc/nixos` 来自 `/persistent/nixos-config`；SSH host keys、`/etc/machine-id` 和 journal 单独持久化。刷写 `rootfs.img` 会清空整个 `userdata`，包括所有持久数据。
 - `tb321fu.no-wipe` 和 `tb321fu.no-persistence` 只用于救援，不能作为日常关闭清理/持久化的方式。
 - A/B 槽由 ABL 管理，`tb321fu-boot-slot.nix` 负责标记当前槽成功。

@@ -9,13 +9,13 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 
 设备专用的 `boot_a`/U-Boot 启动链保留；其余配置按标准 NixOS 的 flake + configuration 结构组织。
 
-> **警告：本配置使用类似 impermanence 的机制。每次开机都会清空 `/` 和 `/home`，只有白名单路径会保留。**
+> **警告：本配置使用 Mech 风格的 impermanence（方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库）。每次开机都会清空 `/` 和 `/home`，只有白名单路径会保留。**
 >
 > 把项目、下载或笔记放在未列入白名单的目录（例如 `/home/aohg/my-project`、`/root`、`/tmp`、`/etc` 下未列出的文件），重启后都会消失。完整列表、机制和刷机影响见[文件持久化](#文件持久化impermanence)。刷写镜像还会清空整个 `userdata`，包括所有持久数据。
 
 ## 文件持久化（impermanence）
 
-这个系统不是普通的持久化 NixOS 根文件系统。`userdata` 上的 Btrfs `root` 和 `home-root` 子卷在每次启动的 initrd 阶段被清空，随后由 `tb321fu-persistence` 按白名单 bind 到 `/persistent` 和 `/persist-home`。因此：
+这个系统不是普通的持久化 NixOS 根文件系统。持久化采用 **Mech 风格的 impermanence**，方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库，本仓库为 TB321FU 做了适配。`userdata` 上的 Btrfs `root` 和 `home-root` 子卷在每次启动的 initrd 阶段被清空，随后由 `tb321fu-persistence` 按白名单 bind 到 `/persistent` 和 `/persist-home`。因此：
 
 ### 会保留
 
@@ -46,7 +46,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 ## 配置特色与边界
 
 - **设备专用镜像**：不是通用 NixOS 安装器；启动链是 ABL → `boot_a` U-Boot → `super` 上的 systemd-boot → raw 内核/initrd/DTB。`nixos-rebuild switch` 不更新 `boot_a`；改动启动链或镜像布局要走 `images/` 制作并刷写。
-- **文件持久化**：见上文的 impermanence；理解白名单是使用这台设备的前提。
+- **文件持久化**：见上文的 Mech 风格 impermanence（来自 aohg-nixos）；理解白名单是使用这台设备的前提。
 - **内核**：预编译 Linux 7.3.9，启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control；默认运行 `scx_loader`，调度器为 `scx_lavd`。维护细节见 `AGENTS.md` 和 `docs/experience.md`。
 - **热管理是近似实现**：Sys-Temp 监听主线温区而非原厂 ADC 通道，`thermal_control` 只是接口；没有原厂热策略 HAL，不能声称有完整官方热管理。
 - **触控**：只保留手指触摸，不启用 `novatek,pen-support` 和手写笔 MP 测试参数。
@@ -225,7 +225,7 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 
 ## 参考项目与上游
 
-- [aohg-nixos](https://github.com/Aohgga/aohg-nixos)：模块分层、启动清单、UMBRIEL/Noctalia 用户配置、持久化和打包约定。
+- [aohg-nixos](https://github.com/Aohgga/aohg-nixos)：模块分层、启动清单、UMBRIEL/Noctalia 用户配置、Mech 风格持久化（本仓库 impermanence 的来源）和打包约定。
   `modules/desktop/mouselook` 也来自该仓库的 `dinit/modules/desktop/mouselook`。
 - [Armada](https://github.com/enij90/armada-tb321fu)：设备支持、启动链和硬件配置；
   自有代码 GPL-2.0-or-later，专有固件放在独立仓库。

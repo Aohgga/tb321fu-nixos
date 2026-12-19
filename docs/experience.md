@@ -117,7 +117,7 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 
 ## 持久化（impermanence）
 
-- 系统是 Mech 风格的 impermanence：每次开机在 initrd 清空 Btrfs `root`
+- 系统是 Mech 风格的 impermanence（方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库）：每次开机在 initrd 清空 Btrfs `root`
   和 `home-root`，再由 `tb321fu-persistence` 把白名单 bind 到 `/persistent`
   和 `/persist-home`。因此不能把数据放在任意家目录或系统目录。
 - 当前白名单在 `config/system/persistence/aohg.nix`。完整用户列表见

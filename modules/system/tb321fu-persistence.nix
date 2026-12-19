@@ -4,7 +4,7 @@ let
 in
 {
   options.tb321fu.persistence = {
-    enable = lib.mkEnableOption "Mech 风格的持久化 bind mount";
+    enable = lib.mkEnableOption "Mech 风格持久化 bind mount（来源：aohg-nixos 仓库）";
 
     systemDirs = lib.mkOption {
       type = lib.types.listOf lib.types.str;

@@ -1,4 +1,4 @@
-# Persistence bind mounts for the Mech-style impermanence layout.
+# Persistence bind mounts for the Mech-style impermanence layout from aohg-nixos.
 #
 # / and /home are wiped in the initrd.  The image builder stores the selected
 # persistent state on /persistent and /persist-home; this service binds those
