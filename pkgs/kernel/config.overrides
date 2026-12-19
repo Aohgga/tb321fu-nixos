@@ -208,9 +208,8 @@ CONFIG_BPF_JIT_DEFAULT_ON=y
 CONFIG_DEBUG_KERNEL=y
 CONFIG_KALLSYMS=y
 CONFIG_KALLSYMS_ALL=y
-# The tablet kernel does not need debug info. Full DWARF made a 16-core
-# build on the 16 GiB host exhaust memory and spend an hour in swap.
-CONFIG_DEBUG_INFO_NONE=y
+# sched_ext needs BTF. This requires DEBUG_INFO and pahole, and is a much
+# heavier link than the previous non-BTF build.
 CONFIG_FTRACE=y
 CONFIG_FUNCTION_TRACER=y
 CONFIG_DYNAMIC_FTRACE=y
@@ -442,3 +441,6 @@ CONFIG_MODULE_ALLOW_BTF_MISMATCH=y
 # CONFIG_MLX4_EN is not set
 # CONFIG_MLX4_CORE is not set
 # CONFIG_MLX5_CORE is not set
+CONFIG_ARCH_KIRBY=y
+CONFIG_LENOVO_THERMAL_CONTROL=y
+CONFIG_LENOVO_SYS_TEMP=y

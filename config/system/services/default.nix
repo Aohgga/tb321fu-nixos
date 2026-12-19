@@ -28,6 +28,10 @@
     ppdSupport = true;
     ppdSettings.main.default = "performance";
   };
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
+  };
   services.udisks2.enable = true;
   services.openssh = {
     enable = true;
