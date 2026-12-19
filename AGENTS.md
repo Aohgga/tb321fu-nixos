@@ -2,7 +2,7 @@
 
 这是维护者和 AI 使用的技术规则。`README.md` 面向普通用户；本文件说明目录结构、构建、测试、维护和 AI 安装流程。
 
-本仓库是单台 TB321FU 平板的 NixOS 配置，采用标准 NixOS 的 flake + `configuration.nix` / `hardware-configuration.nix` 结构。动手前读 `README.md` 和 `docs/design.md`；只做任务要求内的改动。
+本仓库是单台 TB321FU 平板的 NixOS 配置，采用标准 NixOS 的 flake + `configuration.nix` / `hardware-configuration.nix` 结构。动手前读 `README.md`、`docs/design.md` 和 `docs/experience.md`；只做任务要求内的改动。
 
 ## 结构
 
@@ -21,6 +21,20 @@
 - `boot_a` 上的 U-Boot、`super` 分区和镜像构建不属于标准 NixOS 配置；继续由 `images/` 维护，不要替换掉。
 - 直接作为独立产品使用的包放 `pkgs/`；只给某个模块当依赖的包放在对应 `modules/` 目录里。`home/` 按 Stow 包布局放应用点文件（如 `home/kitty/.config/kitty/`、`home/noctalia/.local/state/noctalia/`），不使用 stow 命令，也不由 Nix 部署；`resources/` 只放静态输入，`prebuilt/kernel/` 是唯一预编译缓存。
 - `home/`、`resources/` 不放 Nix 逻辑；`home/` 是 Stow 包根目录，Nix 不部署或覆盖其中的用户点文件；不使用 stow 命令。包定义放 `pkgs/`，模块放 `modules/`，配置值放 `config/`。
+
+## 持久化与文件安全
+
+- 本系统使用 Mech 风格的 impermanence：每次启动清空 `/` 和 `/home`，只有
+  `config/system/persistence/aohg.nix` 的白名单会 bind 到 `/persistent` 和
+  `/persist-home`。完整列表和用户说明见 [README](README.md#文件持久化impermanence)。
+- 不要假设 `~/任意目录`、`/etc` 下未列出文件、`/var/lib` 未列出目录、
+  `/root`、`/tmp` 会跨重启保留。新增持久路径必须修改 `aohg.nix`，再重建系统。
+- 仓库放 `/etc/nixos`（来自 `/persistent/nixos-config`）或家目录白名单目录；
+  不要把重要工作副本放在未持久化的 `~/tb321fu-nixos`。
+- 刷写 `rootfs.img` 会清空整个 `userdata`，包括持久化白名单；`tb321fu.no-wipe`
+  和 `tb321fu.no-persistence` 仅限救援。处理“文件丢失”问题时先核对此白名单。
+- 修改持久化列表、`/etc/nixos` 或家目录路径时，同时更新 README 和
+  `docs/experience.md` 中的说明。
 
 ## 模块与配置
 

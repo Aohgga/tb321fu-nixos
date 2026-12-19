@@ -9,6 +9,51 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 
 设备专用的 `boot_a`/U-Boot 启动链保留；其余配置按标准 NixOS 的 flake + configuration 结构组织。
 
+> **警告：本配置使用类似 impermanence 的机制。每次开机都会清空 `/` 和 `/home`，只有白名单路径会保留。**
+>
+> 把项目、下载或笔记放在未列入白名单的目录（例如 `/home/aohg/my-project`、`/root`、`/tmp`、`/etc` 下未列出的文件），重启后都会消失。完整列表、机制和刷机影响见[文件持久化](#文件持久化impermanence)。刷写镜像还会清空整个 `userdata`，包括所有持久数据。
+
+## 文件持久化（impermanence）
+
+这个系统不是普通的持久化 NixOS 根文件系统。`userdata` 上的 Btrfs `root` 和 `home-root` 子卷在每次启动的 initrd 阶段被清空，随后由 `tb321fu-persistence` 按白名单 bind 到 `/persistent` 和 `/persist-home`。因此：
+
+### 会保留
+
+- 系统目录：`/etc/NetworkManager/system-connections`、`/usr/lib/droidloom`、`/usr/share/guestos`、`/var/lib/AccountsService`、`/var/lib/bluetooth`、`/var/lib/denial-fex-guestos`、`/var/lib/droidloom`、`/var/lib/flatpak`、`/var/lib/private/mihomo`、`/var/lib/mihomo-config`、`/var/lib/NetworkManager`、`/var/lib/nixos`、`/var/lib/udisks2`、`/var/lib/upower`。
+- 系统文件：`/etc/machine-id`。
+- 家目录目录（相对 `~`）：`Desktop`、`Documents`、`Downloads`、`Music`、`Pictures`、`Public`、`Templates`、`Videos`、`.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、`.steam`。
+- 家目录文件：`.bash_history`、`.bashrc`、`.bash_profile`、`.profile`、`.gitconfig`、`.zsh_history`。
+- 额外持久位置：`/persistent`、`/persist-home`、`/nix`、`/boot`、`/etc/nixos`（来自 `/persistent/nixos-config`）、`/var/log/journal` 和 SSH host keys。
+
+完整来源在 [config/system/persistence/aohg.nix](config/system/persistence/aohg.nix)，实现见 [modules/system/tb321fu-persistence-impl.nix](modules/system/tb321fu-persistence-impl.nix)。
+
+### 会丢失
+
+- `/home` 下未列入上面的目录和文件，包括在 `~` 下新建的项目目录，例如 `~/my-project`、`~/tb321fu-nixos`。
+- `/root`、`/tmp`、`~/.cache`。
+- `/etc`、`/usr`、`/var` 中未列入白名单的内容。
+- 刷入新镜像时的整个 `userdata`（`/nix`、`/persistent`、`/persist-home`、`/home` 都会重建）。
+
+### 使用建议
+
+- 重要文件放到 `~/Documents`、其他家目录白名单目录，或直接放到 `/persistent`；临时文件才放 `/tmp`。
+- 仓库放在 `/etc/nixos`（已经在持久化白名单中），或先 clone 到家目录白名单目录；**不要放在 `~/tb321fu-nixos` 这类未列入白名单的路径**。
+- 需要新增持久路径时，编辑 `config/system/persistence/aohg.nix` 的 `systemDirs`/`systemFiles`/`homeDirs`/`homeFiles`，再重建系统；只在磁盘上 `mkdir` 不会让它跨重启保留。
+- 可以用 `findmnt /home/aohg/Documents` 等方式确认某个目录是否已经 bind 到持久子卷。
+- 内核参数 `tb321fu.no-wipe` 只用于救援时跳过 `/`、`/home` 清理；`tb321fu.no-persistence` 会跳过持久绑定。不要把这当成日常关闭持久化的办法。
+- **不要依赖系统自动备份**：`/persistent` 只是跨重启保留，刷机会清空；重要数据仍需自行备份到设备外。
+
+## 配置特色与边界
+
+- **设备专用镜像**：不是通用 NixOS 安装器；启动链是 ABL → `boot_a` U-Boot → `super` 上的 systemd-boot → raw 内核/initrd/DTB。`nixos-rebuild switch` 不更新 `boot_a`；改动启动链或镜像布局要走 `images/` 制作并刷写。
+- **文件持久化**：见上文的 impermanence；理解白名单是使用这台设备的前提。
+- **内核**：预编译 Linux 7.3.9，启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control；默认运行 `scx_loader`，调度器为 `scx_lavd`。维护细节见 `AGENTS.md` 和 `docs/experience.md`。
+- **热管理是近似实现**：Sys-Temp 监听主线温区而非原厂 ADC 通道，`thermal_control` 只是接口；没有原厂热策略 HAL，不能声称有完整官方热管理。
+- **触控**：只保留手指触摸，不启用 `novatek,pen-support` 和手写笔 MP 测试参数。
+- **桌面与应用**：提供 Denial 与 UMBRIEL 两套会话、Droidloom Android 应用、UMBRIEL 的 AntiMicroX 和 Squeekboard；Camera 仍无 TB321FU 镜头校准。
+- **内存**：可见内存约 13.63 GiB，启用 100% MemTotal 的 zram；zram 不会增加物理内存。
+- **已知缺口**：官方 ADC 热区/热策略未移植，NFC 未接入，官方传感器栈未完成；GUF296 传感器/振动运行时资产仍受其上游许可约束。
+
 ## 推荐：让 AI 帮你安装
 
 这个仓库的配置项较多。最省事的方式是让 AI 读仓库、问你几个选择，然后替你完成配置、制作镜像、刷入和首次验证。**任何能读写文件和执行命令的 AI 都可以使用**（Claude Code、Codex、IDE 内置 AI 等）；如果它不能执行命令，也可以让它给出逐步命令由你执行。
@@ -20,6 +65,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 你可以负责全部步骤：检查环境、备份数据、询问我的定制选择、修改配置、制作镜像、刷入，以及首次开机验证。
 开始前请一次问清我的用户名、密码、桌面/应用选择和是否使用 flake；如果我明确授权，你可以直接刷机。
 刷机前先核对设备型号和 boot slot；不要把密码、密钥、Wi-Fi 配置提交进仓库。
+特别注意这个系统使用 impermanence：/ 和 /home 每次启动会清空，只保留持久化白名单；不要把我的文件放在未经配置的路径。
 ```
 
 AI 可以负责全部安装流程；仓库建议在清空 userdata、刷机这类不可逆操作前确认一次，除非你已经在提示词里明确授权它直接执行。AI 打不开文件或不能运行命令时，你应该让它先给出计划，再按它的命令操作。
@@ -31,6 +77,7 @@ AI 可以负责全部安装流程；仓库建议在清空 userdata、刷机这�
 - 一台 x86_64 Linux 构建机，安装支持 flakes 的 Nix；下文命令需要 `git`。
 - 一台 TB321FU；USB 线、`adb` 和 `fastboot`。
 - 平板 bootloader 已解锁；数据已备份。刷机会清空 userdata。
+- 先阅读上面的[文件持久化](#文件持久化impermanence)：刷机和日常重启会清空未列入白名单的文件。
 - 制作镜像需要网络和较大磁盘空间；首次构建会比较久。
 
 ### 2. 克隆仓库
@@ -88,12 +135,12 @@ cd images/out
 ./flash.sh
 ```
 
-脚本会要求输入 `YES` 确认。它会选择当前 boot slot 刷入 `boot.img`，刷入 `super.img`，并用 `rootfs.img` 覆盖 `userdata`；**userdata 会被清空**。也可以按脚本末尾的提示手动使用 `adb`/`fastboot`。
+脚本会要求输入 `YES` 确认。它会选择当前 boot slot 刷入 `boot.img`，刷入 `super.img`，并用 `rootfs.img` 覆盖 `userdata`；**userdata 会被清空，包括 `/persistent` 和 `/persist-home` 中的数据**。也可以按脚本末尾的提示手动使用 `adb`/`fastboot`。
 
 ### 6. 首次使用
 
 1. 开机进入系统启动菜单，选择 NixOS。
-2. 第一次启动可能较慢；root/home 会被初始化，持久数据位于 `/persistent`。
+2. 每次启动都会重新初始化 `/` 和 `/home`；只有上面的持久化白名单会保留。第一次启动可能较慢。
 3. 开机自动登录 `aohg` 到锁定的 Denial；默认密码 `nixos`。解锁后尽快执行 `passwd` 改密码。
 4. 连接 Wi-Fi，检查网络和显示方向。
 5. 需要切换桌面时，在应用菜单选择 `Switch to UMBRIEL` / `Switch to Denial`，或执行 `systemctl --no-block start tb321fu-session-switch@umbriel.service` / `tb321fu-session-switch@denial.service`。
@@ -110,7 +157,7 @@ cd images/out
 
 ### 7. 之后修改系统
 
-在平板上进入仓库目录（例如 `/etc/nixos` 或你 clone 的位置）：
+在平板上进入持久化的仓库目录，建议 `/etc/nixos`；`~/tb321fu-nixos` 等未列入白名单的家目录路径会在重启后消失：
 
 ```bash
 cd /path/to/tb321fu-nixos
@@ -158,6 +205,7 @@ sudo nixos-rebuild switch --flake .#tb321fu
 ## 限制
 
 - 预编译缓存只有内核；其他自建包和 initrd 构建输入仍需网络或本地构建。
+- 每次启动会清空 `/` 和 `/home`；未列入持久化白名单的文件不会保留，刷机会清空全部 `userdata`。详见[文件持久化](#文件持久化impermanence)。
 - 热管理只有内核 Sys-Temp/Thermal Control 和主线温区映射；没有原厂热策略
   HAL。`front_temp`/`back_temp`/`user_temp` 可读，但不参与自动降频。
 - 触控只保留手指输入；没有启用 `novatek,pen-support` 和手写笔 MP 测试参数。
@@ -198,5 +246,6 @@ Lenovo/Qualcomm 固件和部分 GUF296 传感器/振动资产没有开源许可�
 
 - `AGENTS.md`：维护规则、AI 安装流程、构建/测试、内核缓存维护、包来源和 AI 工作边界。
 - `docs/design.md`：系统结构和设计说明。
+- `docs/experience.md`：内核、热管理、触控、scx 和持久化的 bring-up 经验。
 - `skills/tb321fu-nixos/SKILL.md`：仓库级 AI skill。
 - `tools/check.sh`：自动检查脚本。

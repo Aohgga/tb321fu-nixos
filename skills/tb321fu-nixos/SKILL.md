@@ -12,6 +12,9 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - `config/` 只放启用开关和需要修改的值，`modules/` 放启动链、硬件和各功能实现；不要把实现塞进 config。
 - 官方选项使用 NixOS 默认值；修改值放 `config/`，启动必需值可留在启动模块。
 - 保留设备启动链：ABL → `boot_a` U-Boot → `super` → systemd-boot → 内核/initrd/DTB。`images/` 负责 `boot.img`、`super.img`、`rootfs.img`。
+- 系统使用 Mech 风格 impermanence：每次启动清空 `/` 和 `/home`，只保留
+  `config/system/persistence/aohg.nix` 的白名单；`/etc/nixos`、`/persistent`、
+  `/persist-home` 可持有持久数据。完整列表见 README。
 - `pkgs/` 放包，`home/` 是按类 Stow 包布局组织的用户点文件（不使用 stow，Nix 不部署），`resources/` 只放静态资源，`prebuilt/kernel/` 是唯一预编译缓存。
 - 每个自定义包必须有中文注释说明创建原因。
 - 不再有 `base/` 或 `user/` 分层，也不使用 channel；只维护根 flake。
@@ -68,5 +71,9 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - 内核源固定；不要为了构建通过改内核输入。
 - 配置里的字体名不会自动安装字体；只修用户字体时可直接放到
   `~/.local/share/fonts` 并 `fc-cache`，不要为一个字体触发无关的系统/内核构建。
+- 不要把用户文件或仓库副本放在未列入白名单的家目录路径；`~/tb321fu-nixos`
+  重启后会消失。新增持久路径要改 `config/system/persistence/aohg.nix` 并重建。
+- 刷写 `rootfs.img` 会清空 `/persistent` 和 `/persist-home`；`no-wipe` /
+  `no-persistence` 只用于救援。
 - 不替换 `boot_a` 上的 U-Boot，不把 `boot_a` 纳入 `switch`。
 - 小改动不要单独提交；一批完整改动验证后只提交一个合并提交。

@@ -115,14 +115,31 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - 没有找到 Kirby 板级 DTS、ABL/XBL/U-Boot、主要固件或 Lenovo 热 HAL；
   因此官方包不能直接重建整台设备。
 
+## 持久化（impermanence）
+
+- 系统是 Mech 风格的 impermanence：每次开机在 initrd 清空 Btrfs `root`
+  和 `home-root`，再由 `tb321fu-persistence` 把白名单 bind 到 `/persistent`
+  和 `/persist-home`。因此不能把数据放在任意家目录或系统目录。
+- 当前白名单在 `config/system/persistence/aohg.nix`。完整用户列表见
+  [README](../README.md#文件持久化impermanence)；家目录只保留 Desktop、
+  Documents、Downloads、Music、Pictures、Public、Templates、Videos、
+  `.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、
+  `.steam` 和少量点文件；`/etc/nixos`、`/persistent`、`/nix`、`/boot` 也保留。
+- 之前观察到 `/home/aohg/tb321fu-nixos` 在重启后消失，原因是它不在家目录
+  白名单中，而不是构建或同步失败。仓库应放在 `/etc/nixos`，或家目录白名单
+  目录；临时副本放 `/tmp` 只适合当次使用。
+- 字体装在 `~/.local/share/fonts` 会随 `.local/share` 持久化；`.cache` 不持久化。
+- 需要新持久路径时必须改 `aohg.nix` 并重建；仅在磁盘上创建目录不会生效。
+  `tb321fu.no-wipe` / `tb321fu.no-persistence` 是救援参数；刷写镜像会清空全部
+  `userdata`（包括 `/persistent`、`/persist-home`）。
+
 ## 部署与平板环境
 
 - Nix 守护进程继承本机代理时，`cache.nixos.org` 的 TLS 可能失败；本次在
   平板上临时 unset 代理并使用 `NIX_REMOTE=local` 完成构建。长期修复可在
   Nix daemon 的 `NO_PROXY` 中加入缓存域名，或让 daemon 直连缓存。
-- 本次观察到：复制到 `/home/aohg/tb321fu-nixos` 的仓库在重启后消失，
-  原因未查明（用户其他文件仍在）。不要把平板上的临时仓库当唯一工作副本；
-  主机仓库才是源头，构建用的平板副本放 `/tmp` 或重新同步即可。
+- 不要把平板上的临时仓库当唯一工作副本；主机仓库才是源头。`/home` 只有
+  白名单目录会被持久化，构建用的平板副本放 `/tmp` 或 `/etc/nixos`。
 - 平板本地系统构建在导入新内核模块后可以只重建系统配置。没有导入模块时，
   Nix 会尝试重建内核并触发 `installkernel` 的 x86_64 平台错误。
 - 内核变更用 `nixos-rebuild boot`，重启后使用新内核；确认无误后再继续日常
