@@ -17,6 +17,9 @@ let
 in
 {
   # Audio: TB321FU UCM and PipeWire/WirePlumber buffer tuning.
+  # ACP looks up the UCM profile by the ALSA CardLongName
+  # (lenovo-LenovoLegionY7002025TB321FU); keep the long-name alias beside the
+  # short-name file in resources/hardware/ucm/conf.d/sm8650.
   environment.sessionVariables.ALSA_CONFIG_UCM2 = "${ucm}";
   systemd.user.services.wireplumber.environment.ALSA_CONFIG_UCM2 = "${ucm}";
   services.pipewire.wireplumber.configPackages = [ wireplumberConfig ];

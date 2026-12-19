@@ -16,6 +16,10 @@
     pulse.enable = true;
   };
   services.upower.enable = true;
+  # /var/log/journal 是指向 /persistent 的符号链接，journald 到关机最后阶段
+  # 仍持有这些文件，导致 /persistent 无法正常卸载。当前启动的日志留在
+  # /run/log/journal，旧日志仍保留在 /persistent/var/log/journal。
+  services.journald.settings.Journal.Storage = "volatile";
   services.power-profiles-daemon.enable = false;
   zramSwap.enable = true;
   zramSwap.memoryPercent = 100;

@@ -152,6 +152,31 @@ let
       bind_dir /persistent/nixos-config /etc/nixos "$homeOwner" 0755 0
     fi
   '';
+
+  # The mounts above are created with mount --bind, so systemd does not know
+  # that they must be released before /persistent is unmounted.  Stop time
+  # cleanup is required for a clean shutdown; use a lazy unmount as fallback
+  # for files still held by an exiting service.
+  unpersistTargets =
+    [
+      "/etc/nixos"
+      "/usr/share/guestos/fex-mesa"
+      "/persistent/usr/share/guestos/fex-mesa"
+    ]
+    ++ systemFiles
+    ++ map (p: "${home}/${p}") homeFiles
+    ++ map (p: "${home}/${p}") homeDirs
+    ++ systemDirs;
+
+  unpersistScript = pkgs.writeShellScript "tb321fu-unpersist" ''
+    set +e
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.util-linux ]}
+
+    for dst in ${lib.concatMapStringsSep " " (p: lib.escapeShellArg p) unpersistTargets}; do
+      [ -e "$dst" ] || continue
+      umount "$dst" 2>/dev/null || umount -l "$dst" 2>/dev/null || true
+    done
+  '';
 in
 {
   # Keep SSH host keys across reboots; they live on the persistent subvolume.
@@ -189,5 +214,26 @@ in
       RemainAfterExit = true;
     };
     script = "exec ${persistenceScript}";
+  };
+
+  # Run cleanup only during shutdown.  An ExecStop on the persistence service
+  # would also unmount the bind mounts during a nixos-rebuild restart, racing
+  # services that need /var/lib and /etc.
+  systemd.services.tb321fu-unpersist = {
+    description = "Release ephemeral-root bind mounts before shutdown";
+    wantedBy = [ "shutdown.target" ];
+    before = [ "shutdown.target" "umount.target" ];
+    unitConfig = {
+      DefaultDependencies = false;
+      ConditionKernelCommandLine = "!tb321fu.no-persistence";
+    };
+    path = [
+      pkgs.coreutils
+      pkgs.util-linux
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = unpersistScript;
+    };
   };
 }
