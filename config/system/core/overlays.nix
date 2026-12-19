@@ -31,6 +31,9 @@
             CC = "${final.clang}/bin/clang";
             HOST_CC = "${final.clang}/bin/clang";
             CC_aarch64_unknown_linux_gnu = "${final.clang}/bin/clang";
+            CFLAGS = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
+            CFLAGS_aarch64_unknown_linux_gnu = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
+            HOST_CFLAGS = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
           };
         });
       };
