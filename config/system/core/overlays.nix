@@ -30,7 +30,6 @@
           env = (old.env or {}) // {
             CC = "${final.clang}/bin/clang";
             HOST_CC = "${final.clang}/bin/clang";
-            CC_aarch64-unknown-linux-gnu = "${final.clang}/bin/clang";
             CC_aarch64_unknown_linux_gnu = "${final.clang}/bin/clang";
           };
         });
