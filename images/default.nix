@@ -153,8 +153,8 @@ let
     '';
   };
 
-  # systemd-boot lives on super.  boot_a is still the GUF296 UEFI loader; it
-  # loads /EFI/BOOT/BOOTAA64.EFI, which is now systemd-boot.  Entries use raw
+  # systemd-boot lives on super.  boot_a is now U-Boot; it loads
+  # /EFI/BOOT/BOOTAA64.EFI, which is systemd-boot.  Entries use raw
   # kernel/initrd/DTB files (no UKIs); the special entry uses the same
   # kernel/initrd so the boot menu can request a reboot into fastboot/EDL.
   super = pkgs.runCommand "tb321fu-super-2" {

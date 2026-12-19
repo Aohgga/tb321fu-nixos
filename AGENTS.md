@@ -18,7 +18,7 @@
 - Flatpak 使用上游 `nix-flatpak` 模块；远程仓库、overrides 和权限都在 `config/`，不要自己写 flatpak 安装服务。
 - 主题集中在 `config/desktop/theme/theme.nix` 一个文件里，按官方模块分节（`programs.dconf`、`programs.qtengine`、`qt`、`environment` 等）；参考 aohg-nixos 的 theme.nix，不要拆成多个文件。
 - XDG 基础目录使用官方 `xdg.directories`；用户目录使用官方 `xdg-user-dirs` 包，不要自建创建目录的 systemd 服务。
-- `boot_a` 上的 GUF loader、`super` 分区和镜像构建不属于标准 NixOS 配置；继续由 `images/` 维护，不要替换掉。
+- `boot_a` 上的 U-Boot、`super` 分区和镜像构建不属于标准 NixOS 配置；继续由 `images/` 维护，不要替换掉。
 - 直接作为独立产品使用的包放 `pkgs/`；只给某个模块当依赖的包放在对应 `modules/` 目录里。`home/` 按 Stow 包布局放应用点文件（如 `home/kitty/.config/kitty/`、`home/noctalia/.local/state/noctalia/`），不使用 stow 命令，也不由 Nix 部署；`resources/` 只放静态输入，`prebuilt/kernel/` 是唯一预编译缓存。
 - `home/`、`resources/` 不放 Nix 逻辑；`home/` 是 Stow 包根目录，Nix 不部署或覆盖其中的用户点文件；不使用 stow 命令。包定义放 `pkgs/`，模块放 `modules/`，配置值放 `config/`。
 
@@ -26,7 +26,7 @@
 
 - 模块提供选项和实现；具体值放 `config/`。
 - 启动链硬件、音频、传感器、Btrfs、boot-slot、reboot 和 GPU 调优在 `modules/hardware`、`modules/system`；这些系统必要模块同样提供 `tb321fu.*.enable` 选项，默认 `true`，默认值不在 `config/` 重复声明。桌面、应用和持久化的实现也封装在 `modules/`，由 `config/` 开启。
-- 启动链保留：ABL → `boot_a` GUF loader → `super` → systemd-boot → 内核/initrd/DTB。不要用标准 NixOS 安装流程替换这条链。
+- 启动链保留：ABL → `boot_a` U-Boot → `super` → systemd-boot → 内核/initrd/DTB。不要用标准 NixOS 安装流程替换这条链。
 - `images/` 继续生成 `boot.img`、`super.img`、`rootfs.img`；`boot_a` 只能在用户明确授权刷机时更新。
 
 ## 包来源与体积
@@ -38,7 +38,7 @@
 - 更新版本时同步修改 URL 和 `hash`，并更新对应资源说明；不要把包文件拷回仓库。
 - 仓库不使用 Git LFS。不要重新加入 LFS 跟踪。
 - 只有 `prebuilt/kernel/` 是预编译缓存；不要加入其他包的预编译输出。
-- 不提交启动 loader、Lenovo/Qualcomm 固件或 GUF296 的启动/传感器/振动载荷；它们由 `images/`、`modules/hardware/firmware`、`modules/hardware/tb321fu-sensors-package`、`modules/hardware/tb321fu-haptics-package` 通过 URL 与 hash 在构建时下载。
+- 不提交 Lenovo/Qualcomm 固件或 GUF296 的传感器/振动载荷；`modules/hardware/firmware`、`modules/hardware/tb321fu-sensors-package`、`modules/hardware/tb321fu-haptics-package` 通过 URL 与 hash 在构建时下载它们。
 
 ## 内核缓存维护
 

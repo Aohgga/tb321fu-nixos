@@ -26,7 +26,7 @@
 
 - 来源：<https://github.com/GUF296>。
 - Linux 内核分支 <https://github.com/GUF296/linux> 保留 Linux 的 GPL-2.0（`COPYING` 写明 `GPL-2.0 WITH Linux-syscall-note`）。
-- GUF296 的构建仓库（`ubuntu-y700-build-ci`、`tb321fu-sensor-debs`、`tb321fu-haptics-debs`）没有仓库级许可证文件。本仓库的启动、传感器和振动载荷在构建时从这些上游下载，不在仓库中保存；其许可证状态见 [PROPRIETARY.md](PROPRIETARY.md)。
+- GUF296 的构建仓库（`tb321fu-sensor-debs`、`tb321fu-haptics-debs`）没有仓库级许可证文件。本仓库的传感器和振动载荷在构建时从这些上游下载，不在仓库中保存；其许可证状态见 [PROPRIETARY.md](PROPRIETARY.md)。
 
 ## Denial、Droidloom 和 denial-apps
 
@@ -70,5 +70,5 @@
 
 ## 设备专用组件
 
-- Lenovo/Qualcomm 固件及部分 GUF296 启动、传感器和振动载荷在本仓库中没有开源许可；它们由构建时从上游下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
+- Lenovo/Qualcomm 固件及部分 GUF296 传感器和振动载荷在本仓库中没有开源许可；它们由构建时从上游下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
 - `tb321fu-steam` 的包装代码是按 MIT 授权的打包代码；它在运行时从 Valve 下载专有的 Steam 客户端，Steam 客户端仍适用 Valve 的条款。

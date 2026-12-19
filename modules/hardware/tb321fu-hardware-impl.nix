@@ -32,8 +32,8 @@ in
   # x86/legacy modules in NixOS' default initrd list (e.g. ata_piix).
   boot.initrd.allowMissingModules = true;
 
-  # The boot chain (GUF296 GRUB/FAT template on super, rootfs on userdata)
-  # provides root=PARTLABEL=userdata in the GRUB command line. ext4 is built
+  # The boot chain (U-Boot on boot_a, systemd-boot/rootfs on super and userdata)
+  # provides root=PARTLABEL=userdata in the boot entry. ext4 is built
   # into the kernel; autoResize grows the filesystem on first boot.
   fileSystems."/" = {
     device = "/dev/disk/by-partlabel/userdata";

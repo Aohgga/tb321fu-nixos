@@ -1,18 +1,16 @@
 # 资产来源与校验值
 
-内核补丁和硬件配置随项目保存；启动链、固件、GUF296 启动/传感器/振动载荷和
+内核补丁和硬件配置随项目保存；U-Boot、固件、GUF296 传感器/振动载荷和
 Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上游下载，
 仓库不再保存这些二进制。日期：2026-12-18。
 
-## 启动链（GUF296/ubuntu-y700-build-ci）
+## 启动链（U-Boot）
 
-- 启动 loader 由 `images/default.nix` 在构建时从
-  <https://github.com/GUF296/ubuntu-y700-build-ci> commit
-  `4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3` 的
-  `source/boot-image/boot.img.7z` 下载，sha256 为
-  `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`；
-  解出 `boot.img` 作为刷入 `boot_a` 的 UEFI loader。旧的自定义
-  `boot-nixos.img` 不再保存。旧的 `grub.img.7z` 模板不再使用，也不再提交。
+- `boot_a` 由 `pkgs/u-boot` 用 nixpkgs 的 U-Boot v2026.10 和
+  `pkgs/u-boot/patches/` 中的本地补丁构建，不下载外部启动镜像。
+- ABL 加载 `boot_a` 的 U-Boot；U-Boot 从 `super` 加载 systemd-boot，
+  再加载内核、initrd 和 DTB。`images/default.nix` 负责将 U-Boot 镜像写入
+  `boot.img`。
 
 ## 固件（enij90/firmware-lenovo-tb321fu）
 
@@ -26,7 +24,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 ## 内核补丁与 DTS（armada-tb321fu）
 
-- 当前构建版本：Linux 7.3.9，补丁为 TB321FU 子集在 7.3.9 上的 11 个分组补丁
+- 当前构建版本：Linux 7.3.9，补丁为 TB321FU 子集在 7.3.9 上的 13 个分组补丁
   （`pkgs/kernel/patches-7.3.9/`、`series-7.3.9`），外加
   `pkgs/kernel/dts/sm8650-lenovo-tb321fu*.dts`。
 - 来源：<https://github.com/enij90/armada-tb321fu>，
@@ -121,6 +119,6 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 - Lenovo/Qualcomm 固件为专有，上游明确不授予许可证；构建时下载，不在仓库中保存；见
   [PROPRIETARY.md](../PROPRIETARY.md)。
-- GUF296 的启动/传感器/振动载荷也没有开源许可；构建时下载，不在仓库中保存；见
+- GUF296 的传感器/振动载荷也没有开源许可；构建时下载，不在仓库中保存；见
   [PROPRIETARY.md](../PROPRIETARY.md)。
 - 内核补丁/DTS 保留 GPL-2.0 或 BSD-3-Clause 等各自 SPDX 声明。

@@ -68,7 +68,7 @@ let
   # 无 boot-image DTB。U-Boot 使用 u-boot.bin 内部自带的控制 DTB，内存由
   # ABL 经外部 FDT 提供（内置 DTS 不写 /memory）。
   # 注意：Zaviya 的 Gen 4 经验说明 Lenovo ABL 即使解锁也要求 boot 镜像带
-  # AVB footer；TB321FU 的已知可启动 GUF 镜像同样带 footer。因此镜像末尾
+  # AVB footer；TB321FU 的已知可启动镜像同样带 footer。因此镜像末尾
   # 用 AOSP 公共测试密钥添加 AVB hash footer（分区大小按 boot_a 的 96 MiB），
   # 签名密钥只用于满足 footer 结构，不依赖原厂私钥。
   bootImage = buildPkgs.runCommand "tb321fu-u-boot.img" {

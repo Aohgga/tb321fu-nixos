@@ -1,6 +1,6 @@
 ---
 name: tb321fu-nixos
-description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 flake + configuration.nix / hardware-configuration.nix，区分 config 与 modules，保留 boot_a/GUF 启动链，修改镜像、包来源、预编译内核和检查脚本，并支持 AI 安装。
+description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 flake + configuration.nix / hardware-configuration.nix，区分 config 与 modules，保留 boot_a/U-Boot 启动链，修改镜像、包来源、预编译内核和检查脚本，并支持 AI 安装。
 ---
 
 # TB321FU 单平板配置维护
@@ -11,7 +11,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - 根 `configuration.nix` 是配置入口；`hardware-configuration.nix` 导入 TB321FU 硬件和 Btrfs 模块。
 - `config/` 只放启用开关和需要修改的值，`modules/` 放启动链、硬件和各功能实现；不要把实现塞进 config。
 - 官方选项使用 NixOS 默认值；修改值放 `config/`，启动必需值可留在启动模块。
-- 保留设备启动链：ABL → `boot_a` GUF loader → `super` → systemd-boot → 内核/initrd/DTB。`images/` 负责 `boot.img`、`super.img`、`rootfs.img`。
+- 保留设备启动链：ABL → `boot_a` U-Boot → `super` → systemd-boot → 内核/initrd/DTB。`images/` 负责 `boot.img`、`super.img`、`rootfs.img`。
 - `pkgs/` 放包，`home/` 是按类 Stow 包布局组织的用户点文件（不使用 stow，Nix 不部署），`resources/` 只放静态资源，`prebuilt/kernel/` 是唯一预编译缓存。
 - 每个自定义包必须有中文注释说明创建原因。
 - 不再有 `base/` 或 `user/` 分层，也不使用 channel；只维护根 flake。
@@ -62,5 +62,5 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
   在主机交叉构建系统。主机 `device-tree-overlays` 曾因 Python `libfdt`
   缺失失败，必要时在目标机原生构建 DTB。
 - 内核源固定；不要为了构建通过改内核输入。
-- 不替换 `boot_a` 上的 GUF loader，不把 `boot_a` 纳入 `switch`。
+- 不替换 `boot_a` 上的 U-Boot，不把 `boot_a` 纳入 `switch`。
 - 小改动不要单独提交；一批完整改动验证后只提交一个合并提交。

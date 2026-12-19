@@ -31,18 +31,11 @@ license to the firmware this repository downloads. Armada also downloads that
 firmware from the separate repository instead of storing it in its code
 repository.
 
-## GUF296 boot, sensor and haptics payloads
+## GUF296 sensor and haptics payloads
 
 These payloads are no longer stored in the repository; the build fetches them
 from GUF296 upstream:
 
-- Boot: `images/default.nix` downloads
-  `source/boot-image/boot.img.7z` from
-  <https://github.com/GUF296/ubuntu-y700-build-ci> at commit
-  `4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3`, SHA-256
-  `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`, and
-  extracts `boot.img` as the `boot_a` UEFI loader. The previously modified
-  `boot-nixos.img` is no longer stored in the repository.
 - Sensors: `modules/hardware/tb321fu-sensors-package` downloads
   `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` from release
   `tb321fu-sensor-debs-20260627.1` of

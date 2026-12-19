@@ -25,16 +25,10 @@ SHA-256 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`。
 
 该声明说明的是上游仓库的政策，不会给本仓库下载的固件增加许可。Armada 也是从同一独立仓库下载固件，而不是把固件放进代码仓库。
 
-## GUF296 启动、传感器和振动载荷
+## GUF296 传感器和振动载荷
 
 这些载荷不再保存在仓库中，由构建时从 GUF296 上游下载：
 
-- 启动：`images/default.nix` 从 <https://github.com/GUF296/ubuntu-y700-build-ci>
-  commit `4f87bbc51c6e8ab4434d421bd16fac3f7a8cb1d3` 的
-  `source/boot-image/boot.img.7z` 下载，SHA-256
-  `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`；解出
-  `boot.img` 作为 `boot_a` UEFI loader。仓库不再保存此前修改过 logo 的
-  `boot-nixos.img`。
 - 传感器：`modules/hardware/tb321fu-sensors-package` 从
   <https://github.com/GUF296/tb321fu-sensor-debs> release
   `tb321fu-sensor-debs-20260627.1` 的

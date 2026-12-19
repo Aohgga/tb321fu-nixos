@@ -5,9 +5,9 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - 根目录 `flake.nix` 定义 `nixosConfigurations.tb321fu`；
 - `configuration.nix` 是配置入口，`hardware-configuration.nix` 导入硬件模块；
 - `modules/` 放复杂实现，`config/` 只放启用开关和可修改的值；
-- `images/` 继续负责 `boot_a` 的 GUF loader、`super` 和 rootfs 镜像。
+- `images/` 继续负责 `boot_a` 的 U-Boot、`super` 和 rootfs 镜像。
 
-设备专用的 `boot_a`/GUF 启动链保留；其余配置按标准 NixOS 的 flake + configuration 结构组织。
+设备专用的 `boot_a`/U-Boot 启动链保留；其余配置按标准 NixOS 的 flake + configuration 结构组织。
 
 ## 推荐：让 AI 帮你安装
 
@@ -184,13 +184,13 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 - [Droidloom](https://github.com/denialwm/droidloom)、[Denial](https://github.com/denialwm/denial)、[denial-apps](https://github.com/denialwm/denial-apps)、[Phonewave](https://github.com/denialwm/phonewave)、[denial-gaming](https://github.com/denialwm/denial-gaming)：设备应用、启动器和应用负载。
 - Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296 以及 `pkgs/kernel/PATCHES.md` 中列出的上游工作。
 
-上游来源见 `docs/legacy-README.md`；许可证全文和逐项声明见 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`。
+上游来源和 bring-up 记录见 `docs/experience.md`；许可证全文和逐项声明见 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`。
 
 ## 许可
 
 本仓库自有代码按 GPL-3.0-or-later 授权；从 Denial、Droidloom 和 Squeekboard 改编的文件也按该许可证授权。Armada 的 GPL-2.0-or-later 代码可以被包含。内核补丁/DTS 和第三方组件各自保留其许可证，详见 [LICENSE.md](LICENSE.md)（中文默认）/[LICENSE.en.md](LICENSE.en.md)（English）和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)。
 
-Lenovo/Qualcomm 固件和部分 GUF296 启动/传感器/振动资产没有开源许可；它们不在仓库中保存，而是在构建时从上游下载。详见 [PROPRIETARY.md](PROPRIETARY.md)/[PROPRIETARY.en.md](PROPRIETARY.en.md)。
+Lenovo/Qualcomm 固件和部分 GUF296 传感器/振动资产没有开源许可；它们不在仓库中保存，而是在构建时从上游下载。详见 [PROPRIETARY.md](PROPRIETARY.md)/[PROPRIETARY.en.md](PROPRIETARY.en.md)。
 
 ## 维护
 

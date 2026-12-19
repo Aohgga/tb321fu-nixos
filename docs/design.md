@@ -2,7 +2,7 @@
 
 ## 目标
 
-本仓库维护 Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标准 NixOS 的 flake + `configuration.nix` / `hardware-configuration.nix` 结构，同时保留设备必需的 `boot_a` GUF 启动链。
+本仓库维护 Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标准 NixOS 的 flake + `configuration.nix` / `hardware-configuration.nix` 结构，同时保留设备必需的 `boot_a` U-Boot 启动链。
 
 ## 结构
 
@@ -20,25 +20,25 @@
 ├── prebuilt/kernel/          # 预编译内核缓存
 ├── tools/                    # 构建、检查、镜像脚本
 ├── secrets/                  # 私有材料，不提交
-└── docs/                     # 设计说明和历史文档
+└── docs/                     # 设计说明和 bring-up 经验
 ```
 
 - 根 `flake.nix` 固定 `nixpkgs` 与 `nixpkgs-unstable` 两个输入，输出 `nixosConfigurations.tb321fu` 和 `images.tb321fu`。
 - `configuration.nix` 导入 `hardware-configuration.nix`、启动模块和 `config/`。
 - `hardware-configuration.nix` 导入 `modules/hardware/tb321fu-hardware.nix` 与 `modules/system/tb321fu-btrfs.nix`。
 - `modules/` 放启动链、硬件和各功能实现；`config/` 只放启用开关和需要修改的值。官方选项默认值不重写。
-- `images/`、`boot_a` 上的 GUF loader、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续保留。
+- `images/`、`boot_a` 上的 U-Boot、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续保留。
 
 ## boot_a 与启动链
 
 设备启动链：
 
 ```text
-Qualcomm ABL → boot_a GUF UEFI loader → super → systemd-boot
+Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 → Linux Image + initramfs + DTB → NixOS
 ```
 
-- `boot_a` 上的 GUF loader 必须保留；标准 NixOS 安装流程不能替换这一段。
+- `boot_a` 上的 U-Boot 必须保留；标准 NixOS 安装流程不能替换这一段。
 - `super` 是 4K-sector FAT32，挂载为 `/boot`，存放 systemd-boot、内核、initrd 和 DTB。
 - systemd-boot 由 NixOS 生成；启动条目使用 raw 文件，不使用 UKI。
 - 根文件系统是 `userdata` 上的 Btrfs；`root` 和 `home-root` 由 initrd 清理，持久数据在 persistent 子卷。
@@ -90,7 +90,7 @@ sudo nixos-rebuild switch --flake .#tb321fu
 ## 包来源
 
 - Droidloom、Denial 由 `pkgs/` 定义，Denial 应用在 `modules/apps/denial-apps-package/` 定义；它们都由 `fetchurl` 在构建时下载，仓库不提交 `*.pkg.tar.zst`。
-- 启动 loader、Lenovo/Qualcomm 固件以及 GUF296 的启动、传感器和振动载荷在构建时从上游下载。
+- Lenovo/Qualcomm 固件以及 GUF296 的传感器和振动载荷在构建时从上游下载。
 - `resources/` 只放静态输入，不放 Nix 逻辑。
 - 仓库不使用 Git LFS。
 

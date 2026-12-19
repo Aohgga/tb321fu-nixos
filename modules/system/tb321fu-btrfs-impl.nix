@@ -182,7 +182,7 @@ in
   };
 
   # Stock NixOS systemd-boot generation entries with the BOE DTB, no UKIs.
-  # boot_a remains the device's GUF296 UEFI loader.
+  # boot_a remains the device's U-Boot image.
   boot.loader.grub.enable = lib.mkForce false;
   boot.loader.systemd-boot.enable = lib.mkForce true;
 
