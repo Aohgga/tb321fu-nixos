@@ -61,6 +61,14 @@ nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
 - 重新生成签名密钥时，同步更新 `modules/system/prebuilt-kernel-impl.nix` 里的公钥。
 - 缓存不含 `linux-modules-shrunk`、initrd 构建输入或其他自建包。
 - 这些命令不要放进 README 的普通用户步骤。
+- 7.3.9 内核启用了 `DEBUG_INFO_BTF` 与 `SCHED_CLASS_EXT`，BTF 构建较重；
+  不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`。内核和模块在 x86_64 构建机上用
+  `tools/nix-aarch64.sh` 构建；平板本地构建新内核/模块会遇到 x86_64
+  `installkernel` 要求。平板只做系统/DTB 构建时，需先导入与内核匹配的模块输出。
+- 主机交叉构建 `device-tree-overlays` 曾在当前 nixpkgs revision 因
+  Python `libfdt` 缺失失败；可在目标机原生构建 DTB，或补齐其构建输入。
+- 内核、热管理、触控和 scx 的完整 bring-up 经验见
+  [docs/experience.md](docs/experience.md)。
 
 ## 构建与验证
 
@@ -97,6 +105,8 @@ nix eval --raw .#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPat
 - `README.md` 面向普通用户：AI 安装推荐、clone、定制、制作镜像、刷入、首次使用和修改系统。保持步骤短、命令可直接复制。
 - 不把签名密钥、缓存重建、Cachix 维护等写成 README 步骤；这些在这里或 `docs/design.md`。
 - 修改用户可见行为时同步 README；修改维护行为时同步本文件。
+- 内核/硬件 bring-up 的经验和待办记录在 `docs/experience.md`，新增维护结论
+  也应更新这里，不要只留在提交信息里。
 - `skills/tb321fu-nixos/SKILL.md` 是仓库级 AI skill，规则与这里保持一致。
 
 ## 私有配置与安全

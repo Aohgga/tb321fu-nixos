@@ -83,8 +83,8 @@ armada 7.2.6 补丁仍保留在 `pkgs/kernel/patches/` 作参考，但不参与�
   Wi-Fi、音频、Denial/Droidloom。所有“支持”均为按上游适配代码集成，不代表已实测。
 - Denial 与 Droidloom 官方 NixOS 输出都不支持 aarch64。本镜像使用它们的 Arch
   Linux ARM aarch64 包在 Nix 中重打包；可能需要后续调试。
-- 内核配置没有 `CONFIG_DEBUG_INFO_BTF` / sched_ext（只影响部分可选特性，
-  不影响 NixOS 基本启动）；NixOS 以 `CONFIG_BINFMT_ELF=y` 等基本要求运行。
+- 当前内核配置已启用 `CONFIG_DEBUG_INFO_BTF` / sched_ext，并默认使用
+  `scx_loader`；早期版本曾没有这些选项，不影响 NixOS 基本启动。
 - 默认镜像启用了 SSH 密码登录，且默认账号密码已知。首次启动后请修改密码、
   删除 SSH 访问或重新构建关闭 SSH。
 - 专有固件（Lenovo/Qualcomm）随镜像分发，来源与校验值见 `resources/README.md`。

@@ -60,6 +60,14 @@ Qualcomm ABL → boot_a GUF UEFI loader → super → systemd-boot
 - 根 flake 的 `images.tb321fu` 是镜像入口；`tools/build-image.sh` 使用根 flake。
 - 预编译内核缓存位于 `prebuilt/kernel/`，由 `modules/system/prebuilt-kernel.nix` 作为本地 substituter 注册，公钥为 `tb321fu-kernel-1`。
 - 缓存只覆盖内核输出，不含 `linux-modules-shrunk`、initrd 构建输入或其他自建包。
+- 当前内核启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control，并有
+  `scx_loader`（默认 `scx_lavd`）；相关维护经验见 `docs/experience.md`。
+- Sys-Temp 当前把监听列表映射到主线可用温区（camera/cpuss/cpu），不是原厂
+  ADC 通道；原厂热策略 HAL 不在仓库内。该近似边界需要保留记录。
+- 新内核/模块在主机上用 `tools/nix-aarch64.sh` 构建；平板本地构建会遇到
+  `installkernel` 的 x86_64 要求。内核变更后需导入匹配模块，再在平板构建
+  系统/DTB；`device-tree-overlays` 的主机交叉构建还可能遇到 Python `libfdt`
+  缺失。详见 `docs/experience.md`。
 
 ## 构建与验证
 
@@ -75,6 +83,8 @@ sudo nixos-rebuild switch --flake .#tb321fu
 - `build` 不需要 root；`switch/boot/test` 需要 root。
 - aarch64 构建使用 `tools/nix-aarch64.sh`，不要在 x86_64 主机上直接裸跑 aarch64 输出。
 - 修改 initrd 后仍可能需要完整 initrd 构建输入。
+- 内核/热管理/触控/scx 的维护经验见 [experience.md](experience.md)，不要只
+  依赖提交信息。
 - 系统日志使用 NixOS 默认值；不额外设置 `systemd.show_status`、`rd.systemd.show_status`、`log_buf_len` 或 `consoleblank`。
 
 ## 包来源
@@ -94,4 +104,3 @@ sudo nixos-rebuild switch --flake .#tb321fu
 ## 启动控制台
 
 - 内核早期日志使用 fbcon（默认 DRM client `fbdev`、`console=tty1`、`systemd.show_status=1`）。
-

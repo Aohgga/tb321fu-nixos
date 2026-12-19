@@ -1,7 +1,7 @@
 # Linux 7.3.9 patch set for TB321FU
 
 The active kernel is upstream Linux **7.3.9** (`cdn.kernel.org`) plus the
-twelve grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
+thirteen grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
 patches are a TB321FU-only rebase of the `armada-tb321fu` 7.2.6 series
 (`enij90/armada-tb321fu`, commit
 `af373b1b0545ecb6796c0cba734429e7a71102f4`), merged with the 7.3.9 tree.
@@ -25,9 +25,12 @@ is kept unchanged for reference and is not used by the build.
 | `0010-dts.patch` | SM8650/SM8550/SM8450 DTSI prerequisites |
 | `0011-bindings-docs.patch` | GCC DT binding updates needed by the DTS patches |
 | `0012-bluetooth-hci-qca-crash-loop.patch` | Backport of the WCN7850 hci_qca crash/recovery-loop fix: flush pending TX before closing the serdev port and cancel the queued error_reset work during retry |
+| `0013-lenovo-thermal.patch` | Lenovo Sys-Temp and Thermal Control drivers, adapted to the 7.3.9 thermal API; adds `ARCH_KIRBY` and the thermal Kconfig/Makefile entries |
 
 The two TB321FU DTS files (`dts/sm8650-lenovo-tb321fu.dts` and its CSOT
 overlay) are installed by `pkgs/kernel/default.nix`, not carried as patches.
+The RTC-offset and thermal-listener DT overlays are NixOS
+`hardware.deviceTree.overlays`, compiled separately from the kernel.
 
 ## Deliberately not carried from the armada 7.2.6 series
 
@@ -48,6 +51,11 @@ The kernel configuration is generated on 7.3.9 with:
 `scripts/kconfig/merge_config.sh .config .../config.overrides` and
 `make olddefconfig`.
 
-The port's config overrides additionally set `CONFIG_DEBUG_INFO_NONE=y`
-(full DWARF made the 16 GiB build host run out of memory and swap heavily)
-and disable the unrelated large `DRM_NOUVEAU`, `MLX4` and `MLX5` drivers.
+The port's config overrides enable `CONFIG_SCHED_CLASS_EXT`,
+`CONFIG_DEBUG_INFO`/`CONFIG_DEBUG_INFO_BTF`, `CONFIG_ARCH_KIRBY`,
+`CONFIG_LENOVO_SYS_TEMP` and `CONFIG_LENOVO_THERMAL_CONTROL`, and disable the
+unrelated large `DRM_NOUVEAU`, `MLX4` and `MLX5` drivers. BTF was previously
+disabled because full DWARF is memory-heavy on the 16 GiB host; it is now
+required for sched_ext. Build with `tools/nix-aarch64.sh` on the host, not on
+the tablet. The `scx.rustscheds` libbpf build needs the clang/headers
+workaround documented in [docs/experience.md](../../docs/experience.md).

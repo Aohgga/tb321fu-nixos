@@ -130,9 +130,13 @@ sudo nixos-rebuild switch --flake .#tb321fu
 仓库自带一个已验证的预编译内核，放在 `prebuilt/kernel/`：
 
 - 内核版本 7.3.9，目标架构 aarch64。
-- 缓存约 19 MB；系统构建会自动使用它，普通用户不需要执行任何内核编译步骤。
+- 缓存约 21 MB；系统构建会自动使用它，普通用户不需要执行任何内核编译步骤。
+- 内核已启用 BTF、sched_ext 和 Lenovo Sys-Temp/Thermal Control；系统默认运行
+  `scx_loader`（`scx_lavd`）。
 - 只包含内核本身，不包含内核模块、initrd 构建输入、Droidloom 或 Denial。
 - 更换内核源码、配置或补丁属于维护操作；具体流程放在 `AGENTS.md`。
+- Sys-Temp 当前使用主线可用温区作为监听源，温度是近似值；原厂 ADC 热区和
+  热策略 HAL 尚未移植。完整维护记录见 `docs/experience.md`。
 
 ## 目录
 
@@ -154,6 +158,9 @@ sudo nixos-rebuild switch --flake .#tb321fu
 ## 限制
 
 - 预编译缓存只有内核；其他自建包和 initrd 构建输入仍需网络或本地构建。
+- 热管理只有内核 Sys-Temp/Thermal Control 和主线温区映射；没有原厂热策略
+  HAL。`front_temp`/`back_temp`/`user_temp` 可读，但不参与自动降频。
+- 触控只保留手指输入；没有启用 `novatek,pen-support` 和手写笔 MP 测试参数。
 - Droidloom、Denial 和 Denial 应用的包在构建时从上游下载，首次构建需要网络。
 - 修改 initrd 仍可能需要构建机和完整构建输入。
 - 刷机会擦除 userdata；首次刷入前务必解锁 bootloader 并备份。

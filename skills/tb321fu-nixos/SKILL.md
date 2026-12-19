@@ -21,6 +21,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - `README.md` 面向普通用户：推荐 AI 安装、clone、定制、镜像、刷入、首次使用、日常修改。
 - 维护命令、签名、测试、AI 安装规则放 `AGENTS.md`；不要把维护命令写回 README。
 - 修改用户可见步骤时同步 README；修改维护方式时同步 AGENTS。
+- 内核、热管理、触控、scx 和官方开源包的 bring-up 结论放 `docs/experience.md`。
 
 ## 包来源
 
@@ -34,6 +35,9 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - `modules/system/prebuilt-kernel-impl.nix` 用 `builtins.path` 加入本地 substituter；公钥为 `tb321fu-kernel-1`，私钥不入库。
 - 更新、签名和缓存替换命令在 `AGENTS.md`；不要放进 README。
 - 缓存不含 `linux-modules-shrunk`、initrd 构建输入或其他自建包。
+- 7.3.9 内核启用 BTF/sched_ext、Lenovo Sys-Temp/Thermal Control 和
+  `scx_loader`；内核/BTF 在主机用 `tools/nix-aarch64.sh` 构建，平板不能直接
+  编译内核/模块。Sys-Temp 当前使用主线温区映射，不是原厂 ADC 通道。
 
 ## 私有配置
 
@@ -54,6 +58,9 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 
 - aarch64 包不能直接在 x86_64 上裸 `nix build`。
 - 修改 initrd 后，平板本地 switch 可能因缺少 initrd 构建输入失败；走宿主机镜像。
+- 内核改动后预编译缓存只有内核；平板本地系统构建前要先导入匹配模块，或
+  在主机交叉构建系统。主机 `device-tree-overlays` 曾因 Python `libfdt`
+  缺失失败，必要时在目标机原生构建 DTB。
 - 内核源固定；不要为了构建通过改内核输入。
 - 不替换 `boot_a` 上的 GUF loader，不把 `boot_a` 纳入 `switch`。
 - 小改动不要单独提交；一批完整改动验证后只提交一个合并提交。

@@ -107,8 +107,10 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 ## 说明
 
 - 未列出的系统包（KDE Plasma、NixOS 基础系统等）由 NixOS 26.11 的二进制缓存提供。
-- 内核配置中请求的 `CONFIG_DEBUG_INFO_BTF`、`CONFIG_SCHED_CLASS_EXT` 在生成时因
-  工具/依赖缺失未保留，其余主要硬件选项已保留；这不影响本镜像的基本启动路径。
+- 当前内核配置已启用 `CONFIG_DEBUG_INFO_BTF`、`CONFIG_DEBUG_INFO_BTF_MODULES`
+  和 `CONFIG_SCHED_CLASS_EXT`，并默认启用 `scx_loader`/`scx_lavd`。
+- Lenovo Sys-Temp/Thermal Control 已启用；原厂 ADC 温区和热策略 HAL 仍未移植，
+  当前温度模型使用主线温区作为监听源，详见 [docs/experience.md](../docs/experience.md)。
 
 ## 许可与归属
 
