@@ -21,7 +21,7 @@ let
     "init=${toplevel}/init "
     + lib.concatStringsSep " " kernelParams;
 
-  cmdlineBase = "${kernelArgs} quiet loglevel=3";
+  cmdlineBase = "${kernelArgs} loglevel=4";
 
   # Diagnostic raw-kernel command line: keep the root/init arguments but
   # suppress Plymouth and show kernel/systemd progress on the console.
@@ -139,24 +139,24 @@ let
     populateCommands = ''
       mkdir -p src/root/usr/lib/droidloom src/root/usr/share/guestos/fex-mesa \
         src/root/usr/bin src/root/usr/share src/root/var/lib/denial-fex-guestos \
-        src/root/var/lib/mihomo src/root/var/lib/mihomo-config src/root/var/log \
+        src/root/var/lib/private/mihomo src/root/var/lib/mihomo-config src/root/var/log \
         src/root/var/lib/nixos
       ln -sfn /persistent/var/log/journal src/root/var/log/journal
-      install -D -m 0644 ${../user/resources/mihomo/GEOIP.metadb} \
-        src/root/var/lib/mihomo/GEOIP.metadb
-      install -D -m 0644 ${../user/resources/mihomo/GEOSITE.dat} \
-        src/root/var/lib/mihomo/GEOSITE.dat
+      install -D -m 0644 ${../resources/mihomo/GEOIP.metadb} \
+        src/root/var/lib/private/mihomo/GEOIP.metadb
+      install -D -m 0644 ${../resources/mihomo/GEOSITE.dat} \
+        src/root/var/lib/private/mihomo/GEOSITE.dat
 
       # Persistent copies of state that must survive the root/home wipes.
       mkdir -p src/persistent/usr/lib/droidloom \
         src/persistent/usr/share/guestos/fex-mesa \
         src/persistent/var/lib/denial-fex-guestos \
-        src/persistent/var/lib/mihomo src/persistent/var/lib/mihomo-config \
+        src/persistent/var/lib/private/mihomo src/persistent/var/lib/mihomo-config \
         src/persistent/var/lib/droidloom src/persistent/var/log/journal
-      install -D -m 0644 ${../user/resources/mihomo/GEOIP.metadb} \
-        src/persistent/var/lib/mihomo/GEOIP.metadb
-      install -D -m 0644 ${../user/resources/mihomo/GEOSITE.dat} \
-        src/persistent/var/lib/mihomo/GEOSITE.dat
+      install -D -m 0644 ${../resources/mihomo/GEOIP.metadb} \
+        src/persistent/var/lib/private/mihomo/GEOIP.metadb
+      install -D -m 0644 ${../resources/mihomo/GEOSITE.dat} \
+        src/persistent/var/lib/private/mihomo/GEOSITE.dat
       cp -a ${repoSource} src/persistent/nixos-config
     '';
   };

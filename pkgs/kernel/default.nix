@@ -1,3 +1,5 @@
+# 自定义原因：Nixpkgs 官方内核没有 TB321FU/SM8650 的 Y700 补丁、DTS 和
+# 配置；这里基于 Linux 7.3.9 应用 Armada/GUF296 补丁，生成该设备的内核。
 { pkgs }:
 let
   inherit (pkgs) lib;

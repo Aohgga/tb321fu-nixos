@@ -6,7 +6,7 @@
 
 ## Lenovo/Qualcomm 固件
 
-构建时由 `pkgs/firmware` 从
+构建时由 `modules/hardware/firmware` 从
 <https://github.com/enij90/firmware-lenovo-tb321fu> 的 release
 `v2026.10.15` 下载 `firmware-lenovo-tb321fu-2026.10.15.tar.gz`，并校验
 SHA-256 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`。
@@ -35,12 +35,12 @@ SHA-256 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`。
   `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`；解出
   `boot.img` 作为 `boot_a` UEFI loader。仓库不再保存此前修改过 logo 的
   `boot-nixos.img`。
-- 传感器：`user/pkgs/tb321fu-sensors` 从
+- 传感器：`modules/hardware/tb321fu-sensors-package` 从
   <https://github.com/GUF296/tb321fu-sensor-debs> release
   `tb321fu-sensor-debs-20260627.1` 的
   `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` 下载，SHA-256
   `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`。
-- 振动：`user/pkgs/tb321fu-haptics` 从
+- 振动：`modules/hardware/tb321fu-haptics-package` 从
   <https://github.com/GUF296/tb321fu-haptics-debs> release
   `tb321fu-haptics-debs-20260627.2` 的
   `tb321fu-haptics-debs_20260627.2_arm64.tar.gz` 下载，SHA-256
@@ -50,7 +50,7 @@ GUF296 的 Linux 内核源码保留 GPL-2.0，但这些构建仓库和二进制�
 
 ## Valve Steam 客户端
 
-`user/pkgs/tb321fu-steam/` 下的包装代码为 MIT 许可，但 Steam 客户端和运行时是在运行时从 Valve 下载的，仍为专有软件，适用 Valve 的条款。本仓库不保存 Steam 二进制文件。
+`modules/apps/tb321fu-steam-package/` 下的包装代码为 MIT 许可，但 Steam 客户端和运行时是在运行时从 Valve 下载的，仍为专有软件，适用 Valve 的条款。本仓库不保存 Steam 二进制文件。
 
 ## Armada 的专有组件政策
 

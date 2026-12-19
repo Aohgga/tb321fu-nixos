@@ -14,15 +14,15 @@ Copyright (C) 2026 Aohgga 及贡献者。
 
 ## 作者早期工作
 
-本配置的一部分（包括 `user/pkgs/mouselook`）移植自作者的早期仓库 [aohg-nixos](https://github.com/Aohgga/aohg-nixos)（`dinit/pkgs/mouselook`）。`mouselook` 源代码带有 MIT SPDX 标识；该早期仓库中没有找到仓库级许可证文件。
+本配置的一部分（包括 `modules/desktop/mouselook`）移植自作者的早期仓库 [aohg-nixos](https://github.com/Aohgga/aohg-nixos)（`dinit/modules/desktop/mouselook`）。`mouselook` 源代码带有 MIT SPDX 标识；该早期仓库中没有找到仓库级许可证文件。
 
 ## 改编自上游的文件
 
 以下文件改编或复制自第三方 GPL-3.0-or-later 作品，按同一许可证授权：
 
-- `user/modules/apps/denial.nix` — 改编自 Denial，版权 Doctor Logix。
-- `user/modules/apps/droidloom.nix` — 改编自 Droidloom，版权 Doctor Logix。
-- `user/home/umbriel/squeekboard/us_wide.yaml` — 复制自 Squeekboard 1.43.1。
+- `modules/apps/denial.nix` — 改编自 Denial，版权 Doctor Logix。
+- `modules/apps/droidloom.nix` — 改编自 Droidloom，版权 Doctor Logix。
+- `home/umbriel/squeekboard/us_wide.yaml` — 复制自 Squeekboard 1.43.1。
 
 GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)。
 

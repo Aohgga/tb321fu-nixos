@@ -16,7 +16,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 ## 固件（enij90/firmware-lenovo-tb321fu）
 
-- 版本 **2026.10.15**：`pkgs/firmware` 在构建时从
+- 版本 **2026.10.15**：`modules/hardware/firmware` 在构建时从
   <https://github.com/enij90/firmware-lenovo-tb321fu> 的 release
   `v2026.10.15` 下载 `firmware-lenovo-tb321fu-2026.10.15.tar.gz`，sha256
   `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`，包含
@@ -42,10 +42,10 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 以下文件来自 armada commit `af373b1b0545ecb6796c0cba734429e7a71102f4`：
 
-- `user/resources/hardware/ucm/`：`system_files/usr/share/alsa/ucm2/` 中 TB321FU 相关的
+- `resources/hardware/ucm/`：`system_files/usr/share/alsa/ucm2/` 中 TB321FU 相关的
   Qualcomm/codecs/conf.d 覆盖文件；
-- `user/resources/hardware/wireplumber/51-lenovo-tb321fu-alsa.conf`；
-- `user/resources/hardware/udev/`：TB321FU 触摸方向、DMA-heap、传感器 udev 规则。
+- `resources/hardware/wireplumber/51-lenovo-tb321fu-alsa.conf`；
+- `resources/hardware/udev/`：TB321FU 触摸方向、DMA-heap、传感器 udev 规则。
 
 ## Denial（官方 GitHub release）
 
@@ -54,7 +54,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   - sha256：`4dc16e8a764ba9da2ac5b2d04704772a0efd4432d738baebc3bd4e95ba1af6bc`
 - `denial-flutter-engine-1.0.7.4-1-aarch64.pkg.tar.zst`
   - sha256：`32c1d5379403121b6f91d2621056ed8ac2b8332dcd4386350596f1d455ae13b4`
-- 由 `user/pkgs/denial/default.nix` 通过 `fetchurl` 下载。
+- 由 `pkgs/denial/default.nix` 通过 `fetchurl` 下载。
 
 ## Droidloom（GitHub release `packages`）
 
@@ -70,17 +70,17 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   - 未默认下载；`programs.droidloom.gapps = true` 时由 Nix `fetchurl`
     从同一个 release 获取，sha256
     `6c696d176776df9f0e726da087d27869e52c6748d437dcfc26452a91eaf0d688`。
-- 以上包由 `user/pkgs/droidloom/default.nix` 通过 `fetchurl` 下载，不在仓库中保存。
+- 以上包由 `pkgs/droidloom/default.nix` 通过 `fetchurl` 下载，不在仓库中保存。
 
 ## 传感器与振动（GUF296）
 
-- `user/pkgs/tb321fu-sensors` 在构建时从
+- `modules/hardware/tb321fu-sensors-package` 在构建时从
   <https://github.com/GUF296/tb321fu-sensor-debs> release
   `tb321fu-sensor-debs-20260627.1` 下载
   `tb321fu-sensor-debs_20260627.1_arm64.tar.gz`（sha256
   `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`），
   解出其中四个 deb。
-- `user/pkgs/tb321fu-haptics` 在构建时从
+- `modules/hardware/tb321fu-haptics-package` 在构建时从
   <https://github.com/GUF296/tb321fu-haptics-debs> release
   `tb321fu-haptics-debs-20260627.2` 下载
   `tb321fu-haptics-debs_20260627.2_arm64.tar.gz`（sha256
@@ -99,7 +99,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   - sha256：`bd102481c02dc44e3a957ace863a097b9c4e329973ccec6eccbb39f7d085b5c5`
 - `denial-app-sensors-2026.12.18.r183-1-aarch64.pkg.tar.zst`
   - sha256：`7c62400b4a791b88abe5cef35962eb383356ff2242fa84da12bc26a2f29b9a45`
-- 由 `user/pkgs/denial-apps/default.nix` 通过 `fetchurl` 下载。
+- 由 `modules/apps/denial-apps-package/default.nix` 通过 `fetchurl` 下载。
 - Settings 与 Polkit agent 由 Denial 自身的包提供，不在这四个包中。
 - 这些包是 Arch Linux ARM 二进制；calls/messages/camera/sensors 分别需要 Phonewave 的
   dmail/braun/steinerd 才能工作，当前镜像未安装 Phonewave 设备栈。

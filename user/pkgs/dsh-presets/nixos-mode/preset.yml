@@ -1,2 +1,0 @@
-name: NixOS模式
-description: NixOS 专用基底：宿主系统校验 + nixos_shell/nixos_cli + NixOS 高效开发提示词。

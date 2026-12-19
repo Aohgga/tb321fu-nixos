@@ -1,4 +1,0 @@
-{ dsh, ... }:
-{
-  environment.systemPackages = [ dsh ];
-}

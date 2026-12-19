@@ -1,0 +1,30 @@
+{ ... }:
+{
+  imports = [
+    ./Media/mpv.nix
+    ./Media/splayer-next.nix
+    ./Development/editor.nix
+    ./Development/git.nix
+    ./Development/search.nix
+    ./Development/toolchain.nix
+    ./Development/wev.nix
+    ./Game/steam.nix
+    ./Graphics/swayimg.nix
+    ./Network/curl.nix
+    ./Network/zen-browser.nix
+    ./System/antimicrox.nix
+    ./System/btop.nix
+    ./System/denial.nix
+    ./System/denial-apps.nix
+    ./System/droidloom.nix
+    ./System/fastfetch.nix
+    ./System/fish.nix
+    ./System/gsettings-desktop-schemas.nix
+    ./System/kitty.nix
+    ./System/luciole.nix
+    ./System/pciutils.nix
+    ./System/usbutils.nix
+    ./System/xdg-user-dirs.nix
+    ./System/yazi.nix
+  ];
+}

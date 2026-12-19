@@ -19,7 +19,7 @@ custom notices are in [LICENSES/upstream/](LICENSES/upstream/). See
   Bazzite (Apache-2.0) and that device support was adapted from ROCKNIX; those
   components retain their own licenses.
 - Armada itself does not store proprietary firmware in its repository. This
-  repository also downloads it at build time through `pkgs/firmware` from that
+  repository also downloads it at build time through `modules/hardware/firmware` from that
   separate repository and does not store it; see
   [PROPRIETARY.en.md](PROPRIETARY.en.md).
 
@@ -66,8 +66,8 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
   [LICENSES/upstream/denial-LICENSE.txt](LICENSES/upstream/denial-LICENSE.txt),
   [LICENSES/upstream/droidloom-LICENSE.txt](LICENSES/upstream/droidloom-LICENSE.txt)
   and [LICENSES/upstream/denial-apps-LICENSE.md](LICENSES/upstream/denial-apps-LICENSE.md).
-- The NixOS integration files `user/modules/apps/denial.nix` and
-  `user/modules/apps/droidloom.nix` are adaptations of those projects and retain
+- The NixOS integration files `modules/apps/denial.nix` and
+  `modules/apps/droidloom.nix` are adaptations of those projects and retain
   GPL-3.0-or-later.
 - denial-apps application icons are CC BY-SA 4.0; other bundled components and
   media retain their own licenses and attribution notices.
@@ -96,20 +96,20 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
 
 - Source: Squeekboard 1.43.1, `data/keyboards/terminal/us_wide.yaml`.
 - License: GPL-3.0-or-later.
-- The copied layout is `user/home/umbriel/squeekboard/us_wide.yaml`.
+- The copied layout is `home/umbriel/squeekboard/us_wide.yaml`.
 
 ## MetaCubeX meta-rules-dat
 
 - Source: <https://github.com/MetaCubeX/meta-rules-dat>.
 - License: GPL-3.0.
-- The `GEOIP.metadb` and `GEOSITE.dat` files in `user/resources/mihomo/` come
+- The `GEOIP.metadb` and `GEOSITE.dat` files in `resources/mihomo/` come
   from that project.
 
 ## Nvim / LazyVim
 
 - License: Apache-2.0. The license text is in
   [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) and the configuration keeps
-  its own [user/home/umbriel/nvim/LICENSE](user/home/umbriel/nvim/LICENSE).
+  its own [home/umbriel/nvim/LICENSE](home/umbriel/nvim/LICENSE).
 - Container plugins are not vendored here; they retain their own licenses.
 
 ## NixOS and Nixpkgs

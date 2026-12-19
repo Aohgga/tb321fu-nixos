@@ -9,7 +9,7 @@
 - 来源：<https://github.com/enij90/armada-tb321fu>
 - 许可：GPL-2.0-or-later；版权归 Armada 贡献者所有。声明原文复制在 [LICENSES/upstream/armada-LICENSE.md](LICENSES/upstream/armada-LICENSE.md)。
 - 本仓库的设备支持、UCM/WirePlumber/udev 配置及其他硬件资源改编自 Armada。Armada 的 `LICENSE.md` 还注明其镜像构建工具源自 Universal Blue 的 `image-template` 和 Bazzite（Apache-2.0），设备支持改编自 ROCKNIX；这些组件保留各自许可。
-- Armada 自身不把专有固件放在其仓库中。本仓库也通过 `pkgs/firmware` 在构建时从它的独立固件仓库下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
+- Armada 自身不把专有固件放在其仓库中。本仓库也通过 `modules/hardware/firmware` 在构建时从它的独立固件仓库下载，不在仓库中保存；见 [PROPRIETARY.md](PROPRIETARY.md)。
 
 ## Linux 内核和设备树
 
@@ -32,7 +32,7 @@
 
 - 来源：<https://github.com/denialwm/denial>、<https://github.com/denialwm/droidloom>、<https://github.com/denialwm/denial-apps>。
 - 许可：项目原创代码为 GPL-3.0-or-later；版权 Doctor Logix。其声明原文分别复制在 [LICENSES/upstream/denial-LICENSE.txt](LICENSES/upstream/denial-LICENSE.txt)、[LICENSES/upstream/droidloom-LICENSE.txt](LICENSES/upstream/droidloom-LICENSE.txt) 和 [LICENSES/upstream/denial-apps-LICENSE.md](LICENSES/upstream/denial-apps-LICENSE.md)。
-- `user/modules/apps/denial.nix` 和 `user/modules/apps/droidloom.nix` 是对这些项目的 NixOS 集成改编，继续按 GPL-3.0-or-later 授权。
+- `modules/apps/denial.nix` 和 `modules/apps/droidloom.nix` 是对这些项目的 NixOS 集成改编，继续按 GPL-3.0-or-later 授权。
 - denial-apps 的应用图标为 CC BY-SA 4.0；其他随附组件和媒体保留各自许可和归属声明。
 
 ## Phonewave 和 denial-gaming
@@ -50,17 +50,17 @@
 
 - 来源：Squeekboard 1.43.1 的 `data/keyboards/terminal/us_wide.yaml`。
 - 许可：GPL-3.0-or-later。
-- 复制到 `user/home/umbriel/squeekboard/us_wide.yaml` 的布局文件适用该许可。
+- 复制到 `home/umbriel/squeekboard/us_wide.yaml` 的布局文件适用该许可。
 
 ## MetaCubeX meta-rules-dat
 
 - 来源：<https://github.com/MetaCubeX/meta-rules-dat>。
 - 许可：GPL-3.0。
-- `user/resources/mihomo/` 中的 `GEOIP.metadb` 和 `GEOSITE.dat` 来自该项目。
+- `resources/mihomo/` 中的 `GEOIP.metadb` 和 `GEOSITE.dat` 来自该项目。
 
 ## Nvim / LazyVim
 
-- 许可：Apache-2.0。许可证全文在 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)，配置自身也保留了 [user/home/umbriel/nvim/LICENSE](user/home/umbriel/nvim/LICENSE)。
+- 许可：Apache-2.0。许可证全文在 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)，配置自身也保留了 [home/umbriel/nvim/LICENSE](home/umbriel/nvim/LICENSE)。
 - 容器插件不在本仓库内随附；它们保留自己的许可。
 
 ## NixOS 和 Nixpkgs

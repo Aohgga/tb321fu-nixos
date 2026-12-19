@@ -10,7 +10,7 @@ it, remove these components or obtain permission from the rights holders.
 
 ## Lenovo/Qualcomm firmware
 
-At build time, `pkgs/firmware` downloads
+At build time, `modules/hardware/firmware` downloads
 `firmware-lenovo-tb321fu-2026.10.15.tar.gz` from release `v2026.10.15` of
 <https://github.com/enij90/firmware-lenovo-tb321fu> and verifies SHA-256
 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`. The
@@ -43,12 +43,12 @@ from GUF296 upstream:
   `a9c2e176b34d3205f8f71b5819c58d215dcb993395191d8d44f37d922f592b02`, and
   extracts `boot.img` as the `boot_a` UEFI loader. The previously modified
   `boot-nixos.img` is no longer stored in the repository.
-- Sensors: `user/pkgs/tb321fu-sensors` downloads
+- Sensors: `modules/hardware/tb321fu-sensors-package` downloads
   `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` from release
   `tb321fu-sensor-debs-20260627.1` of
   <https://github.com/GUF296/tb321fu-sensor-debs>, SHA-256
   `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`.
-- Haptics: `user/pkgs/tb321fu-haptics` downloads
+- Haptics: `modules/hardware/tb321fu-haptics-package` downloads
   `tb321fu-haptics-debs_20260627.2_arm64.tar.gz` from release
   `tb321fu-haptics-debs-20260627.2` of
   <https://github.com/GUF296/tb321fu-haptics-debs>, SHA-256
@@ -62,7 +62,7 @@ distributing these payloads.
 
 ## Valve Steam client
 
-The packaging code under `user/pkgs/tb321fu-steam/` is MIT-licensed, but the
+The packaging code under `modules/apps/tb321fu-steam-package/` is MIT-licensed, but the
 Steam client and runtime are downloaded at runtime from Valve and remain
 proprietary under Valve's terms. No Steam binaries are stored in this
 repository.

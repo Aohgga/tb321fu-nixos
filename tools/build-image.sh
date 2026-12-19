@@ -4,22 +4,13 @@
 # Uses tools/nix-aarch64.sh (unprivileged user namespace + static qemu + a
 # private chroot Nix store) so no host-wide binfmt setup is needed.
 #
-# Personal entry points:
-#   default              user/flake.nix (flake mode)
-#   TB321FU_IMAGE_MODE=channel ./tools/build-image.sh   user/images.nix
+# Entry point: the root flake.
 set -euo pipefail
 
 PROJECT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 OUT="${1:-$PROJECT/images/out}"
 STORE="${TB321FU_NIX_STORE:-${XDG_CACHE_HOME:-$HOME/.cache}/tb321fu-nixroot}"
 STATUS_FILE="${TB321FU_BUILD_STATUS:-/tmp/tb321fu-build.status}"
-MODE="${TB321FU_IMAGE_MODE:-flake}"
-
-case "$MODE" in
-  flake|channel) ;;
-  *) printf 'unknown TB321FU_IMAGE_MODE: %s\n' "$MODE" >&2; exit 1 ;;
-esac
-
 # Show the build phase in the log and in $STATUS_FILE.  A terminal progress
 # bar is only useful while watching the script; the status file lets the
 # caller check the same state from another shell/chat.
@@ -40,14 +31,9 @@ fail_status() {
 
 build_image() {
   local image="$1"
-  if [[ "$MODE" == channel ]]; then
-    "$PROJECT/tools/nix-aarch64.sh" build --no-link --print-out-paths \
-      --file "$PROJECT/user/images.nix" "images.$image"
-  else
-    "$PROJECT/tools/nix-aarch64.sh" build --no-link --print-out-paths \
-      --extra-experimental-features 'nix-command flakes' \
-      "$PROJECT/user#images.tb321fu.$image"
-  fi
+  "$PROJECT/tools/nix-aarch64.sh" build --no-link --print-out-paths \
+    --extra-experimental-features 'nix-command flakes' \
+    "$PROJECT#images.tb321fu.$image"
 }
 
 stage 1 6 "building boot image"

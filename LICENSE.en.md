@@ -20,9 +20,9 @@ is in [LICENSE](LICENSE); the "or later" option is stated here.
 
 ## Prior work
 
-Parts of this configuration, including `user/pkgs/mouselook`, were ported from
+Parts of this configuration, including `modules/desktop/mouselook`, were ported from
 the author's earlier [aohg-nixos](https://github.com/Aohgga/aohg-nixos)
-repository (`dinit/pkgs/mouselook`). The `mouselook` source carries an MIT SPDX
+repository (`dinit/modules/desktop/mouselook`). The `mouselook` source carries an MIT SPDX
 header; no repository-wide license file was found in that earlier repository.
 
 ## Adapted upstream files
@@ -30,9 +30,9 @@ header; no repository-wide license file was found in that earlier repository.
 The following files are adaptations or copies of third-party
 GPL-3.0-or-later works and are under the same license:
 
-- `user/modules/apps/denial.nix` — adapted from Denial, copyright Doctor Logix.
-- `user/modules/apps/droidloom.nix` — adapted from Droidloom, copyright Doctor Logix.
-- `user/home/umbriel/squeekboard/us_wide.yaml` — copied from Squeekboard 1.43.1.
+- `modules/apps/denial.nix` — adapted from Denial, copyright Doctor Logix.
+- `modules/apps/droidloom.nix` — adapted from Droidloom, copyright Doctor Logix.
+- `home/umbriel/squeekboard/us_wide.yaml` — copied from Squeekboard 1.43.1.
 
 The GPL-3.0-or-later text is in
 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt).

@@ -8,23 +8,23 @@ fail() {
 }
 
 for file in \
-  default.nix \
-  base/default.nix \
-  base/prebuilt-kernel.nix \
-  user/flake.nix \
-  user/flake.lock \
-  user/default.nix \
-  user/images.nix \
+  flake.nix \
+  flake.lock \
+  configuration.nix \
+  hardware-configuration.nix \
   prebuilt/kernel/nix-cache-info; do
   test -e "$ROOT/$file" || fail "missing $file"
 done
 
-test ! -e "$ROOT/flake.nix" || fail "root flake should not exist; flake belongs to user/"
+test ! -e "$ROOT/user" || fail "old user/ layer must not exist"
+test ! -e "$ROOT/base" || fail "old base/ layer must not exist"
 
 narinfo="$(find "$ROOT/prebuilt/kernel" -maxdepth 1 -name '*.narinfo' -print -quit)"
 test -n "$narinfo" || fail "missing kernel narinfo"
 grep -q '^Sig: tb321fu-kernel-1:' "$narinfo" || fail "kernel cache is not signed with tb321fu-kernel-1"
-grep -q 'tb321fu-kernel-1:' "$ROOT/base/prebuilt-kernel.nix" || fail "kernel public key missing from base configuration"
+grep -q 'tb321fu-kernel-1:' "$ROOT/modules/system/prebuilt-kernel.nix" \
+  || grep -q 'tb321fu-kernel-1:' "$ROOT/modules/system/prebuilt-kernel-impl.nix" \
+  || fail "kernel public key missing from base configuration"
 
 url="$(sed -n 's/^URL: //p' "$narinfo" | head -n 1)"
 test -n "$url" || fail "kernel narinfo has no URL"
@@ -45,9 +45,9 @@ fi
 test ! -e "$ROOT/.github/workflows/cachix.yml" || fail "Cachix workflow should not exist"
 
 if [[ "${1:-}" != "--skip-eval" ]] && command -v nix >/dev/null 2>&1; then
-  (cd "$ROOT" && nix-instantiate --eval --strict -E \
-    'let r = import ./default.nix {}; in r.system.config.system.build.toplevel.drvPath' >/dev/null) \
-    || fail "base evaluation failed"
+  (cd "$ROOT" && nix eval --raw --extra-experimental-features 'nix-command flakes' \
+    '.#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPath' >/dev/null) \
+    || fail "flake evaluation failed"
 fi
 
 printf 'check ok\n'
