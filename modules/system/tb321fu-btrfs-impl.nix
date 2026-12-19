@@ -170,6 +170,14 @@ in
             ${../../pkgs/kernel/dts/tb321fu-rtc-offset-overlay.dts}
         '';
       }
+      {
+        name = "tb321fu-thermal-listeners";
+        filter = "sm8650-lenovo-tb321fu.dtb";
+        dtboFile = pkgs.runCommand "tb321fu-thermal-listeners.dtbo" { } ''
+          ${pkgs.dtc}/bin/dtc -@ -I dts -O dtb -o $out \
+            ${../../pkgs/kernel/dts/tb321fu-thermal-listeners-overlay.dts}
+        '';
+      }
     ];
   };
 
