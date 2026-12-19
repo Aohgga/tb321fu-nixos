@@ -158,6 +158,19 @@ in
   hardware.deviceTree = {
     enable = lib.mkForce true;
     name = lib.mkForce "qcom/sm8650-lenovo-tb321fu.dtb";
+    overlays = [
+      {
+        name = "tb321fu-rtc-offset";
+        # apply_overlays.py treats filter as a substring, not a glob.
+        filter = "sm8650-lenovo-tb321fu.dtb";
+        # Compile without the kernel dev tree; the overlay has no includes and
+        # must not force a kernel rebuild for the SDAM/RTC nvmem cell.
+        dtboFile = pkgs.runCommand "tb321fu-rtc-offset.dtbo" { } ''
+          ${pkgs.dtc}/bin/dtc -@ -I dts -O dtb -o $out \
+            ${../../pkgs/kernel/dts/tb321fu-rtc-offset-overlay.dts}
+        '';
+      }
+    ];
   };
 
   # Stock NixOS systemd-boot generation entries with the BOE DTB, no UKIs.
