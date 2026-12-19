@@ -21,5 +21,18 @@
         splayer-next
         ;
     })
+    # libbpf-sys fails to compile its vendored C library with GCC 16 on
+    # aarch64. Use the LLVM toolchain that is already used for the BPF
+    # object build.
+    (final: prev: {
+      scx = prev.scx // {
+        rustscheds = prev.scx.rustscheds.overrideAttrs (old: {
+          env = (old.env or {}) // {
+            CC = "${final.clang}/bin/clang";
+            HOST_CC = "${final.clang}/bin/clang";
+          };
+        });
+      };
+    })
   ];
 }
