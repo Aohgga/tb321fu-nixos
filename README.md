@@ -182,7 +182,7 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 - [Armada](https://github.com/enij90/armada-tb321fu)：设备支持、启动链和硬件配置；
   自有代码 GPL-2.0-or-later，专有固件放在独立仓库。
 - [Droidloom](https://github.com/denialwm/droidloom)、[Denial](https://github.com/denialwm/denial)、[denial-apps](https://github.com/denialwm/denial-apps)、[Phonewave](https://github.com/denialwm/phonewave)、[denial-gaming](https://github.com/denialwm/denial-gaming)：设备应用、启动器和应用负载。
-- Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296 以及 `pkgs/kernel/PATCHES.md` 中列出的上游工作。
+- Linux 7.3.9 内核、DTS 和补丁：Armada TB321FU、GUF296，以及 `pkgs/kernel/PATCHES-7.3.9.md` 中列出的上游工作；Lenovo 官方开源包 16.1.02.082 提供 6.1.68 参考源码。
 
 上游来源和 bring-up 记录见 `docs/experience.md`；许可证全文和逐项声明见 `LICENSE.md`、`LICENSES/`、`THIRD_PARTY_NOTICES.md` 和 `PROPRIETARY.md`。
 
