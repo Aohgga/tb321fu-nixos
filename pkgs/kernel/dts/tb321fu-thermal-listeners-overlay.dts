@@ -18,11 +18,11 @@
 &soc {
 	sys_temp_support {
 		lenovo,sensor-listener-names = "camera0-thermal",
-					       "pm8550-thermal",
-					       "pm8550b-thermal",
 					       "camera1-thermal",
-					       "battery",
-					       "pm8550ve-thermal",
-					       "cpuss0-thermal";
+					       "cpuss0-thermal",
+					       "cpuss1-thermal",
+					       "cpuss2-thermal",
+					       "cpuss3-thermal",
+					       "cpu0-thermal";
 	};
 };
