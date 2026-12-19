@@ -22,6 +22,8 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - 维护命令、签名、测试、AI 安装规则放 `AGENTS.md`；不要把维护命令写回 README。
 - 修改用户可见步骤时同步 README；修改维护方式时同步 AGENTS。
 - 内核、热管理、触控、scx 和官方开源包的 bring-up 结论放 `docs/experience.md`。
+- 历史版 README 已删除；当前以 `README.md`、`docs/design.md` 和
+  `docs/experience.md` 为准。
 
 ## 包来源
 
@@ -29,6 +31,8 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 - 更新版本时同步 hash 和对应资源说明。
 - 仓库不使用 Git LFS；只有 `prebuilt/kernel/` 是预编译缓存。
 - 不新增自己的 Cachix workflow；上游 Noctalia/UMBRIEL 的 Cachix substituter 保留。
+- 启动链的 U-Boot 由 `pkgs/u-boot` 在仓库内构建；GUF296 启动 loader 已移除。
+  GUF296 仍保留传感器/振动运行时载荷来源和内核 GPL 补丁的署名来源，不要误删。
 
 ## 内核缓存
 
@@ -48,7 +52,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
 
 ## 工作流
 
-1. 读 `README.md`、`docs/design.md`、`AGENTS.md`。
+1. 读 `README.md`、`docs/design.md`、`docs/experience.md`、`AGENTS.md`。
 2. 修改后 `git add -N .` 或 `git add`，让 Nix 看见新文件。
 3. 求值：`nix eval --raw .#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPath`。
 4. aarch64 构建使用 `tools/nix-aarch64.sh`；镜像用 `tools/build-image.sh`。
@@ -62,5 +66,7 @@ description: 维护 Aohgga/tb321fu-nixos 单平板 NixOS 仓库时使用：根 f
   在主机交叉构建系统。主机 `device-tree-overlays` 曾因 Python `libfdt`
   缺失失败，必要时在目标机原生构建 DTB。
 - 内核源固定；不要为了构建通过改内核输入。
+- 配置里的字体名不会自动安装字体；只修用户字体时可直接放到
+  `~/.local/share/fonts` 并 `fc-cache`，不要为一个字体触发无关的系统/内核构建。
 - 不替换 `boot_a` 上的 U-Boot，不把 `boot_a` 纳入 `switch`。
 - 小改动不要单独提交；一批完整改动验证后只提交一个合并提交。
