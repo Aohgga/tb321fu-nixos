@@ -11,7 +11,6 @@
     ./Game/steam.nix
     ./Graphics/swayimg.nix
     ./Network/curl.nix
-    ./Network/zen-browser.nix
     ./System/antimicrox.nix
     ./System/btop.nix
     ./System/denial.nix
