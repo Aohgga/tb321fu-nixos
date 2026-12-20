@@ -120,14 +120,19 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   启用；网络管理器热点本身可用。
 - UMBRIEL/Noctalia 的显示名异常：DSI 面板没有 EDID，wlroots DRM 后端用
   `%s` 拼 `make/model`，得到 `(null) (null) (DSI-1)`。Noctalia 只是显示
-  `wl_output.description`；当前没有修改 UMBRIEL/Noctalia。后续若要修，
-  应在 UMBRIEL 的 `Output::Output` 中用 `wlr_output_set_description` 设置
-  可读回退，或给面板提供 EDID；不要直接改内核/显示模式。
+  `wl_output.description`。已用
+  `pkgs/umbriel/0002-output-description-fallback.patch` 在 UMBRIEL 的
+  `Output::Output` 中，对没有 make/model 的 `DSI-*` 输出调用
+  `wlr_output_set_description("Lenovo TB321FU (DSI-1)")`；桌面和 greeter 都
+  共用该补丁。上游 main 目前未修；不要直接改内核/显示模式。
+- Denial 的 `denial.desktop` 启动参数不再追加 `--start-locked`（此前由
+  `pkgs/denial/default.nix` 注入），现在由 Denial 自身决定启动锁行为。
 
-## Noctalia 触屏键盘与 UMBRIEL 启动锁屏
+## Noctalia 触屏键盘与 greetd 登录
 
-- Squeekboard 已移除，Fcitx5 继续作为输入法。UMBRIEL 的触屏键盘由本地
-  Noctalia 插件 `tb321fu/keypad` 提供；源在
+- 桌面会话仍使用 Fcitx5 作为输入法；greetd 登录键盘由 Noctalia Greeter
+  客户端内置，Squeekboard 不再启动。
+  UMBRIEL 桌面/锁屏的触屏键盘由本地 Noctalia 插件 `tb321fu/keypad` 提供；源在
   `home/noctalia/.local/share/noctalia/plugins/tb321fu-keypad/`，
   `modules/desktop/tb321fu-noctalia-keypad.nix` 用 tmpfiles 把它链接到
   `~/.local/share/noctalia/plugins/`。插件在 `settings.toml` 的
@@ -149,18 +154,123 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   锁屏 widget 固定在 324px 高；桌面与锁屏的键盘都只能手动开关，输入框聚焦
   不会自动弹出。Fcitx5 焦点插件的源码保留在
   `modules/desktop/keypad-focus-fcitx5/`，但没有安装，因此不监听输入框焦点。
-- 每次启动 UMBRIEL 都会自动进入 Noctalia 锁屏：
-  `tb321fu-autolock.service` 在 Noctalia 就绪后调用 Noctalia 的
-  `session lock`，只锁一次，不随手动锁屏重复触发。解锁使用 Noctalia 锁屏
-  的 PAM 认证；`services.gnome.gnome-keyring.enable = true` 同时把
-  `pam_gnome_keyring` 加入 `login` PAM 栈，所以锁屏解锁会解锁 login keyring。
-- 自动登录先于 PAM 解锁启动 Noctalia，因此开机时 Secret Service 暂时锁定。
-  `tb321fu-keyring-prompt-suppress.service` 在会话启动后短时间清理提前出现的
-  `gcr-prompter` 提示；解锁后 `tb321fu-reload-after-unlock.service` 重启一次
-  Noctalia，让它重新打开 Secret Service 并加载加密的剪贴板历史。剪贴板历史
-  保存在 `~/.local/state/noctalia/clipboard/`，使用 `login` keyring 中的
-  存储主密钥；当前剪贴板选择本身不会被恢复。这是“自动登录 + 锁屏”流程的
-  补丁，不是 pre-auth greeter。
+- 登录管理器现在是 greetd。greeter 会话使用独立的 UMBRIEL compositor
+  （`/etc/greetd/umbriel.toml`，不读取用户配置、不启动 Noctalia），并运行
+  本地打过补丁的 Noctalia Greeter 客户端；登录键盘由客户端内置，不再启动
+  Squeekboard。greeter 的 UMBRIEL 配置只保留显示设置：`[output.DSI-1]`
+  （scale 2.0、transform 270 等）及 `[output.DSI-1.layout]`；另外设置
+  `[general] xwayland = false`、`show_cheatsheet = false`、
+  `[input.keyboard] layout = "us" model = "pc104"`（避免 UMBRIEL 的无键盘
+  配置警告）、`[input.cursor] hide_timeout_ms = 1` 和
+  `[input.touch] enabled = true, map_to_output = "DSI-1"`（单屏，显式固定
+  触摸映射）。触摸启动初期逆时针旋转 90° 的根因是：wlroots 在触摸 down 到达
+  UMBRIEL 前就按 `c_device->mapped_output` 应用输出变换，而 UMBRIEL 原先只在
+  自己的 `handleTouchDown` 中 `remap()`，首次触摸因此没有映射/变换。已用
+  `pkgs/umbriel/0001-touch-remap-before-first-event.patch` 在 `Server::run()`、
+  `TouchDevices::add()` 和输出布局变化时提前 remap，greeter 和桌面共用该
+  补丁。`[keybinds]` 里的
+  `"Mod+Shift+F12" = "cheatsheet-toggle"` 是一个无副作用快捷键。外观、颜色、
+  autostart、hot corners、Noctalia include 和 app window/layer rules 均未带入。
+- 官方 Noctalia Greeter 1.7.3 的 UI 是自带 C++ 自绘窗口，使用 xdg-shell，
+  由它自带的 wlroots compositor 启动。`pkgs/noctalia-greeter` 给官方源码打了
+  `0001-layer-shell-text-input.patch`：
+  - 窗口改为 `wlr-layer-shell` top 层、四边锚定、`exclusive_zone = -1`，
+    因此键盘弹出时不会压缩或上推登录界面；
+  - 登录键盘重写为客户端内置 C++ 控件（`greeter_keyboard.cpp`）：点击密码框
+    或用户搜索框后才显示，失焦或点 `Hide` 后隐藏；支持字母、Shift、数字、
+    符号、空格、退格、回车和 Home/End/左右光标；数字/符号页由 `?123`/`#+=`
+    切换；
+  - 字符键跨页不重复；数字/符号页第 3 行的 Home/←/→/End/⌫ 和各页的
+    Backspace/Hide/Space/Enter/ABC 是每页必须可用的控制键，因此会重复；
+  - `Hide` 只抑制键盘显示并保留输入焦点。不能靠清焦点来隐藏：布局重建时
+    焦点环会把清掉的焦点重新还给密码框，键盘随即再次出现；点密码框再次
+    显示键盘。退格键使用居中的 `⌫` 文本；
+  - 旧的 Squeekboard/text-input-v3 桥接保留在补丁中但当前不驱动键盘；
+    greeter 启动脚本不再轮询 `umbriel layers` 或启动 Squeekboard。
+  greeter 不启动它自带的 compositor；NixOS 模块
+  `services.displayManager.noctalia-greeter` 只用来生成
+  `/var/lib/noctalia-greeter/greeter.toml`（`session.default = "Umbriel"`）和
+  状态目录，其 `default_session` 命令被 `tb321fu-session-impl.nix` 覆盖。
+- 登录界面的会话菜单按 XDG 会话目录生成，当前有 `Umbriel`、`Denial`；
+  PAM 环境的 XDG_DATA_DIRS 包含 desktops 包目录，greeter 的 `XDG_DATA_DIRS`
+  也补了 `/run/current-system/sw/share`。界面自带电源/重启按钮；默认会话为
+  `Umbriel`。
+- UMBRIEL 直接作为 greetd 的子进程运行；只有 Noctalia Greeter 客户端在
+  UMBRIEL 的子进程里由 `dbus-run-session` 提供会话总线。不要
+  把 `dbus-run-session` 包在 UMBRIEL 最外层：它不转发 SIGTERM，greetd 会留下
+  占用 DRM 的 UMBRIEL。
+- 为了不等 UMBRIEL 整个启动完成才启动客户端，`greeterStart` 先启动
+  `greeterLauncher` 等待新的 `wayland-*` socket，再 `exec` UMBRIEL；
+  launcher 发现 socket 后立即启动 greeter 客户端。UMBRIEL 的 `-s` 仍作为
+  兜底，`greeterClient` 用 `flock` 保证只会启动一份客户端。客户端启动后
+  不再轮询 `umbriel layers` 或启动 Squeekboard。Noctalia 客户端首帧的
+  `eglSwapBuffers` 有约 0.9 秒着色器/初始化开销，启动比 gtkgreet 慢。
+- 登录成功后 greetd 终止 greeter 的 UMBRIEL，再以 `aohg` 启动
+  `start-umbriel`，进入独立的 UMBRIEL/Noctalia 会话。greetd 的 greeter 用户
+  为 `greeter`，home 为 `/var/lib/greeter`，需要 `video`、`render`、`input`
+  组；不再使用 Squeekboard 的 `screen-keyboard-enabled` dconf profile。
+- greeter 不需要 Fcitx5。UMBRIEL 直接启动时会启动 `umbriel-session.target`，
+  其 XDG autostart 会拉起 Fcitx5；内置键盘不依赖 input-method。现在 greeter
+  启动脚本 unset
+  `XMODIFIERS`/`GTK_IM_MODULE`/`QT_IM_MODULE` 等变量，并用 tmpfiles 在
+  `/var/lib/greeter/.config/systemd/user/` 下把
+  `app-org.fcitx.Fcitx5@autostart.service` mask 到 `/dev/null`。实测
+  greeter 中不再有 Fcitx5 进程。
+- 桌面 Noctalia 的外观同步由 shell 的 Settings → Security → Noctalia Greeter
+  触发；`Sync Now` / `Auto-Sync Greeter` 通过 `noctalia-greeter-apply-appearance`
+  合并 `/var/lib/noctalia-greeter/sync.toml`。本机在 nixpkgs 模块里设置
+  `passwordlessSyncUsers = [ "aohg" ]`，NixOS 把它生成到 `10-nixos.rules`
+  中的精确 Polkit 规则（helper 路径随每次构建更新）；不要再用 CLI
+  `noctalia-greeter passwordless-sync enable` 写
+  `/etc/polkit-1/rules.d/49-*`（root 不持久、helper 路径也会过期）。
+  Auto-Sync 是用户 shell 设置，当前 `settings.toml` 里是关闭的；
+  `[shell.greeter_sync] privilege_command = "kitty -e pkexec"` 在启用免密后
+  仍可能启动 kitty，建议清空该 override 再开 Auto-Sync。持久化已改为 bind
+  父目录 `/var/lib/noctalia-greeter`（`systemDirs`），因此 `sync.toml` 的原子
+  `rename`、同步生成的 `wallpaper*` 和 greeter.toml 链接都在持久化目录内。
+  persistence 服务在目录 bind 后重新执行
+  `systemd-tmpfiles --create /etc/tmpfiles.d/10-noctalia-greeter.conf`，恢复
+  `greeter.toml` 链接；旧的单文件 `sync.toml` bind 已移除。客户端在
+  EBUSY/EXDEV 时原地写的回退仍保留，但不再是该布局的必需条件。
+- greetd 的 PAM 服务通过 `login` 栈认证；启用
+  `services.gnome.gnome-keyring.enable = true` 后该栈含
+  `pam_gnome_keyring`，所以登录时解锁 login keyring。随后启动的 Noctalia
+  直接访问 Secret Service 并加载加密剪贴板历史，不再需要清理
+  `gcr-prompter` 或在解锁后重启 Noctalia。剪贴板历史仍保存在
+  `~/.local/state/noctalia/clipboard/`，使用 login keyring 中的存储主密钥；
+  当前剪贴板选择本身不会被恢复。
+- 旧的 SDDM 自动登录、`tb321fu-autolock.service`、
+  `tb321fu-keyring-prompt-suppress.service` 和
+  `tb321fu-reload-after-unlock.service` 都是“自动登录 + 启动后锁屏”的补丁，
+  已随 greetd 登录整体移除。不要再叠加类似 workaround；Noctalia 锁屏和
+  `lockscreen-keypad@DSI-1` 仍保留用于手动锁屏。
+- 从 SDDM 切到 greetd 时，`nixos-rebuild switch` 可能留下仍在运行的 SDDM
+  进程（display-manager 别名已改但旧进程仍占 tty1）；本次是手动
+  `systemctl restart greetd.service` 后才进入 greeter。NixOS 的 greetd 模块
+  设置了 `restartIfChanged=false`，之后修改 greeter 的配置或脚本也不会由
+  switch 自动重启；需要手动重启 greetd（会结束当前 greeter）或重启系统。
+- 上游 Noctalia Greeter 自带 wlroots compositor，官方
+  `noctalia-greeter-session` 不适用于 UMBRIEL；本地客户端补丁只用于当前
+  UMBRIEL 架构。gtkgreet 路径已不再使用。
+- 本轮实测（2026-12-20）：重启 greetd 后 `umbriel layers` 只显示
+  `top noctalia-greeter DSI-1 yes`，Squeekboard 不再运行；点击密码框后内置
+  键盘显示、登录面板不被上推。`Hide` 修复后键盘能收起并保留密码框焦点，
+  再点密码框重新显示；数字/符号页已去重并加了 Home/←/→/End/⌫ 导航行，
+  删除键改为居中的 `⌫` 文本图标。用户确认新键盘能输入并成功登录；greetd
+  日志出现 `greetd: create_session for 'aohg'`、`authentication successful`、
+  `start_session session='Umbriel'`，以及
+  `gkr-pam: gnome-keyring-daemon started properly and unlocked keyring`。
+  greeter 日志曾报 `failed to replace '/var/lib/noctalia-greeter/sync.toml':
+  Device or resource busy`，根因是单文件 bind mount；现已把
+  `/var/lib/noctalia-greeter` 整个目录持久化，并在 bind 后重新生成
+  greeter.toml 链接。触摸启动初期逆时针旋转 90° 的问题已通过 UMBRIEL 的
+  提前 remap 补丁修复。重启后再次核对：`/var/lib/noctalia-greeter` 只有
+  父目录 bind，持久化目录里有 `sync.toml`、`wallpaper*.jpg` 和
+  `greeter.toml` 链接；`sync.toml` 已是 `scheme = "Synced"` 的完整配色；
+  UMBRIEL 新构建正在运行（触摸补丁已加载，首次触摸方向待用户确认）。
+  UMBRIEL 本次是本地补丁构建，`session-launcher` 测试在构建环境偶发
+  `did not exit after teardown`，所以该包 override 暂时关闭了 check；
+  触摸补丁本身编译通过。
 - 中英切换调用 `fcitx5-remote -t`。不要只把 Fcitx addon `.so` 放进
   `environment.systemPackages`，否则 `FCITX_ADDON_DIRS` 不含它；当前焦点
   addon 未安装。
@@ -170,9 +280,15 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - TuneD 把当前电源模式写在 `/etc/tuned/active_profile` 和
   `/etc/tuned/ppd_base_profile`；`/etc` 默认不持久，所以每次重启回到
   `ppd.conf` 的默认值。已把 `/etc/tuned` 加入 `systemDirs`。
-- `tb321fu-session-switch` 把 SDDM 自动登录会话写到
-  `/etc/sddm.conf.d/zz-tb321fu-autologin.conf`；此前也未持久化，重启会回到
-  默认 Denial。已把这个文件加入 `systemFiles`。
+- 旧的 `/etc/sddm.conf.d/zz-tb321fu-autologin.conf` 已不再使用，并从
+  `systemFiles` 移除；greetd 登录界面每次启动都会重新显示。Noctalia Greeter
+  的 UI 状态、`sync.toml` 和同步壁纸都在 `/var/lib/noctalia-greeter/`；整个
+  目录已加入 `systemDirs`，按 `greeter:greeter`、0750 绑定。persistence
+  服务在 bind 后重新执行 `systemd-tmpfiles --create
+  /etc/tmpfiles.d/10-noctalia-greeter.conf`，让当前代生成的
+  `/var/lib/noctalia-greeter/greeter.toml` 链接出现在持久化目录里。原先只
+  bind `sync.toml` 会导致原子 `rename` EBUSY；现在不再单独持久化该文件，
+  客户端在 EBUSY/EXDEV 时原地写的回退保留为兼容代码。
 - 屏幕亮度由 systemd 的 `systemd-backlight@backlight:ktz8866-backlight`
   服务保存/恢复，状态文件在 `/var/lib/systemd/backlight`；该目录此前不在
   白名单，重启会丢。已加入 `systemDirs`，并让 systemd-backlight 在

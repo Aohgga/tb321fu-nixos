@@ -19,13 +19,13 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 
 ### 会保留
 
-- 系统目录：`/etc/NetworkManager/system-connections`、`/etc/tuned`、`/usr/lib/droidloom`、`/usr/share/guestos`、`/var/lib/AccountsService`、`/var/lib/bluetooth`、`/var/lib/denial-fex-guestos`、`/var/lib/droidloom`、`/var/lib/flatpak`、`/var/lib/private/mihomo`、`/var/lib/mihomo-config`、`/var/lib/NetworkManager`、`/var/lib/nixos`、`/var/lib/systemd/backlight`、`/var/lib/udisks2`、`/var/lib/upower`。
-- 系统文件：`/etc/machine-id`、`/etc/sddm.conf.d/zz-tb321fu-autologin.conf`。
+- 系统目录：`/etc/NetworkManager/system-connections`、`/etc/tuned`、`/usr/lib/droidloom`、`/usr/share/guestos`、`/var/lib/AccountsService`、`/var/lib/bluetooth`、`/var/lib/denial-fex-guestos`、`/var/lib/droidloom`、`/var/lib/flatpak`、`/var/lib/private/mihomo`、`/var/lib/mihomo-config`、`/var/lib/NetworkManager`、`/var/lib/noctalia-greeter`、`/var/lib/nixos`、`/var/lib/systemd/backlight`、`/var/lib/udisks2`、`/var/lib/upower`。
+- 系统文件：`/etc/machine-id`。`/var/lib/noctalia-greeter` 整个目录持久化，保存 Greeter 的 `sync.toml`、同步壁纸和上次会话等；`greeter.toml` 每次由 NixOS 生成。
 - 家目录目录（相对 `~`）：`Desktop`、`Documents`、`Downloads`、`Music`、`Pictures`、`Public`、`Templates`、`Videos`、`.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、`.steam`。
 - 家目录文件：`.bash_history`、`.bashrc`、`.bash_profile`、`.profile`、`.gitconfig`、`.zsh_history`。
 - 额外持久位置：`/persistent`、`/persist-home`、`/nix`、`/boot`、`/etc/nixos`（来自 `/persistent/nixos-config`）、`/var/log/journal` 和 SSH host keys。
 
-其中 `/etc/tuned` 保存 TuneD 电源模式，`/var/lib/systemd/backlight` 保存屏幕亮度，`/etc/sddm.conf.d/zz-tb321fu-autologin.conf` 保存上次选择的 Denial/UMBRIEL 会话。
+其中 `/etc/tuned` 保存 TuneD 电源模式，`/var/lib/systemd/backlight` 保存屏幕亮度。
 
 完整来源在 [config/system/persistence/aohg.nix](config/system/persistence/aohg.nix)，实现见 [modules/system/tb321fu-persistence-impl.nix](modules/system/tb321fu-persistence-impl.nix)。
 
@@ -52,7 +52,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - **内核**：预编译 Linux 7.3.9，启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control；默认运行 `scx_loader`，调度器为 `scx_lavd`。维护细节见 `AGENTS.md` 和 `docs/experience.md`。
 - **热管理是近似实现**：Sys-Temp 监听主线温区而非原厂 ADC 通道，`thermal_control` 只是接口；没有原厂热策略 HAL，不能声称有完整官方热管理。
 - **触控**：只保留手指触摸，不启用 `novatek,pen-support` 和手写笔 MP 测试参数。
-- **桌面与应用**：提供 Denial 与 UMBRIEL 两套会话、Droidloom Android 应用、UMBRIEL 的 AntiMicroX 和 Noctalia 触屏键盘；Camera 仍无 TB321FU 镜头校准。
+- **桌面与应用**：登录由 greetd 的 UMBRIEL greeter 完成（UMBRIEL compositor + 本地补丁的 Noctalia Greeter，触摸键盘由客户端内置），登录后启动 UMBRIEL/Noctalia 会话。登录界面的会话菜单按已安装的 Wayland 会话生成（当前有 Umbriel、Denial），并带电源/重启按钮。另含 Droidloom Android 应用、AntiMicroX 和 Noctalia 触屏键盘；Camera 仍无 TB321FU 镜头校准。
 - **内存**：可见内存约 13.63 GiB，启用 100% MemTotal 的 zram；zram 不会增加物理内存。
 - **已知缺口**：官方 ADC 热区/热策略未移植，NFC 未接入，官方传感器栈未完成；GUF296 传感器/振动运行时资产仍受其上游许可约束。
 
@@ -68,7 +68,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
   `tb321fu-droidloom-density` 用户服务会在会话启动时按桌面写入：**Denial 为 195.5，UMBRIEL 为 150**。因此 Denial Settings 或 `droidloomctl` 的临时修改不会永久改变另一会话；下次进入会话时会被重写。该目录属于持久化白名单。
 - Droidloom 的 UMBRIEL 服务现在排在 `umbriel.service` 之后启动，并随 `graphical-session.target` 停止，避免 UMBRIEL 的 seat/touch 设备尚未就绪。`After=` 只是排序，不是 `Requires=`；Denial 会话下 UMBRIEL 服务未启动，Droidloom 仍可正常启动（已实测）。若某个会话仍出现无法触摸，可临时执行 `systemctl --user restart droidloom.service` 后重新打开应用。
 - UMBRIEL/Noctalia 在 DSI 面板没有 EDID 时会由 wlroots 生成 `(null) (null) (DSI-1)` 的显示描述；这是上游名称回退问题，当前没有修改 UMBRIEL 或 Noctalia。
-- UMBRIEL 的 Noctalia 触屏键盘由本地插件 `tb321fu/keypad` 提供：固定 layer 键盘，按键高度 48、根内边距 14、外左右下边距 8、上边距 0；使用交错 QWERTY、F1–F12、数字行、Caps/Shift/Ctrl/Alt/Super、Tab/Esc、Home/End/PgUp/PgDn/Ins/Del、方向键、退格、Enter、123 数字页、符号页和中英切换；按键宽度按可用宽度动态计算，避开左侧 bar 的独占宽度。顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键手动开关，输入框聚焦不会自动弹出。锁屏使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只显示“显示键盘”按钮，键盘底行收起按钮可再次隐藏。Squeekboard 已移除。插件不修改 UMBRIEL 或 Noctalia。
+- UMBRIEL 的 Noctalia 触屏键盘由本地插件 `tb321fu/keypad` 提供：固定 layer 键盘，按键高度 48、根内边距 14、外左右下边距 8、上边距 0；使用交错 QWERTY、F1–F12、数字行、Caps/Shift/Ctrl/Alt/Super、Tab/Esc、Home/End/PgUp/PgDn/Ins/Del、方向键、退格、Enter、123 数字页、符号页和中英切换；按键宽度按可用宽度动态计算，避开左侧 bar 的独占宽度。顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键手动开关，输入框聚焦不会自动弹出。锁屏使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只显示“显示键盘”按钮，键盘底行收起按钮可再次隐藏。桌面会话内仍使用此 Noctalia 插件键盘；greetd 登录键盘由 Noctalia Greeter 客户端内置（不再启动 Squeekboard）。插件不修改 UMBRIEL 或 Noctalia。
 - NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。**Denial Settings 里的 Hotspot 行是上游 denial-apps 的占位项**（其 README 明确写着尚未实现），不能从那里开关；需要使用热点时请用 `nmcli`。
 
 ## 推荐：让 AI 帮你安装
@@ -158,11 +158,11 @@ cd images/out
 
 1. 开机进入系统启动菜单，选择 NixOS。
 2. 每次启动都会重新初始化 `/` 和 `/home`；只有上面的持久化白名单会保留。第一次启动可能较慢。
-3. 开机自动登录 `aohg` 到锁定的 Denial；默认密码 `nixos`。解锁后尽快执行 `passwd` 改密码。
+3. 开机由 greetd 显示 UMBRIEL 登录界面（Noctalia Greeter）。确认用户 `aohg` 并输入密码（默认 `nixos`）登录；点击密码输入框时登录键盘才弹出，点键盘上的 `Hide` 可收起、再点输入框会重新打开，登录面板不会因键盘上移。数字和符号在 `?123`、`#+=` 页。右下角有电源/重启按钮，登录后尽快执行 `passwd` 改密码。
 4. 连接 Wi-Fi，检查网络和显示方向。
-5. 需要切换桌面时，在应用菜单选择 `Switch to UMBRIEL` / `Switch to Denial`，或执行 `systemctl --no-block start tb321fu-session-switch@umbriel.service` / `tb321fu-session-switch@denial.service`。
+5. 登录 greeter 由独立的 UMBRIEL compositor 运行；登录成功后切换到 `aohg` 自己的 UMBRIEL/Noctalia 会话。旧的 SDDM 自动登录、自动锁屏和 `Switch to UMBRIEL` / `Switch to Denial` 入口已移除；Denial 会话启动时不再加 `--start-locked`。
 6. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
-7. UMBRIEL 顶栏的键盘按钮手动开关 Noctalia 触屏键盘；锁屏默认只显示“显示键盘”按钮。Kitty 默认使用 fish，其他终端的 shell 不变。
+7. 进入 UMBRIEL 后，顶栏的键盘按钮手动开关 Noctalia 触屏键盘；锁屏默认只显示“显示键盘”按钮。Noctalia 的 Settings → Security → Noctalia Greeter 可以用 `Sync Now` 把当前配色、字体和输出排列同步到登录界面；本机已为 `aohg` 配置免密同步。`Auto-Sync Greeter` 当前未开启，需要自动同步时在该页打开。Kitty 默认使用 fish，其他终端的 shell 不变。
 8. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
 9. Denial 的 Camera 应用由 Phonewave 的 `braun` 服务提供；可预览和拍照，但目前没有 TB321FU 的镜头校准，颜色尚未调校。
 10. UMBRIEL 已安装 AntiMicroX 并设为自启动（`--tray --eventgen uinput`）；打开它配置手柄到键盘/鼠标的布局即可，不需要 Steam。只有使用 X11/XTest 事件生成时才需要 UMBRIEL 的 `x11_input_allow`。

@@ -28,8 +28,8 @@
   `config/system/persistence/aohg.nix` 的白名单会 bind 到 `/persistent` 和
   `/persist-home`。完整列表和用户说明见 [README](README.md#文件持久化impermanence)。
 - 电源模式由 TuneD 存在 `/etc/tuned`，屏幕亮度由 systemd-backlight 存在
-  `/var/lib/systemd/backlight`，SDDM 会话选择是
-  `/etc/sddm.conf.d/zz-tb321fu-autologin.conf`；这三处都已加入白名单，改持久化时不要漏掉。
+  `/var/lib/systemd/backlight`；两处都已加入白名单，改持久化时不要漏掉。
+  登录管理器已从 SDDM 改为 greetd，不再持久化 SDDM 的自动登录文件。
 - 不要假设 `~/任意目录`、`/etc` 下未列出文件、`/var/lib` 未列出目录、
   `/root`、`/tmp` 会跨重启保留。新增持久路径必须修改 `aohg.nix`，再重建系统。
 - 仓库放 `/etc/nixos`（来自 `/persistent/nixos-config`）或家目录白名单目录；
@@ -45,6 +45,9 @@
 - 启动链硬件、音频、传感器、Btrfs、boot-slot、reboot 和 GPU 调优在 `modules/hardware`、`modules/system`；这些系统必要模块同样提供 `tb321fu.*.enable` 选项，默认 `true`，默认值不在 `config/` 重复声明。桌面、应用和持久化的实现也封装在 `modules/`，由 `config/` 开启。
 - 启动链保留：ABL → `boot_a` U-Boot → `super` → systemd-boot → 内核/initrd/DTB。不要用标准 NixOS 安装流程替换这条链。
 - `images/` 继续生成 `boot.img`、`super.img`、`rootfs.img`；`boot_a` 只能在用户明确授权刷机时更新。
+- greetd 登录键盘由 Noctalia Greeter 客户端内置（`pkgs/noctalia-greeter` 补丁）；不要重新引入 Squeekboard 或在 greeter 中启用 Fcitx5。`Hide` 通过抑制显示并保留输入焦点实现，不能靠清焦点（布局会重新聚焦密码框）。wlroots 在触摸 down 到达 UMBRIEL 前就应用输出变换，必须在首次触摸前建立触摸映射；`pkgs/umbriel/0001-touch-remap-before-first-event.patch` 在启动、触摸设备添加和输出布局变化时提前 remap，不要删掉；`0002-output-description-fallback.patch` 为无 EDID 的 DSI 面板设置可读显示名。greeter 的单屏 UMBRIEL 配置另显式固定 `[input.touch] map_to_output = "DSI-1"`。Denial 的会话文件不再注入 `--start-locked`。
+- Noctalia Greeter 的状态目录 `/var/lib/noctalia-greeter` 整个持久化（`systemDirs`），保存 `sync.toml`、同步壁纸和上次会话；`greeter.toml` 由 NixOS 生成，persistence bind 后需重新执行 `systemd-tmpfiles --create /etc/tmpfiles.d/10-noctalia-greeter.conf` 把链接放进持久化目录。不要再改回只 bind `sync.toml` 单文件（原子 `rename` 会 EBUSY）。
+- 免密外观同步使用 nixpkgs 模块的 `services.displayManager.noctalia-greeter.passwordlessSyncUsers` 生成 Polkit 规则；不要依赖运行时 `noctalia-greeter passwordless-sync enable` 写入 `/etc`，helper 路径会随每次构建变化。
 
 ## 包来源与体积
 
