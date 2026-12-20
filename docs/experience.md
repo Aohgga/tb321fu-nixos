@@ -90,14 +90,19 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - Droidloom 的显示大小由 `$XDG_CONFIG_HOME/droidloom/density-v1.json` 的
   `dpiPerScale` 控制；实际 Android density = `dpiPerScale × 输出缩放`。
   默认 `dpiPerScale` 是 230；Denial 设置中的“默认 466 / 小 396”就是
-  `230×2` / `195.5×2` 附近的值。`droidloomctl dpi 160` 实测把当前输出
-  的 Android density 从 396 降到 320，界面明显变小；该文件在 `.config`
-  白名单内，重启保留，命令行可以设置比 Denial 设置更低的档位。
+  `230×2` / `195.5×2` 附近的值。`droidloomctl dpi 160` 实测把 UMBRIEL
+  当前输出的 Android density 从 396 降到 320，界面明显变小；该文件在
+  `.config` 白名单内，重启保留。
+- **Denial 设置和命令行不是两套设置**：Denial 的 Settings 二进制也直接引用
+  `droidloom/density-v1.json` / `dpiPerScale`，二者写同一个用户级文件。
+  文件值可以由用户手动改，也可以在 Denial 选择 466/396 预设时被覆盖；
+  当前没有按会话隔离的密度。
 - UMBRIEL 的 `wl_seat.capabilities=7`（pointer+keyboard+touch），Droidloom
   也绑定了 `wl_touch`；虚拟/真实触摸都曾在 UMBRIEL 到达 Droidloom。偶发
   触摸失效时，Droidloom 服务原先可能比 UMBRIEL 的 seat/touch 就绪更早；
   现给 `droidloom.service` 加了 `After=umbriel.service` 和
-  `PartOf=graphical-session.target`。仍复现时先 `systemctl --user restart
+  `PartOf=graphical-session.target`。`After=` 不是 `Requires=`；实测切到
+  Denial 时 `umbriel.service` 为 inactive，Droidloom 仍正常启动。仍复现时先 `systemctl --user restart
   droidloom.service`，并保留 `DROIDLOOM_TRACE=input` / `WAYLAND_DEBUG=1`
   日志，不要只凭界面现象判断。
 - 热点：`nmcli -f WIFI-PROPERTIES device show wlp1s0` 显示
