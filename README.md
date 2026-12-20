@@ -23,7 +23,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - 系统文件：`/etc/machine-id`。`/var/lib/noctalia-greeter` 整个目录持久化，保存 Greeter 的 `sync.toml`、同步壁纸和上次会话等；`greeter.toml` 每次由 NixOS 生成。
 - 家目录目录（相对 `~`）：`Desktop`、`Documents`、`Downloads`、`Music`、`Pictures`、`Public`、`Templates`、`Videos`、`.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、`.steam`。
 - 家目录文件：`.bash_history`、`.bashrc`、`.bash_profile`、`.profile`、`.gitconfig`、`.zsh_history`。
-- 额外持久位置：`/persistent`、`/persist-home`、`/nix`、`/boot`、`/etc/nixos`（来自 `/persistent/nixos-config`）、`/var/log/journal` 和 SSH host keys。
+- 额外持久位置：`/persistent`、`/persist-home`、`/nix`、`/boot`、`/var/log/journal` 和 SSH host keys。
 
 其中 `/etc/tuned` 保存 TuneD 电源模式，`/var/lib/systemd/backlight` 保存屏幕亮度。
 
@@ -39,22 +39,11 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 ### 使用建议
 
 - 重要文件放到 `~/Documents`、其他家目录白名单目录，或直接放到 `/persistent`；临时文件才放 `/tmp`。
-- 仓库放在 `/etc/nixos`（已经在持久化白名单中），或先 clone 到家目录白名单目录；**不要放在 `~/tb321fu-nixos` 这类未列入白名单的路径**。
+- 仓库放在家目录白名单目录（例如 `~/.config/tb321fu-nixos`）；**不要放在 `~/tb321fu-nixos` 这类未列入白名单的路径**。
 - 需要新增持久路径时，编辑 `config/system/persistence/aohg.nix` 的 `systemDirs`/`systemFiles`/`homeDirs`/`homeFiles`，再重建系统；只在磁盘上 `mkdir` 不会让它跨重启保留。
 - 可以用 `findmnt /home/aohg/Documents` 等方式确认某个目录是否已经 bind 到持久子卷。
 - 内核参数 `tb321fu.no-wipe` 只用于救援时跳过 `/`、`/home` 清理；`tb321fu.no-persistence` 会跳过持久绑定。不要把这当成日常关闭持久化的办法。
 - **不要依赖系统自动备份**：`/persistent` 只是跨重启保留，刷机会清空；重要数据仍需自行备份到设备外。
-
-## 配置特色与边界
-
-- **设备专用镜像**：不是通用 NixOS 安装器；启动链是 ABL → `boot_a` U-Boot → `super` 上的 systemd-boot → raw 内核/initrd/DTB。`nixos-rebuild switch` 不更新 `boot_a`；改动启动链或镜像布局要走 `images/` 制作并刷写。
-- **文件持久化**：见上文的 Mech 风格 impermanence（来自 aohg-nixos）；理解白名单是使用这台设备的前提。
-- **内核**：预编译 Linux 7.3.9，启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control；默认运行 `scx_loader`，调度器为 `scx_lavd`。维护细节见 `AGENTS.md` 和 `docs/experience.md`。
-- **热管理是近似实现**：Sys-Temp 监听主线温区而非原厂 ADC 通道，`thermal_control` 只是接口；没有原厂热策略 HAL，不能声称有完整官方热管理。
-- **触控**：只保留手指触摸，不启用 `novatek,pen-support` 和手写笔 MP 测试参数。
-- **桌面与应用**：登录由 greetd 的 UMBRIEL greeter 完成（UMBRIEL compositor + 本地补丁的 Noctalia Greeter，触摸键盘由客户端内置），登录后启动 UMBRIEL/Noctalia 会话。登录界面的会话菜单按已安装的 Wayland 会话生成（当前有 Umbriel、Denial），并带电源/重启按钮。另含 Droidloom Android 应用、AntiMicroX 和 Noctalia 触屏键盘；Camera 仍无 TB321FU 镜头校准。
-- **内存**：可见内存约 13.63 GiB，启用 100% MemTotal 的 zram；zram 不会增加物理内存。
-- **已知缺口**：官方 ADC 热区/热策略未移植，NFC 未接入，官方传感器栈未完成；GUF296 传感器/振动运行时资产仍受其上游许可约束。
 
 ## Droidloom 显示大小与热点
 
@@ -174,7 +163,7 @@ cd images/out
 
 ### 7. 之后修改系统
 
-在平板上进入持久化的仓库目录，建议 `/etc/nixos`；`~/tb321fu-nixos` 等未列入白名单的家目录路径会在重启后消失：
+在平板上进入持久化的仓库目录，例如 `~/.config/tb321fu-nixos`；`~/tb321fu-nixos` 等未列入白名单的家目录路径会在重启后消失：
 
 ```bash
 cd /path/to/tb321fu-nixos
@@ -209,7 +198,7 @@ sudo nixos-rebuild switch --flake .#tb321fu
 | `flake.nix` | 根 flake，定义 `nixosConfigurations.tb321fu` 和镜像输出 |
 | `configuration.nix` | NixOS 配置入口 |
 | `hardware-configuration.nix` | 导入硬件和文件系统模块 |
-| `config/` | 系统、启动、桌面、应用和持久化配置值 |
+| `config/` | 系统、启动、桌面、应用和持久化配置值；配置特色与边界见 [config/README.md](config/README.md) |
 | `modules/` | 启动链、硬件和各功能模块实现 |
 | `pkgs/` | 内核、固件和其他包 |
 | `home/` | 类 Stow 包布局的应用点文件；不使用 stow，Nix 不部署 |
