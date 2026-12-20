@@ -1,117 +1,180 @@
-# SDDM autologin and UMBRIEL/Denial session switching, following Armada's
-# session-select design: persist the chosen session in an SDDM drop-in and
-# restart the display manager.
-{ config, pkgs, ... }:
+# greetd login for the TB321FU.
+#
+# The greeter is a dedicated UMBRIEL compositor running the Noctalia Greeter
+# client.  A successful login tears that greeter session down and starts
+# the user's own UMBRIEL/Noctalia session through start-umbriel, so the desktop
+# gets a fresh compositor.  This replaces the old SDDM autologin sequence.
+{ config, lib, pkgs, ... }:
 let
-  cfg = config.tb321fu.desktop.session;
-  userName = config.tb321fu.primaryUser.name;
+  umbriel = config.programs.umbriel.package;
+  noctaliaGreeter = pkgs.callPackage ../../pkgs/noctalia-greeter { };
 
-  sessionSwitch = pkgs.writeShellScript "tb321fu-session-switch" ''
+  # Minimal greeter UMBRIEL config: keep only the display settings from
+  # aohg's ~/.config/umbriel/config.toml, hide the cursor, and skip Xwayland
+  # (the greeter has no X11 clients).  This keeps startup cheap.
+  greeterUmbrielConfig = pkgs.writeText "tb321fu-greeter-umbriel.toml" ''
+    [general]
+    xwayland = false
+    show_cheatsheet = false
+
+    [input.keyboard]
+    layout = "us"
+    model = "pc104"
+
+    [input.cursor]
+    hide_timeout_ms = 1
+
+    # The login surface has a single panel; pin touch to it so UMBRIEL's
+    # default output selection cannot leave touch unmapped during startup.
+    [input.touch]
+    enabled = true
+    map_to_output = "DSI-1"
+
+    [output.DSI-1]
+    enabled = true
+    focus_at_startup = true
+    min_workspaces = 1
+    position = [0, 0]
+    scale = 2.0
+    transform = "270"
+    workspace_axis = "vertical"
+    workspaces = "dynamic"
+
+    [output.DSI-1.layout]
+    mode = "scrolling"
+
+    [keybinds]
+    "Mod+Shift+F12" = "cheatsheet-toggle"
+  '';
+
+  # The Noctalia Greeter client owns its touch keyboard and is focused and
+  # fullscreen via layer-shell.  Only the client gets a private session bus: UMBRIEL itself
+  # stays the direct process greetd terminates, so no orphan compositor keeps
+  # the DRM master when the user session starts.
+  greeterClientSession = pkgs.writeShellScript "tb321fu-greeter-client-session" ''
     set -eu
-    case "''${1:-}" in
-      denial|umbriel) ;;
-      *)
-        echo "usage: $0 denial|umbriel" >&2
-        exit 2
-        ;;
-    esac
-    session="$1"
-    ${pkgs.coreutils}/bin/mkdir -p /etc/sddm.conf.d
-    printf '[Autologin]\nSession=%s.desktop\n' "$session" \
-      > /etc/sddm.conf.d/zz-tb321fu-autologin.conf
-    ${pkgs.systemd}/bin/systemctl reset-failed display-manager.service 2>/dev/null || true
-    ${pkgs.systemd}/bin/systemctl --no-block restart display-manager.service
+
+    export XDG_CURRENT_DESKTOP=umbriel
+    export XDG_SESSION_DESKTOP=umbriel
+    export XDG_SESSION_TYPE=wayland
+    "${noctaliaGreeter}/bin/noctalia-greeter" || true
   '';
 
-  iconUmbriel = pkgs.writeTextDir "share/icons/hicolor/scalable/apps/tb321fu-switch-umbriel.svg" ''
-    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-      <rect x="8" y="10" width="48" height="34" rx="4" fill="#1f2937" stroke="#60a5fa" stroke-width="4"/>
-      <path d="M20 22v10a6 6 0 0 0 12 0V22" fill="none" stroke="#e5f2ff" stroke-width="4" stroke-linecap="round"/>
-      <path d="M24 54h16M32 44v10" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
-    </svg>
+  greeterClient = pkgs.writeShellScript "tb321fu-greeter-client" ''
+    set -eu
+
+    # The early launcher below normally wins this lock as soon as the Wayland
+    # socket exists; UMBRIEL's -s invocation is only the fallback if it did not.
+    exec 9>"$XDG_RUNTIME_DIR/tb321fu-greeter-client.lock"
+    if ! "${pkgs.util-linux}/bin/flock" -n 9; then
+      exit 0
+    fi
+
+    "${pkgs.dbus}/bin/dbus-run-session" -- "${greeterClientSession}" || true
+
+    # The Noctalia greeter also quits after a successful login; greetd
+    # terminates UMBRIEL itself first.  This handles a crashed greeter.
+    "${umbriel}/bin/umbriel" msg session-quit skip-confirmation \
+      >/dev/null 2>&1 || true
   '';
 
-  iconDenial = pkgs.writeTextDir "share/icons/hicolor/scalable/apps/tb321fu-switch-denial.svg" ''
-    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-      <rect x="18" y="6" width="28" height="52" rx="6" fill="#1f1633" stroke="#c4b5fd" stroke-width="4"/>
-      <path d="M27 18v28h6a14 14 0 0 0 0-28z" fill="none" stroke="#f5f3ff" stroke-width="4" stroke-linejoin="round"/>
-    </svg>
+  # Start the clients as soon as UMBRIEL has created its Wayland socket,
+  # instead of waiting for the compositor's whole startup to finish.  The
+  # clients block on their first Wayland roundtrip until UMBRIEL enters its
+  # event loop, but their libraries, D-Bus and UI can initialize in parallel.
+  greeterLauncher = pkgs.writeShellScript "tb321fu-greeter-launcher" ''
+    set -eu
+
+    runtime="''${XDG_RUNTIME_DIR:?}"
+    parent="''${1:?}"
+
+    # Ignore sockets that were already present before UMBRIEL started.
+    before=" "
+    for socket in "$runtime"/wayland-*; do
+      if [ -S "$socket" ]; then
+        before="$before''${socket##*/} "
+      fi
+    done
+
+    tries=0
+    while kill -0 "$parent" 2>/dev/null; do
+      for socket in "$runtime"/wayland-*; do
+        [ -S "$socket" ] || continue
+        name="''${socket##*/}"
+        case "$before" in
+          *" $name "*) continue ;;
+        esac
+        export WAYLAND_DISPLAY="$name"
+        exec "${greeterClient}"
+      done
+      tries=$((tries + 1))
+      if [ "$tries" -ge 1000 ]; then
+        exit 1
+      fi
+      "${pkgs.coreutils}/bin/sleep" 0.01
+    done
   '';
 
-  switchToUmbriel = pkgs.writeTextDir "share/applications/tb321fu-switch-umbriel.desktop" ''
-    [Desktop Entry]
-    Type=Application
-    Name=Switch to Umbriel
-    Name[zh_CN]=切换到 UMBRIEL
-    Comment=Switch to the Umbriel desktop
-    Comment[zh_CN]=切换到 UMBRIEL 桌面
-    Exec=${pkgs.systemd}/bin/systemctl --no-block start tb321fu-session-switch@umbriel.service
-    Icon=tb321fu-switch-umbriel
-    Terminal=false
-    Categories=System;
-    OnlyShowIn=Denial;denial;
-    StartupNotify=false
-  '';
+  greeterStart = pkgs.writeShellScript "tb321fu-greeter-start" ''
+    set -eu
 
-  switchToDenial = pkgs.writeTextDir "share/applications/tb321fu-switch-denial.desktop" ''
-    [Desktop Entry]
-    Type=Application
-    Name=Switch to Denial
-    Name[zh_CN]=切换到 Denial
-    Comment=Switch to the Denial desktop
-    Comment[zh_CN]=切换到 Denial 桌面
-    Exec=${pkgs.systemd}/bin/systemctl --no-block start tb321fu-session-switch@denial.service
-    Icon=tb321fu-switch-denial
-    Terminal=false
-    Categories=System;
-    OnlyShowIn=umbriel;Umbriel;
-    StartupNotify=false
+    # Fcitx5 belongs to aohg's session; the greeter does not use it.
+    unset XMODIFIERS GTK_IM_MODULE QT_IM_MODULE QT_IM_MODULES SDL_IM_MODULE GLFW_IM_MODULE INPUT_METHOD
+
+    export XDG_CURRENT_DESKTOP=umbriel
+    export XDG_SESSION_DESKTOP=umbriel
+    export XDG_SESSION_TYPE=wayland
+    export XDG_DATA_DIRS="/run/current-system/sw/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+    export XDG_CONFIG_DIRS="/etc/xdg''${XDG_CONFIG_DIRS:+:$XDG_CONFIG_DIRS}"
+
+    "${greeterLauncher}" "$$" &
+    exec "${umbriel}/bin/umbriel" \
+      -c /etc/greetd/umbriel.toml \
+      -s "${greeterClient}"
   '';
 in
 {
-  services.displayManager = {
-    defaultSession = cfg.defaultSession;
-    autoLogin = {
-      enable = cfg.autoLogin;
-      user = userName;
-    };
-    sddm = {
-      enable = true;
-      autoLogin.relogin = true;
-      wayland = {
-        enable = true;
-        compositor = "weston";
-      };
-      extraPackages = [ pkgs.weston ];
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${greeterStart}";
+      user = "greeter";
     };
   };
+
+  # Reuse the official module for the greeter state directory/config and
+  # accounts-daemon/polkit wiring, but override its session command above so
+  # the client runs inside our UMBRIEL greeter compositor.
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    package = noctaliaGreeter;
+    # The desktop's Noctalia shell syncs its appearance to the greeter. Allow
+    # aohg to apply the constrained sync action without an authorization prompt.
+    passwordlessSyncUsers = [ "aohg" ];
+    settings = {
+      session.default = "Umbriel";
+    };
+  };
+
+  environment.etc."greetd/umbriel.toml".source = greeterUmbrielConfig;
 
   services.accounts-daemon.enable = true;
   security.polkit.enablePkexecWrapper = true;
 
-  systemd.services."tb321fu-session-switch@" = {
-    description = "Switch TB321FU graphical session";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${sessionSwitch} %i";
-    };
+  # greetd creates the greeter system user; give that session its own home and
+  # the device groups needed by a DRM-backed UMBRIEL.
+  users.users.greeter = {
+    home = "/var/lib/greeter";
+    createHome = true;
+    extraGroups = [ "video" "render" "input" ];
   };
 
-  security.polkit.extraConfig = ''
-    polkit.addRule(function(action, subject) {
-      if (action.id === "org.freedesktop.systemd1.manage-units" &&
-          subject.user === "${userName}" &&
-          action.lookup("verb") === "start" &&
-          (action.lookup("unit") === "tb321fu-session-switch@denial.service" ||
-           action.lookup("unit") === "tb321fu-session-switch@umbriel.service"))
-        return polkit.Result.YES;
-    });
-  '';
-
-  environment.systemPackages = [
-    iconUmbriel
-    iconDenial
-    switchToUmbriel
-    switchToDenial
+  # Do not start Fcitx5's XDG-autostart unit in the greeter user session.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/greeter/.config 0700 greeter greeter -"
+    "d /var/lib/greeter/.config/systemd 0700 greeter greeter -"
+    "d /var/lib/greeter/.config/systemd/user 0700 greeter greeter -"
+    "L+ /var/lib/greeter/.config/systemd/user/app-org.fcitx.Fcitx5@autostart.service - - - - /dev/null"
   ];
+
 }
