@@ -26,7 +26,6 @@ in
   programs.steam = {
     enable = true;
     package = steam;
-    gamescopeSession.enable = true;
   };
 
   # 官方程序默认打开 x86 32 位图形/音频；ARM64 平板不支持。
