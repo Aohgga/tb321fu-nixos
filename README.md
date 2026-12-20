@@ -62,7 +62,8 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
   droidloomctl dpi 150
   ```
 
-  数值越小，窗口内容越小；160 是 Android 的基准密度，例如可设为 150。Denial 设置中的 466/396 预设也是写这个文件；在 Denial 重新选择预设会覆盖命令行设置。该目录属于持久化白名单。若需要在 Denial 和 UMBRIEL 使用不同密度，必须另加按会话切换该文件的逻辑，当前配置没有这样做。
+  数值越小，窗口内容越小；160 是 Android 的基准密度。Denial 设置中的 466/396 预设也是写这个文件；在 Denial 重新选择预设会覆盖当前会话的值。
+  `tb321fu-droidloom-density` 用户服务会在会话启动时按桌面写入：**Denial 为 195.5，UMBRIEL 为 150**。因此 Denial Settings 或 `droidloomctl` 的临时修改不会永久改变另一会话；下次进入会话时会被重写。该目录属于持久化白名单。
 - Droidloom 的 UMBRIEL 服务现在排在 `umbriel.service` 之后启动，并随 `graphical-session.target` 停止，避免 UMBRIEL 的 seat/touch 设备尚未就绪。`After=` 只是排序，不是 `Requires=`；Denial 会话下 UMBRIEL 服务未启动，Droidloom 仍可正常启动（已实测）。若某个会话仍出现无法触摸，可临时执行 `systemctl --user restart droidloom.service` 后重新打开应用。
 - NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。
 

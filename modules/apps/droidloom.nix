@@ -10,10 +10,29 @@
 }:
 let
   cfg = config.programs.droidloom;
+  userName = config.tb321fu.primaryUser.name;
+  userHome = config.users.users.${userName}.home;
   package = import ../../pkgs/droidloom {
     inherit pkgs;
     inherit (cfg) gapps;
   };
+  densityScript = pkgs.writeShellScript "tb321fu-droidloom-density" ''
+    set -eu
+    dpi=195.5
+    if systemctl --user is-active --quiet umbriel.service; then
+      dpi=150
+    fi
+    file=${lib.escapeShellArg "${userHome}/.config/droidloom/density-v1.json"}
+    dir="$(dirname "$file")"
+    mkdir -p "$dir"
+    tmp="$file.tmp"
+    if [ -f "$file" ] && jq -e 'type == "object"' "$file" >/dev/null 2>&1; then
+      jq --argjson dpi "$dpi" '.dpiPerScale = $dpi' "$file" > "$tmp"
+    else
+      printf '{"dpiPerScale": %s}\n' "$dpi" > "$tmp"
+    fi
+    mv "$tmp" "$file"
+  '';
 in
 {
   options.programs.droidloom = {
@@ -81,10 +100,27 @@ in
       restartIfChanged = false;
       # UMBRIEL 的 seat/touch 设备比 graphical-session.target 晚一点就绪；
       # 让 Droidloom 等 UMBRIEL 服务启动后再连接，避免拿不到触摸能力。
-      after = [ "umbriel.service" ];
+      after = [ "umbriel.service" "tb321fu-droidloom-density.service" ];
       partOf = [ "graphical-session.target" ];
       # The greeter has its own user manager; this unit is only for nixos.
       unitConfig.ConditionUser = "1000";
+    };
+    # Droidloom 的密度是按用户共享的；为 Denial 和 UMBRIEL 在各自会话
+    # 启动时写入不同值。该用户服务在 Droidloom 之前运行，Denial 下
+    # umbriel.service 不活跃，因此不会被 UMBRIEL 的 After 阻塞。
+    systemd.user.services.tb321fu-droidloom-density = {
+      description = "Set Droidloom density for the current session";
+      wantedBy = [ "graphical-session.target" ];
+      before = [ "droidloom.service" ];
+      after = [ "umbriel.service" ];
+      partOf = [ "graphical-session.target" ];
+      unitConfig.ConditionUser = userName;
+      path = [ pkgs.coreutils pkgs.jq pkgs.systemd ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = "exec ${densityScript}";
     };
     systemd.services.droidloomd = {
       path = [ "/run/current-system/sw" ];

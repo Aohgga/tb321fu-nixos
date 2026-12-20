@@ -96,7 +96,10 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - **Denial 设置和命令行不是两套设置**：Denial 的 Settings 二进制也直接引用
   `droidloom/density-v1.json` / `dpiPerScale`，二者写同一个用户级文件。
   文件值可以由用户手动改，也可以在 Denial 选择 466/396 预设时被覆盖；
-  当前没有按会话隔离的密度。
+  本仓库用 `tb321fu-droidloom-density` 用户服务在会话启动时按桌面重写：
+  Denial 为 195.5，UMBRIEL 为 150；这是启动时覆盖，不是两套独立存储。
+  实测切换顺序 Denial → UMBRIEL → Denial 后文件值依次为
+  195.5 → 150 → 195.5。
 - UMBRIEL 的 `wl_seat.capabilities=7`（pointer+keyboard+touch），Droidloom
   也绑定了 `wl_touch`；虚拟/真实触摸都曾在 UMBRIEL 到达 Droidloom。偶发
   触摸失效时，Droidloom 服务原先可能比 UMBRIEL 的 seat/touch 就绪更早；
