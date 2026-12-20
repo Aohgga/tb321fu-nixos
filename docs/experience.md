@@ -339,10 +339,10 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   [README](../README.md#文件持久化impermanence)；家目录只保留 Desktop、
   Documents、Downloads、Music、Pictures、Public、Templates、Videos、
   `.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、
-  `.steam` 和少量点文件；`/etc/nixos`、`/persistent`、`/nix`、`/boot` 也保留。
+  `.steam` 和少量点文件；`/persistent`、`/nix`、`/boot` 也保留。
 - 之前观察到 `/home/aohg/tb321fu-nixos` 在重启后消失，原因是它不在家目录
-  白名单中，而不是构建或同步失败。仓库应放在 `/etc/nixos`，或家目录白名单
-  目录；临时副本放 `/tmp` 只适合当次使用。
+  白名单中，而不是构建或同步失败。仓库应放在家目录白名单目录（例如
+  `~/.config/tb321fu-nixos`）；临时副本放 `/tmp` 只适合当次使用。
 - 字体装在 `~/.local/share/fonts` 会随 `.local/share` 持久化；`.cache` 不持久化。
 - 需要新持久路径时必须改 `aohg.nix` 并重建；仅在磁盘上创建目录不会生效。
   `tb321fu.no-wipe` / `tb321fu.no-persistence` 是救援参数；刷写镜像会清空全部
@@ -354,7 +354,7 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   平板上临时 unset 代理并使用 `NIX_REMOTE=local` 完成构建。长期修复可在
   Nix daemon 的 `NO_PROXY` 中加入缓存域名，或让 daemon 直连缓存。
 - 不要把平板上的临时仓库当唯一工作副本；主机仓库才是源头。`/home` 只有
-  白名单目录会被持久化，构建用的平板副本放 `/tmp` 或 `/etc/nixos`。
+  白名单目录会被持久化，构建用的平板副本放 `/tmp` 或家目录白名单目录。
 - 平板本地系统构建在导入新内核模块后可以只重建系统配置。没有导入模块时，
   Nix 会尝试重建内核并触发 `installkernel` 的 x86_64 平台错误。
 - 内核变更用 `nixos-rebuild boot`，重启后使用新内核；确认无误后再继续日常

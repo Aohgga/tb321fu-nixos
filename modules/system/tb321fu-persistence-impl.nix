@@ -158,12 +158,6 @@ let
     # mounted persistent directory from the current system generation.
     ${pkgs.systemd}/bin/systemd-tmpfiles --create /etc/tmpfiles.d/10-noctalia-greeter.conf
 
-    if [ -d /persistent/nixos-config ]; then
-      chown -R "$homeOwner" /persistent/nixos-config
-      chmod -R u+rwX /persistent/nixos-config
-      bind_dir /persistent/nixos-config /etc/nixos "$homeOwner" 0755 0
-    fi
-
   '';
 
   # The mounts above are created with mount --bind, so systemd does not know
@@ -172,7 +166,6 @@ let
   # for files still held by an exiting service.
   unpersistTargets =
     [
-      "/etc/nixos"
       "/usr/share/guestos/fex-mesa"
       "/persistent/usr/share/guestos/fex-mesa"
     ]

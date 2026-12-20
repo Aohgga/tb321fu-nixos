@@ -32,11 +32,11 @@
   登录管理器已从 SDDM 改为 greetd，不再持久化 SDDM 的自动登录文件。
 - 不要假设 `~/任意目录`、`/etc` 下未列出文件、`/var/lib` 未列出目录、
   `/root`、`/tmp` 会跨重启保留。新增持久路径必须修改 `aohg.nix`，再重建系统。
-- 仓库放 `/etc/nixos`（来自 `/persistent/nixos-config`）或家目录白名单目录；
+- 仓库放在家目录白名单目录（例如 `~/.config/tb321fu-nixos`）；
   不要把重要工作副本放在未持久化的 `~/tb321fu-nixos`。
 - 刷写 `rootfs.img` 会清空整个 `userdata`，包括持久化白名单；`tb321fu.no-wipe`
   和 `tb321fu.no-persistence` 仅限救援。处理“文件丢失”问题时先核对此白名单。
-- 修改持久化列表、`/etc/nixos` 或家目录路径时，同时更新 README 和
+- 修改持久化列表或家目录路径时，同时更新 README 和
   `docs/experience.md` 中的说明。
 
 ## 模块与配置
