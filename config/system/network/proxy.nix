@@ -20,6 +20,10 @@
     User = lib.mkForce "root";
     Group = lib.mkForce "root";
     PrivateUsers = lib.mkForce false;
+    # NixOS runs mihomo with ProtectSystem=strict.  The persistent data dir
+    # is outside StateDirectory, so allow the subscription/geo files there
+    # to refresh instead of failing with "read-only file system".
+    ReadWritePaths = [ "/var/lib/private/mihomo" ];
   };
 
   # Nix daemon 使用 libcurl；保持代理，确保本地 rebuild 能访问缓存。
