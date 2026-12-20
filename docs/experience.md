@@ -124,6 +124,47 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   应在 UMBRIEL 的 `Output::Output` 中用 `wlr_output_set_description` 设置
   可读回退，或给面板提供 EDID；不要直接改内核/显示模式。
 
+## Noctalia 触屏键盘与 UMBRIEL 启动锁屏
+
+- Squeekboard 已移除，Fcitx5 继续作为输入法。UMBRIEL 的触屏键盘由本地
+  Noctalia 插件 `tb321fu/keypad` 提供；源在
+  `home/noctalia/.local/share/noctalia/plugins/tb321fu-keypad/`，
+  `modules/desktop/tb321fu-noctalia-keypad.nix` 用 tmpfiles 把它链接到
+  `~/.local/share/noctalia/plugins/`。插件在 `settings.toml` 的
+  `[plugins].enabled` 中启用，顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键调用
+  `noctalia msg plugin tb321fu/keypad:control all toggle`。
+- 桌面键盘是固定 layer，不使用浮动、拖动或 panel 模式。layer 配置为
+  `layer = "top"`、`height = 336`、`exclusive_zone = 336`、
+  `anchors = ["bottom","left","right"]`、`keyboard = "none"`、
+  `output = "focused"`、`visible = false`；外层左右下边距 8、上边距 0。
+  实际 payload 宽度按 focused 输出宽度减去左侧 bar 的 `thickness + margin`
+  和外边距计算。根容器四边内边距 14，键高 48，行间距 4，键间距 5；每行
+  按 16 个单位分配宽度，包含 1.5u、2u、2.25u 等跨列键。键盘总高 336，
+  所有键高 48；顶行和右侧导航键带前缀/导航布局。图标键使用 14px 的
+  内嵌 PNG（camera、command、chevron-down、layout-bottombar），图标在
+  图片槽内单独右移，不移动按钮本身。
+- 锁屏键盘使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只渲染一个
+  “显示键盘”按钮；点击后显示完整键盘，底行收起按钮再次隐藏。锁屏 widget
+  宿主的背景和阴影关闭，键盘根容器保留 `surface_container` 背景及边框。
+  锁屏 widget 固定在 324px 高；桌面与锁屏的键盘都只能手动开关，输入框聚焦
+  不会自动弹出。Fcitx5 焦点插件的源码保留在
+  `modules/desktop/keypad-focus-fcitx5/`，但没有安装，因此不监听输入框焦点。
+- 每次启动 UMBRIEL 都会自动进入 Noctalia 锁屏：
+  `tb321fu-autolock.service` 在 Noctalia 就绪后调用 Noctalia 的
+  `session lock`，只锁一次，不随手动锁屏重复触发。解锁使用 Noctalia 锁屏
+  的 PAM 认证；`services.gnome.gnome-keyring.enable = true` 同时把
+  `pam_gnome_keyring` 加入 `login` PAM 栈，所以锁屏解锁会解锁 login keyring。
+- 自动登录先于 PAM 解锁启动 Noctalia，因此开机时 Secret Service 暂时锁定。
+  `tb321fu-keyring-prompt-suppress.service` 在会话启动后短时间清理提前出现的
+  `gcr-prompter` 提示；解锁后 `tb321fu-reload-after-unlock.service` 重启一次
+  Noctalia，让它重新打开 Secret Service 并加载加密的剪贴板历史。剪贴板历史
+  保存在 `~/.local/state/noctalia/clipboard/`，使用 `login` keyring 中的
+  存储主密钥；当前剪贴板选择本身不会被恢复。这是“自动登录 + 锁屏”流程的
+  补丁，不是 pre-auth greeter。
+- 中英切换调用 `fcitx5-remote -t`。不要只把 Fcitx addon `.so` 放进
+  `environment.systemPackages`，否则 `FCITX_ADDON_DIRS` 不含它；当前焦点
+  addon 未安装。
+
 ## 电源模式、会话与其他持久化
 
 - TuneD 把当前电源模式写在 `/etc/tuned/active_profile` 和

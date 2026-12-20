@@ -52,7 +52,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - **内核**：预编译 Linux 7.3.9，启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control；默认运行 `scx_loader`，调度器为 `scx_lavd`。维护细节见 `AGENTS.md` 和 `docs/experience.md`。
 - **热管理是近似实现**：Sys-Temp 监听主线温区而非原厂 ADC 通道，`thermal_control` 只是接口；没有原厂热策略 HAL，不能声称有完整官方热管理。
 - **触控**：只保留手指触摸，不启用 `novatek,pen-support` 和手写笔 MP 测试参数。
-- **桌面与应用**：提供 Denial 与 UMBRIEL 两套会话、Droidloom Android 应用、UMBRIEL 的 AntiMicroX 和 Squeekboard；Camera 仍无 TB321FU 镜头校准。
+- **桌面与应用**：提供 Denial 与 UMBRIEL 两套会话、Droidloom Android 应用、UMBRIEL 的 AntiMicroX 和 Noctalia 触屏键盘；Camera 仍无 TB321FU 镜头校准。
 - **内存**：可见内存约 13.63 GiB，启用 100% MemTotal 的 zram；zram 不会增加物理内存。
 - **已知缺口**：官方 ADC 热区/热策略未移植，NFC 未接入，官方传感器栈未完成；GUF296 传感器/振动运行时资产仍受其上游许可约束。
 
@@ -68,6 +68,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
   `tb321fu-droidloom-density` 用户服务会在会话启动时按桌面写入：**Denial 为 195.5，UMBRIEL 为 150**。因此 Denial Settings 或 `droidloomctl` 的临时修改不会永久改变另一会话；下次进入会话时会被重写。该目录属于持久化白名单。
 - Droidloom 的 UMBRIEL 服务现在排在 `umbriel.service` 之后启动，并随 `graphical-session.target` 停止，避免 UMBRIEL 的 seat/touch 设备尚未就绪。`After=` 只是排序，不是 `Requires=`；Denial 会话下 UMBRIEL 服务未启动，Droidloom 仍可正常启动（已实测）。若某个会话仍出现无法触摸，可临时执行 `systemctl --user restart droidloom.service` 后重新打开应用。
 - UMBRIEL/Noctalia 在 DSI 面板没有 EDID 时会由 wlroots 生成 `(null) (null) (DSI-1)` 的显示描述；这是上游名称回退问题，当前没有修改 UMBRIEL 或 Noctalia。
+- UMBRIEL 的 Noctalia 触屏键盘由本地插件 `tb321fu/keypad` 提供：固定 layer 键盘，按键高度 48、根内边距 14、外左右下边距 8、上边距 0；使用交错 QWERTY、F1–F12、数字行、Caps/Shift/Ctrl/Alt/Super、Tab/Esc、Home/End/PgUp/PgDn/Ins/Del、方向键、退格、Enter、123 数字页、符号页和中英切换；按键宽度按可用宽度动态计算，避开左侧 bar 的独占宽度。顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键手动开关，输入框聚焦不会自动弹出。锁屏使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只显示“显示键盘”按钮，键盘底行收起按钮可再次隐藏。Squeekboard 已移除。插件不修改 UMBRIEL 或 Noctalia。
 - NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。**Denial Settings 里的 Hotspot 行是上游 denial-apps 的占位项**（其 README 明确写着尚未实现），不能从那里开关；需要使用热点时请用 `nmcli`。
 
 ## 推荐：让 AI 帮你安装
@@ -161,7 +162,7 @@ cd images/out
 4. 连接 Wi-Fi，检查网络和显示方向。
 5. 需要切换桌面时，在应用菜单选择 `Switch to UMBRIEL` / `Switch to Denial`，或执行 `systemctl --no-block start tb321fu-session-switch@umbriel.service` / `tb321fu-session-switch@denial.service`。
 6. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
-7. UMBRIEL 顶栏的键盘按钮（或右下角热区、`Mod+Alt+K`）开关 Squeekboard 屏幕键盘（终端布局含 Ctrl/Alt/Shift）；Kitty 默认使用 fish，其他终端的 shell 不变。
+7. UMBRIEL 顶栏的键盘按钮手动开关 Noctalia 触屏键盘；锁屏默认只显示“显示键盘”按钮。Kitty 默认使用 fish，其他终端的 shell 不变。
 8. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
 9. Denial 的 Camera 应用由 Phonewave 的 `braun` 服务提供；可预览和拍照，但目前没有 TB321FU 的镜头校准，颜色尚未调校。
 10. UMBRIEL 已安装 AntiMicroX 并设为自启动（`--tray --eventgen uinput`）；打开它配置手柄到键盘/鼠标的布局即可，不需要 Steam。只有使用 X11/XTest 事件生成时才需要 UMBRIEL 的 `x11_input_allow`。
@@ -252,7 +253,7 @@ Mihomo 的 `config.yaml` 不在仓库中；平板运行期配置位于：
 
 ## 许可
 
-本仓库自有代码按 GPL-3.0-or-later 授权；从 Denial、Droidloom 和 Squeekboard 改编的文件也按该许可证授权。Armada 的 GPL-2.0-or-later 代码可以被包含。内核补丁/DTS 和第三方组件各自保留其许可证，详见 [LICENSE.md](LICENSE.md)（中文默认）/[LICENSE.en.md](LICENSE.en.md)（English）和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)。
+本仓库自有代码按 GPL-3.0-or-later 授权；从 Denial、Droidloom 和 Noctalia 键盘插件改编的文件也按该许可证授权。Armada 的 GPL-2.0-or-later 代码可以被包含。内核补丁/DTS 和第三方组件各自保留其许可证，详见 [LICENSE.md](LICENSE.md)（中文默认）/[LICENSE.en.md](LICENSE.en.md)（English）和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)/[THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md)。
 
 Lenovo/Qualcomm 固件和部分 GUF296 传感器/振动资产没有开源许可；它们不在仓库中保存，而是在构建时从上游下载。详见 [PROPRIETARY.md](PROPRIETARY.md)/[PROPRIETARY.en.md](PROPRIETARY.en.md)。
 

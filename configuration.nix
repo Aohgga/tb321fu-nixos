@@ -16,6 +16,7 @@
     ./modules/desktop/tb321fu-umbriel.nix
     ./modules/desktop/tb321fu-session.nix
     ./modules/desktop/tb321fu-mouselook.nix
+    ./modules/desktop/tb321fu-noctalia-keypad.nix
     ./modules/apps/tb321fu-antimicrox.nix
     ./modules/apps/denial.nix
     ./modules/apps/droidloom.nix
