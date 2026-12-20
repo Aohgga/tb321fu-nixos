@@ -43,12 +43,6 @@ output_path = "$XDG_CONFIG_HOME/gtk-4.0/umbriel.css"
 post_hook = 'bash "$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-apply.sh"'
 pre_hook = 'bash "$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-input.sh" > /dev/null'
 
-[theme.templates.user.umbriel_gtk4_extras]
-input_path = "$XDG_CACHE_HOME/noctalia/umbriel-gtk/gtk4-extras-input.css"
-output_path = "$XDG_CONFIG_HOME/gtk-4.0/umbriel-extras.css"
-post_hook = 'bash "$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-apply.sh"'
-pre_hook = 'bash "$HOME/.config/noctalia/templates/umbriel-gtk/gtk4-input.sh" > /dev/null'
-
 [theme.templates.user.umbriel_palette]
 input_path = "$XDG_CONFIG_HOME/noctalia/templates/umbriel-palette/umbriel.toml"
 output_path = "$XDG_CONFIG_HOME/umbriel/noctalia.toml"

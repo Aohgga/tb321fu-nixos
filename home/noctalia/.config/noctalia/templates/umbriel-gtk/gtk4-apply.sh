@@ -3,7 +3,7 @@ set -euo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 gtk_css="$config_dir/gtk-4.0/gtk.css"
-imports=('@import url("umbriel.css");' '@import url("umbriel-extras.css");')
+imports=('@import url("umbriel.css");')
 
 mkdir -p "$(dirname "$gtk_css")"
 touch "$gtk_css"
