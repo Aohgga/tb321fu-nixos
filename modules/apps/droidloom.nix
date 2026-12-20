@@ -79,6 +79,10 @@ in
     systemd.user.services.droidloom = {
       enableDefaultPath = false;
       restartIfChanged = false;
+      # UMBRIEL 的 seat/touch 设备比 graphical-session.target 晚一点就绪；
+      # 让 Droidloom 等 UMBRIEL 服务启动后再连接，避免拿不到触摸能力。
+      after = [ "umbriel.service" ];
+      partOf = [ "graphical-session.target" ];
       # The greeter has its own user manager; this unit is only for nixos.
       unitConfig.ConditionUser = "1000";
     };

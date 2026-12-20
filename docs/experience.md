@@ -85,6 +85,28 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   MP 自检，才需要移植 `nt36xxx_mp_ctrlram.c` 并按 PID 加入两组数据；不要
   为了“参数看着像官方”盲目移植。
 
+## Droidloom、UMBRIEL 与热点
+
+- Droidloom 的显示大小由 `$XDG_CONFIG_HOME/droidloom/density-v1.json` 的
+  `dpiPerScale` 控制；实际 Android density = `dpiPerScale × 输出缩放`。
+  默认 `dpiPerScale` 是 230；Denial 设置中的“默认 466 / 小 396”就是
+  `230×2` / `195.5×2` 附近的值。`droidloomctl dpi 160` 实测把当前输出
+  的 Android density 从 396 降到 320，界面明显变小；该文件在 `.config`
+  白名单内，重启保留，命令行可以设置比 Denial 设置更低的档位。
+- UMBRIEL 的 `wl_seat.capabilities=7`（pointer+keyboard+touch），Droidloom
+  也绑定了 `wl_touch`；虚拟/真实触摸都曾在 UMBRIEL 到达 Droidloom。偶发
+  触摸失效时，Droidloom 服务原先可能比 UMBRIEL 的 seat/touch 就绪更早；
+  现给 `droidloom.service` 加了 `After=umbriel.service` 和
+  `PartOf=graphical-session.target`。仍复现时先 `systemctl --user restart
+  droidloom.service`，并保留 `DROIDLOOM_TRACE=input` / `WAYLAND_DEBUG=1`
+  日志，不要只凭界面现象判断。
+- 热点：`nmcli -f WIFI-PROPERTIES device show wlp1s0` 显示
+  `WIFI-PROPERTIES.AP: 是`；NixOS 的 NetworkManager 服务 PATH 默认没有
+  `dnsmasq`，所以 shared/hotspot 无法启动。把这个包加入 NetworkManager
+  服务 PATH 后，实测 AP、dnsmasq DHCP 和恢复 Wi-Fi 正常。日志里的
+  `nf_nat_{ftp,irc,sip,tftp,pptp,h323}` modprobe 失败是未启用的可选 NAT
+  helper，不影响普通热点启动。
+
 ## sched_ext / scx
 
 - nixpkgs 的 `scx.rustscheds` 已包含 `aarch64-linux` 平台，当前用的就是

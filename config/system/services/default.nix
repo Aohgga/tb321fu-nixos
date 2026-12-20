@@ -1,5 +1,5 @@
 # 服务启动选择；模块提供实现，config 只决定是否开启。
-{ ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./flatpak.nix
@@ -9,6 +9,9 @@
   # NetworkManager-wait-online waits for Wi-Fi association and blocks
   # network-online.target, multi-user.target and the display manager.
   systemd.services.NetworkManager-wait-online.enable = false;
+  # NetworkManager 的 shared/hotspot 模式需要 dnsmasq 提供 DHCP/DNS；
+  # NixOS 的 NetworkManager 服务默认 PATH 不包含它。
+  systemd.services.NetworkManager.path = lib.mkAfter [ pkgs.dnsmasq ];
 
   services.pipewire = {
     enable = true;

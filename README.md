@@ -54,6 +54,18 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - **内存**：可见内存约 13.63 GiB，启用 100% MemTotal 的 zram；zram 不会增加物理内存。
 - **已知缺口**：官方 ADC 热区/热策略未移植，NFC 未接入，官方传感器栈未完成；GUF296 传感器/振动运行时资产仍受其上游许可约束。
 
+## Droidloom 显示大小与热点
+
+- Droidloom 的 Android UI 大小由 **每单位输出缩放的 DPI** 控制，不是 Denial 的设置滑杆。使用：
+
+  ```bash
+  droidloomctl dpi 160
+  ```
+
+  数值越小，窗口内容越小；160 是 Android 的基准密度。当前机器已设为 160（Denial 设置中的 466/396 预设都会更大）。设置写入 `~/.config/droidloom/density-v1.json`，该目录属于持久化白名单。
+- Droidloom 的 UMBRIEL 服务现在排在 `umbriel.service` 之后启动，并随 `graphical-session.target` 停止，避免 UMBRIEL 的 seat/touch 设备尚未就绪。若某个会话仍出现无法触摸，可临时执行 `systemctl --user restart droidloom.service` 后重新打开应用。
+- NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。
+
 ## 推荐：让 AI 帮你安装
 
 这个仓库的配置项较多。最省事的方式是让 AI 读仓库、问你几个选择，然后替你完成配置、制作镜像、刷入和首次验证。**任何能读写文件和执行命令的 AI 都可以使用**（Claude Code、Codex、IDE 内置 AI 等）；如果它不能执行命令，也可以让它给出逐步命令由你执行。
