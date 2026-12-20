@@ -112,11 +112,16 @@ let
     }
 
     for p in "''${systemDirs[@]}"; do
+      dirOwner="0:0"
       mode=0755
       case "$p" in
         /etc/NetworkManager/system-connections) mode=0700 ;;
+        /var/lib/noctalia-greeter)
+          dirOwner="$(id -u greeter):$(id -g greeter)"
+          mode=0750
+          ;;
       esac
-      bind_dir "/persistent$p" "$p" "0:0" "$mode" 1
+      bind_dir "/persistent$p" "$p" "$dirOwner" "$mode" 1
     done
 
     for p in "''${homeDirs[@]}"; do
@@ -143,8 +148,15 @@ let
     chown "$homeOwner" "$home"
 
     for p in "''${systemFiles[@]}"; do
-      bind_file "/persistent$p" "$p" "0:0" 0600
+      fileOwner="0:0"
+      fileMode=0600
+      bind_file "/persistent$p" "$p" "$fileOwner" "$fileMode"
     done
+
+    # The directory bind above covers the greeter.toml link that
+    # systemd-tmpfiles-setup created before this service. Recreate it inside the
+    # mounted persistent directory from the current system generation.
+    ${pkgs.systemd}/bin/systemd-tmpfiles --create /etc/tmpfiles.d/10-noctalia-greeter.conf
 
     if [ -d /persistent/nixos-config ]; then
       chown -R "$homeOwner" /persistent/nixos-config
@@ -167,6 +179,8 @@ let
     ++ systemFiles
     ++ map (p: "${home}/${p}") homeFiles
     ++ map (p: "${home}/${p}") homeDirs
+    # One-generation compatibility with the previous single-file bind layout.
+    ++ [ "/var/lib/noctalia-greeter/sync.toml" ]
     ++ systemDirs;
 
   unpersistScript = pkgs.writeShellScript "tb321fu-unpersist" ''

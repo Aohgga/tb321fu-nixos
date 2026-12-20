@@ -16,6 +16,7 @@
       "/var/lib/private/mihomo"
       "/var/lib/mihomo-config"
       "/var/lib/NetworkManager"
+      "/var/lib/noctalia-greeter"
       "/var/lib/nixos"
       "/var/lib/systemd/backlight"
       "/var/lib/udisks2"
@@ -24,7 +25,6 @@
 
     systemFiles = [
       "/etc/machine-id"
-      "/etc/sddm.conf.d/zz-tb321fu-autologin.conf"
     ];
 
     homeDirs = [
