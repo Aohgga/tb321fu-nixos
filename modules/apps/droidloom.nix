@@ -65,8 +65,10 @@ in
     '';
     services.pipewire.enable = lib.mkDefault true;
 
-    # Droidloom expects these fixed paths. /usr/lib/droidloom is also created
-    # by the rootfs image builder so the bind mount has a mountpoint at boot.
+    # Droidloom expects these fixed paths. /usr/lib/droidloom is created by
+    # the btrfs wipe script (and the rootfs image builder) so the bind mount
+    # has a mountpoint at boot.  Do not add it as a tmpfiles rule: tmpfiles
+    # runs after the read-only bind mount and then fails on fchmod.
     systemd.mounts = [
       {
         what = "${package}/lib/droidloom";
@@ -78,7 +80,6 @@ in
       }
     ];
     systemd.tmpfiles.rules = [
-      "d /usr/lib/droidloom 0755 root root -"
       # Denial's native Settings probes the FHS unit path to decide whether
       # Droidloom is installed.  NixOS's systemd.packages puts the same unit
       # under /etc/systemd/user; expose a symlink at the expected path too.

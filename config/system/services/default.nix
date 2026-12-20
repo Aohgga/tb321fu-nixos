@@ -23,6 +23,14 @@
   # 仍持有这些文件，导致 /persistent 无法正常卸载。当前启动的日志留在
   # /run/log/journal，旧日志仍保留在 /persistent/var/log/journal。
   services.journald.settings.Journal.Storage = "volatile";
+  # systemd's journal-nocow tmpfiles rule sets +C on /var/log/journal; here
+  # that path is a symlink to /persistent, so file flags are rejected.  Apply
+  # the same flags to the real persistent directories instead.
+  environment.etc."tmpfiles.d/journal-nocow.conf".text = ''
+    h /persistent/var/log/journal - - - - +C
+    h /persistent/var/log/journal/%m - - - - +C
+    h /persistent/var/log/journal/remote - - - - +C
+  '';
   services.power-profiles-daemon.enable = false;
   zramSwap.enable = true;
   zramSwap.memoryPercent = 100;

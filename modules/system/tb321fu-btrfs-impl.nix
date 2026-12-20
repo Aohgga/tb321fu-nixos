@@ -143,6 +143,7 @@ in
         /btrfs_tmp/root/tmp \
         /btrfs_tmp/root/usr/bin \
         /btrfs_tmp/root/usr/lib \
+        /btrfs_tmp/root/usr/lib/droidloom \
         /btrfs_tmp/root/usr/sbin \
         /btrfs_tmp/root/usr/share \
         /btrfs_tmp/root/var/lib \
