@@ -114,6 +114,34 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   服务 PATH 后，实测 AP、dnsmasq DHCP 和恢复 Wi-Fi 正常。日志里的
   `nf_nat_{ftp,irc,sip,tftp,pptp,h323}` modprobe 失败是未启用的可选 NAT
   helper，不影响普通热点启动。
+- Denial 的 Settings Hotspot 行来自 denial-apps 的 `Content::Unavailable`；
+  上游 README 明确说“Hotspot is listed but not on the phone yet”，行是灰的、
+  点了不打开。它不是 NetworkManager 或 NixOS 配置问题，当前不能通过配置
+  启用；网络管理器热点本身可用。
+- UMBRIEL/Noctalia 的显示名异常：DSI 面板没有 EDID，wlroots DRM 后端用
+  `%s` 拼 `make/model`，得到 `(null) (null) (DSI-1)`。Noctalia 只是显示
+  `wl_output.description`；当前没有修改 UMBRIEL/Noctalia。后续若要修，
+  应在 UMBRIEL 的 `Output::Output` 中用 `wlr_output_set_description` 设置
+  可读回退，或给面板提供 EDID；不要直接改内核/显示模式。
+
+## 电源模式、会话与其他持久化
+
+- TuneD 把当前电源模式写在 `/etc/tuned/active_profile` 和
+  `/etc/tuned/ppd_base_profile`；`/etc` 默认不持久，所以每次重启回到
+  `ppd.conf` 的默认值。已把 `/etc/tuned` 加入 `systemDirs`。
+- `tb321fu-session-switch` 把 SDDM 自动登录会话写到
+  `/etc/sddm.conf.d/zz-tb321fu-autologin.conf`；此前也未持久化，重启会回到
+  默认 Denial。已把这个文件加入 `systemFiles`。
+- 屏幕亮度由 systemd 的 `systemd-backlight@backlight:ktz8866-backlight`
+  服务保存/恢复，状态文件在 `/var/lib/systemd/backlight`；该目录此前不在
+  白名单，重启会丢。已加入 `systemDirs`，并让 systemd-backlight 在
+  `tb321fu-persistence.service` 之后加载、`tb321fu-unpersist` 在它保存之后
+  再解绑；没有新增亮度恢复/保存脚本。Noctalia 的显式映射
+  `[brightness.monitor.DSI-1] backlight_device = "ktz8866-backlight"` 保持不变。
+- 检查过其余持久化项：网络连接、蓝牙、AccountsService、UPower、udisks2、
+  Flatpak、Droidloom、Steam/用户点文件、Mihomo、NixOS 仓库、SSH host keys、
+  machine-id 都已有白名单；`/var/lib/tuned` 不存在，TuneD 状态只在
+  `/etc/tuned` 和 `/run/tuned`（运行期）。
 
 ## sched_ext / scx
 

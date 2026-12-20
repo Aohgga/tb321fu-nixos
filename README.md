@@ -19,11 +19,13 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 
 ### 会保留
 
-- 系统目录：`/etc/NetworkManager/system-connections`、`/usr/lib/droidloom`、`/usr/share/guestos`、`/var/lib/AccountsService`、`/var/lib/bluetooth`、`/var/lib/denial-fex-guestos`、`/var/lib/droidloom`、`/var/lib/flatpak`、`/var/lib/private/mihomo`、`/var/lib/mihomo-config`、`/var/lib/NetworkManager`、`/var/lib/nixos`、`/var/lib/udisks2`、`/var/lib/upower`。
-- 系统文件：`/etc/machine-id`。
+- 系统目录：`/etc/NetworkManager/system-connections`、`/etc/tuned`、`/usr/lib/droidloom`、`/usr/share/guestos`、`/var/lib/AccountsService`、`/var/lib/bluetooth`、`/var/lib/denial-fex-guestos`、`/var/lib/droidloom`、`/var/lib/flatpak`、`/var/lib/private/mihomo`、`/var/lib/mihomo-config`、`/var/lib/NetworkManager`、`/var/lib/nixos`、`/var/lib/systemd/backlight`、`/var/lib/udisks2`、`/var/lib/upower`。
+- 系统文件：`/etc/machine-id`、`/etc/sddm.conf.d/zz-tb321fu-autologin.conf`。
 - 家目录目录（相对 `~`）：`Desktop`、`Documents`、`Downloads`、`Music`、`Pictures`、`Public`、`Templates`、`Videos`、`.config`、`.local/share`、`.local/state`、`.var`、`.ssh`、`.gnupg`、`.steam`。
 - 家目录文件：`.bash_history`、`.bashrc`、`.bash_profile`、`.profile`、`.gitconfig`、`.zsh_history`。
 - 额外持久位置：`/persistent`、`/persist-home`、`/nix`、`/boot`、`/etc/nixos`（来自 `/persistent/nixos-config`）、`/var/log/journal` 和 SSH host keys。
+
+其中 `/etc/tuned` 保存 TuneD 电源模式，`/var/lib/systemd/backlight` 保存屏幕亮度，`/etc/sddm.conf.d/zz-tb321fu-autologin.conf` 保存上次选择的 Denial/UMBRIEL 会话。
 
 完整来源在 [config/system/persistence/aohg.nix](config/system/persistence/aohg.nix)，实现见 [modules/system/tb321fu-persistence-impl.nix](modules/system/tb321fu-persistence-impl.nix)。
 
@@ -65,7 +67,8 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
   数值越小，窗口内容越小；160 是 Android 的基准密度。Denial 设置中的 466/396 预设也是写这个文件；在 Denial 重新选择预设会覆盖当前会话的值。
   `tb321fu-droidloom-density` 用户服务会在会话启动时按桌面写入：**Denial 为 195.5，UMBRIEL 为 150**。因此 Denial Settings 或 `droidloomctl` 的临时修改不会永久改变另一会话；下次进入会话时会被重写。该目录属于持久化白名单。
 - Droidloom 的 UMBRIEL 服务现在排在 `umbriel.service` 之后启动，并随 `graphical-session.target` 停止，避免 UMBRIEL 的 seat/touch 设备尚未就绪。`After=` 只是排序，不是 `Requires=`；Denial 会话下 UMBRIEL 服务未启动，Droidloom 仍可正常启动（已实测）。若某个会话仍出现无法触摸，可临时执行 `systemctl --user restart droidloom.service` 后重新打开应用。
-- NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。
+- UMBRIEL/Noctalia 在 DSI 面板没有 EDID 时会由 wlroots 生成 `(null) (null) (DSI-1)` 的显示描述；这是上游名称回退问题，当前没有修改 UMBRIEL 或 Noctalia。
+- NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。**Denial Settings 里的 Hotspot 行是上游 denial-apps 的占位项**（其 README 明确写着尚未实现），不能从那里开关；需要使用热点时请用 `nmcli`。
 
 ## 推荐：让 AI 帮你安装
 

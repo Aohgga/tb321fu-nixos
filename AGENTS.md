@@ -27,6 +27,9 @@
 - 本系统使用 Mech 风格的 impermanence（方案来自 [aohg-nixos](https://github.com/Aohgga/aohg-nixos) 仓库）：每次启动清空 `/` 和 `/home`，只有
   `config/system/persistence/aohg.nix` 的白名单会 bind 到 `/persistent` 和
   `/persist-home`。完整列表和用户说明见 [README](README.md#文件持久化impermanence)。
+- 电源模式由 TuneD 存在 `/etc/tuned`，屏幕亮度由 systemd-backlight 存在
+  `/var/lib/systemd/backlight`，SDDM 会话选择是
+  `/etc/sddm.conf.d/zz-tb321fu-autologin.conf`；这三处都已加入白名单，改持久化时不要漏掉。
 - 不要假设 `~/任意目录`、`/etc` 下未列出文件、`/var/lib` 未列出目录、
   `/root`、`/tmp` 会跨重启保留。新增持久路径必须修改 `aohg.nix`，再重建系统。
 - 仓库放 `/etc/nixos`（来自 `/persistent/nixos-config`）或家目录白名单目录；

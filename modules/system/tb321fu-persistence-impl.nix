@@ -151,6 +151,7 @@ let
       chmod -R u+rwX /persistent/nixos-config
       bind_dir /persistent/nixos-config /etc/nixos "$homeOwner" 0755 0
     fi
+
   '';
 
   # The mounts above are created with mount --bind, so systemd does not know
@@ -223,6 +224,9 @@ in
     description = "Release ephemeral-root bind mounts before shutdown";
     wantedBy = [ "shutdown.target" ];
     before = [ "shutdown.target" "umount.target" ];
+    # systemd-backlight 在停止时保存当前亮度；先让它停止，再解绑
+    # /var/lib/systemd/backlight。
+    after = [ "systemd-backlight@backlight:ktz8866-backlight.service" ];
     unitConfig = {
       DefaultDependencies = false;
       ConditionKernelCommandLine = "!tb321fu.no-persistence";
@@ -235,5 +239,13 @@ in
       Type = "oneshot";
       ExecStart = unpersistScript;
     };
+  };
+
+  # 这个面板没有 EDID 时 systemd-backlight 会被 udev 在 /persistent bind
+  # 之前加载，读不到 /var/lib/systemd/backlight 的状态。只加 drop-in 调整
+  # 启动顺序，不替换 systemd-backlight 模板，也不写恢复脚本。
+  systemd.services."systemd-backlight@backlight:ktz8866-backlight" = {
+    overrideStrategy = "asDropin";
+    unitConfig.After = [ "tb321fu-persistence.service" ];
   };
 }

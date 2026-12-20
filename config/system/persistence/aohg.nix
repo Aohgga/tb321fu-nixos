@@ -5,6 +5,7 @@
 
     systemDirs = [
       "/etc/NetworkManager/system-connections"
+      "/etc/tuned"
       "/usr/lib/droidloom"
       "/usr/share/guestos"
       "/var/lib/AccountsService"
@@ -16,12 +17,14 @@
       "/var/lib/mihomo-config"
       "/var/lib/NetworkManager"
       "/var/lib/nixos"
+      "/var/lib/systemd/backlight"
       "/var/lib/udisks2"
       "/var/lib/upower"
     ];
 
     systemFiles = [
       "/etc/machine-id"
+      "/etc/sddm.conf.d/zz-tb321fu-autologin.conf"
     ];
 
     homeDirs = [
