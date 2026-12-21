@@ -1,4 +1,4 @@
-# AntiMicroX：手柄映射工具及其电源菜单开关；由 config/apps/System 开启。
+# AntiMicroX：手柄映射工具及其电源菜单开关；由 config/apps.nix 开启。
 { config, lib, pkgs, ... }:
 let
   cfg = config.tb321fu.apps.antimicrox;

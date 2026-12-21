@@ -4,7 +4,7 @@
 # Uses tools/nix-aarch64.sh (unprivileged user namespace + static qemu + a
 # private chroot Nix store) so no host-wide binfmt setup is needed.
 #
-# Entry point: the root flake.
+# Entry point: the config flake.
 set -euo pipefail
 
 PROJECT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -33,7 +33,7 @@ build_image() {
   local image="$1"
   "$PROJECT/tools/nix-aarch64.sh" build --no-link --print-out-paths \
     --extra-experimental-features 'nix-command flakes' \
-    "$PROJECT#images.tb321fu.$image"
+    "$PROJECT/config#images.tb321fu.$image"
 }
 
 stage 1 6 "building boot image"

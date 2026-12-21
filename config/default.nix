@@ -1,8 +1,0 @@
-{ ... }:
-{
-  imports = [
-    ./system
-    ./desktop
-    ./apps
-  ];
-}

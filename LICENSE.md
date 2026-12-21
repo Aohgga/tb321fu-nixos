@@ -36,7 +36,6 @@ GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-l
 - Phonewave 和 denial-gaming 为 MIT。
 - Noctalia 和 Umbriel 为 MIT。
 - Squeekboard 为 GPL-3.0-or-later。
-- MetaCubeX meta-rules-dat（GEOIP/GEOSITE）为 GPL-3.0。
 - Nvim/LazyVim 为 Apache-2.0；mouselook 为 MIT。
 
 以上只是摘要；以第三方声明和上游许可证文本为准。

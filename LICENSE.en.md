@@ -52,7 +52,6 @@ in [LICENSES/upstream/](LICENSES/upstream/). In particular:
 - Phonewave and denial-gaming are MIT.
 - Noctalia and Umbriel are MIT.
 - Squeekboard is GPL-3.0-or-later.
-- MetaCubeX meta-rules-dat (GEOIP/GEOSITE) is GPL-3.0.
 - Nvim/LazyVim are Apache-2.0; mouselook is MIT.
 
 This list is a summary; the notices and upstream license texts control.

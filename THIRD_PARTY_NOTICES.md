@@ -52,21 +52,15 @@
 - 许可：GPL-3.0-or-later。
 - 复制到 `home/umbriel/squeekboard/us_wide.yaml` 的布局文件适用该许可。
 
-## MetaCubeX meta-rules-dat
-
-- 来源：<https://github.com/MetaCubeX/meta-rules-dat>。
-- 许可：GPL-3.0。
-- `resources/mihomo/` 中的 `GEOIP.metadb` 和 `GEOSITE.dat` 来自该项目。
-
 ## Nvim / LazyVim
 
-- 许可：Apache-2.0。许可证全文在 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)，配置自身也保留了 [home/umbriel/nvim/LICENSE](home/umbriel/nvim/LICENSE)。
+- 许可：Apache-2.0。许可证全文在 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)；本仓库不包含 Nvim/LazyVim 配置。
 - 容器插件不在本仓库内随附；它们保留自己的许可。
 
 ## NixOS 和 Nixpkgs
 
 - 本仓库基于 NixOS/Nixpkgs 构建，Nixpkgs 为 MIT 许可。本仓库不随附 Nixpkgs 源码。
-- 从 Nixpkgs 安装且未修改的软件包（例如 Metacubexd 和 mihomo）不在本仓库内随附，继续适用其上游许可以及 Nixpkgs 的包元数据；因此不在本文件逐项列出。
+- 从 Nixpkgs 安装且未修改的软件包不在本仓库内随附，继续适用其上游许可以及 Nixpkgs 的包元数据；因此不在本文件逐项列出。
 
 ## 设备专用组件
 

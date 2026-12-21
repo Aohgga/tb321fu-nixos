@@ -66,9 +66,9 @@ in
     services.pipewire.enable = lib.mkDefault true;
 
     # Droidloom expects these fixed paths. /usr/lib/droidloom is created by
-    # the btrfs wipe script (and the rootfs image builder) so the bind mount
-    # has a mountpoint at boot.  Do not add it as a tmpfiles rule: tmpfiles
-    # runs after the read-only bind mount and then fails on fchmod.
+    # the rootfs image builder so the bind mount has a mountpoint at boot.
+    # Do not add it as a tmpfiles rule: tmpfiles runs after the read-only bind
+    # mount and then fails on fchmod.
     systemd.mounts = [
       {
         what = "${package}/lib/droidloom";

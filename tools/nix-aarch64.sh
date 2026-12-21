@@ -12,8 +12,8 @@
 #     pkgsStatic.qemu-user if TB321FU_QEMU_STATIC is not set)
 #
 # Usage:
-#   tools/nix-aarch64.sh build .#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel
-#   TB321FU_NIX_STORE=... tools/nix-aarch64.sh build .#...
+#   tools/nix-aarch64.sh build ./config#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel
+#   TB321FU_NIX_STORE=... tools/nix-aarch64.sh build ./config#...
 set -euo pipefail
 
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"

@@ -10,7 +10,9 @@ fail() {
 for file in \
   flake.nix \
   flake.lock \
-  configuration.nix \
+  config/flake.nix \
+  config/flake.lock \
+  config/configuration.nix \
   hardware-configuration.nix \
   prebuilt/kernel/nix-cache-info; do
   test -e "$ROOT/$file" || fail "missing $file"
@@ -45,7 +47,7 @@ fi
 test ! -e "$ROOT/.github/workflows/cachix.yml" || fail "Cachix workflow should not exist"
 
 if [[ "${1:-}" != "--skip-eval" ]] && command -v nix >/dev/null 2>&1; then
-  (cd "$ROOT" && nix eval --raw --extra-experimental-features 'nix-command flakes' \
+  (cd "$ROOT/config" && nix eval --raw --extra-experimental-features 'nix-command flakes' \
     '.#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPath' >/dev/null) \
     || fail "flake evaluation failed"
 fi

@@ -98,27 +98,20 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
 - License: GPL-3.0-or-later.
 - The copied layout is `home/umbriel/squeekboard/us_wide.yaml`.
 
-## MetaCubeX meta-rules-dat
-
-- Source: <https://github.com/MetaCubeX/meta-rules-dat>.
-- License: GPL-3.0.
-- The `GEOIP.metadb` and `GEOSITE.dat` files in `resources/mihomo/` come
-  from that project.
-
 ## Nvim / LazyVim
 
 - License: Apache-2.0. The license text is in
-  [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) and the configuration keeps
-  its own [home/umbriel/nvim/LICENSE](home/umbriel/nvim/LICENSE).
+  [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt); this repository does not
+  contain an Nvim/LazyVim configuration.
 - Container plugins are not vendored here; they retain their own licenses.
 
 ## NixOS and Nixpkgs
 
 - This repository builds against NixOS/Nixpkgs, which is MIT-licensed. No
   Nixpkgs source is vendored here.
-- Packages installed unmodified from Nixpkgs, such as Metacubexd and mihomo, are
-  not vendored by this repository; their upstream licenses and Nixpkgs package
-  metadata apply, so they are not listed individually here.
+- Packages installed unmodified from Nixpkgs are not vendored by this
+  repository; their upstream licenses and Nixpkgs package metadata apply, so
+  they are not listed individually here.
 
 ## Device-specific components
 

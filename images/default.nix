@@ -20,7 +20,7 @@ let
   };
 
   # The initrd is NixOS 26.11's systemd initrd.  root=fstab comes from
-  # boot.kernelParams; the root, nix, home and persistence mounts are described
+  # boot.kernelParams; the root, nix, home and storage mounts are described
   # by the NixOS fileSystems configuration.
   kernelArgs =
     "init=${toplevel}/init "
@@ -108,18 +108,17 @@ let
   '';
 
   entryBoeRecovery = ''
-    title NixOS TB321FU (BOE, recovery, no wipe/persistence/greeter)
+    title NixOS TB321FU (BOE, recovery, no greeter)
     sort-key nixos-tb321fu-boe-recovery
     linux /Image
     initrd /initramfs.img
     devicetree /dtb/sm8650-lenovo-tb321fu.dtb
-    options ${cmdlineBase} tb321fu.no-wipe tb321fu.no-persistence systemd.unit=multi-user.target systemd.mask=greetd.service
+    options ${cmdlineBase} systemd.unit=multi-user.target systemd.mask=greetd.service
   '';
 
-  # Root filesystem: a Btrfs image with the subvolumes used by the tablet's
-  # impermanence layout.  The closure is stored on the persistent nix
-  # subvolume; NixOS' autoResize grows the filesystem to the userdata
-  # partition on first boot.
+  # Root filesystem: a Btrfs image with the tablet's storage subvolumes.
+  # The closure is stored on the nix subvolume; NixOS' autoResize grows the
+  # filesystem to the userdata partition on first boot.
   rootfs = pkgs.callPackage ./btrfs-rootfs.nix {
     inherit pkgs lib toplevel;
     # Include the flake inputs and kernel source in the image so a local
@@ -130,24 +129,7 @@ let
     populateCommands = ''
       mkdir -p src/root/usr/lib/droidloom src/root/usr/share/guestos/fex-mesa \
         src/root/usr/bin src/root/usr/share src/root/var/lib/denial-fex-guestos \
-        src/root/var/lib/private/mihomo src/root/var/lib/mihomo-config src/root/var/log \
-        src/root/var/lib/nixos
-      ln -sfn /persistent/var/log/journal src/root/var/log/journal
-      install -D -m 0644 ${../resources/mihomo/GEOIP.metadb} \
-        src/root/var/lib/private/mihomo/GEOIP.metadb
-      install -D -m 0644 ${../resources/mihomo/GEOSITE.dat} \
-        src/root/var/lib/private/mihomo/GEOSITE.dat
-
-      # Persistent copies of state that must survive the root/home wipes.
-      mkdir -p src/persistent/usr/lib/droidloom \
-        src/persistent/usr/share/guestos/fex-mesa \
-        src/persistent/var/lib/denial-fex-guestos \
-        src/persistent/var/lib/private/mihomo src/persistent/var/lib/mihomo-config \
-        src/persistent/var/lib/droidloom src/persistent/var/log/journal
-      install -D -m 0644 ${../resources/mihomo/GEOIP.metadb} \
-        src/persistent/var/lib/private/mihomo/GEOIP.metadb
-      install -D -m 0644 ${../resources/mihomo/GEOSITE.dat} \
-        src/persistent/var/lib/private/mihomo/GEOSITE.dat
+        src/root/var/log src/root/var/lib/nixos
     '';
   };
 

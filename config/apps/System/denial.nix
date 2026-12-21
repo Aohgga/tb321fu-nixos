@@ -1,4 +1,0 @@
-{ ... }:
-{
-  programs.denial.enable = true;
-}
