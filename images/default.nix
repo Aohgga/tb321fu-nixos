@@ -9,7 +9,6 @@
   toplevel,
   kernelParams,
   systemdPackage,
-  repoSource,
 }:
 let
   pkgs = buildPkgs;
@@ -149,7 +148,6 @@ let
         src/persistent/var/lib/private/mihomo/GEOIP.metadb
       install -D -m 0644 ${../resources/mihomo/GEOSITE.dat} \
         src/persistent/var/lib/private/mihomo/GEOSITE.dat
-      cp -a ${repoSource} src/persistent/nixos-config
     '';
   };
 

@@ -26,22 +26,8 @@
         modules = [ ./configuration.nix nix-flatpak.nixosModules.nix-flatpak qtengine.nixosModules.default ];
       };
 
-      repoSource = builtins.path {
-        path = ./.;
-        name = "tb321fu-nixos-config";
-        filter = path: type:
-          let
-            rel = builtins.toString path;
-          in
-          !(builtins.match ".*/images/out.*" rel != null)
-          && !(builtins.match ".*/images/out-backup.*" rel != null)
-          && !(builtins.match ".*/\\.git/.*" rel != null)
-          && !(builtins.match ".*/result.*" rel != null)
-          && !(builtins.match ".*/images/.*\\.(img|simg)" rel != null);
-      };
-
       images = import ./images {
-        inherit buildPkgs repoSource;
+        inherit buildPkgs;
         lib = nixpkgs.lib;
         nixpkgsSrc = nixpkgs.outPath;
         nixpkgsUnstableSrc = nixpkgs-unstable.outPath;

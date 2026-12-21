@@ -53,7 +53,7 @@
 
 - 不提交 `*.pkg.tar.zst`。Droidloom/Denial 由 `pkgs/`、Denial 应用由 `modules/apps/denial-apps-package/` 中的 `fetchurl` 在构建时下载：
   - `pkgs/droidloom`：GitHub release `packages`；
-  - `pkgs/denial`：GitHub release `v0.7.5`；
+  - `pkgs/denial`：GitHub release `v0.7.6`；
   - `modules/apps/denial-apps-package`：官方包仓库 `packages.denialwm.org/phone/aarch64`。
 - 更新版本时同步修改 URL 和 `hash`，并更新对应资源说明；不要把包文件拷回仓库。
 - 仓库不使用 Git LFS。不要重新加入 LFS 跟踪。

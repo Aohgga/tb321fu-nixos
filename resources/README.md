@@ -47,11 +47,11 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 ## Denial（官方 GitHub release）
 
-- 来源：<https://github.com/denialwm/denial/releases/tag/v0.7.4>
-- `denial-0.7.4-1-aarch64.pkg.tar.zst`
-  - sha256：`4dc16e8a764ba9da2ac5b2d04704772a0efd4432d738baebc3bd4e95ba1af6bc`
-- `denial-flutter-engine-1.0.7.4-1-aarch64.pkg.tar.zst`
-  - sha256：`32c1d5379403121b6f91d2621056ed8ac2b8332dcd4386350596f1d455ae13b4`
+- 来源：<https://github.com/denialwm/denial/releases/tag/v0.7.6>
+- `denial-0.7.6-1-aarch64.pkg.tar.zst`
+  - sha256：`52f6a403552ddfb5aae6b22defb6fbdef496257cef43a5a6b052b52fdebd126a`
+- `denial-flutter-engine-1.0.7.6-1-aarch64.pkg.tar.zst`
+  - sha256：`f6f7ee34f3a1730801895255c73821ddba8e1e5d0e0cf651244ace2e717fa5a1`
 - 由 `pkgs/denial/default.nix` 通过 `fetchurl` 下载。
 
 ## Droidloom（GitHub release `packages`）
