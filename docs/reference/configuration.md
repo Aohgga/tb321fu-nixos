@@ -18,7 +18,7 @@
 
 ## flake 与配置层
 
-- 根 [flake.nix](../../flake.nix)：最小设备模块，不含 `config/`、桌面、应用、持久化和 flatpak/qtengine。
+- 根 [flake.nix](../../flake.nix)：最小设备模块，不含 `config/`、桌面、应用和 flatpak/qtengine。
 - config flake：主机配置、功能模块、三个值文件、镜像入口。
 - 配置值修改见[定制](../user/customize.md)；模块清单和选项见[模块清单](modules.md)；两层 flake 的输入输出见[flake](flake.md)。
 

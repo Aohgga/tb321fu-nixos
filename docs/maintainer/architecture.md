@@ -60,7 +60,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 - `boot_a` 上的 U-Boot 必须保留；标准 NixOS 安装流程不能替换这一段。
 - `super` 是 4K-sector FAT32，挂载为 `/boot`，存放 systemd-boot、内核、initrd 和 DTB。
 - systemd-boot 由 NixOS 生成；启动条目使用 raw 文件，不使用 UKI。
-- 根文件系统是 `userdata` 上的 Btrfs；`root`、`nix`、`persistent`、`home-root` 和 `home-persist` 子卷组成存储布局。`/` 和 `/home` 正常持久化，不再由 initrd 清空；`persistent`/`home-persist` 子卷和挂载保留用于迁移。
+- 根文件系统是 `userdata` 上的 Btrfs，包含 `root`、`nix`、`persistent`、`home-root` 和 `home-persist` 子卷。
 - A/B 槽由 ABL 管理，`tb321fu-boot-slot.nix` 负责标记当前槽成功。
 - 电源/启动控制详见 [工具与构建](build.md)；启动控制台和日志设置见下文。
 
@@ -89,7 +89,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 
 ## 启动控制台和日志
 
-- 内核早期日志使用 fbcon：默认 DRM client 为 `fbdev`、`console=tty1`、`systemd.show_status=1`；不再启用 `drm_log` 或 `services.kmscon`。
+- 内核早期日志使用 fbcon：默认 DRM client 为 `fbdev`、`console=tty1`、`systemd.show_status=1`；不启用 `drm_log` 或 `services.kmscon`。
 - 系统日志使用 NixOS 默认设置；不要恢复自定义的 `systemd.show_status`、`rd.systemd.show_status`、`log_buf_len`、`consoleblank` 等启动参数。
 
 ## 维护边界

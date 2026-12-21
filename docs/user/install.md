@@ -7,7 +7,7 @@
 - 一台 x86_64 Linux 构建机，安装支持 flakes 的 Nix；下文命令需要 `git`。
 - 一台 TB321FU、USB 线、`adb` 和 `fastboot`。
 - 平板 bootloader 已解锁，数据已备份。刷机会清空 `userdata`。
-- 普通重启保留 `/` 和 `/home`；刷写镜像会清空整个 `userdata`，重要数据提前备份。
+- 刷写镜像会清空整个 `userdata`，重要数据提前备份。
 - 制作镜像需要网络和较大磁盘空间；首次构建会比较久。
 
 ## 2. 克隆仓库
@@ -56,10 +56,10 @@ cd images/out
 ## 6. 首次使用
 
 1. 开机进入系统启动菜单，选择 NixOS。
-2. 普通重启会保留 `/` 和 `/home`；第一次启动可能较慢。
+2. 第一次启动可能较慢。
 3. 开机由 greetd 显示 UMBRIEL 登录界面（Noctalia Greeter）。确认用户 `aohg` 并输入密码（默认 `nixos`）登录；点击密码输入框时登录键盘才弹出，点键盘上的 `Hide` 可收起、再点输入框会重新打开，登录面板不会因键盘上移。数字和符号在 `?123`、`#+=` 页。右下角有电源/重启按钮，登录后尽快执行 `passwd` 改密码。
 4. 连接 Wi-Fi，检查网络和显示方向。
-5. 登录 greeter 由独立的 UMBRIEL compositor 运行；登录成功后切换到 `aohg` 自己的 UMBRIEL/Noctalia 会话。旧的 SDDM 自动登录、自动锁屏和 `Switch to UMBRIEL` / `Switch to Denial` 入口已移除；Denial 会话启动时不再加 `--start-locked`。
+5. 登录 greeter 由独立的 UMBRIEL compositor 运行；登录成功后切换到 `aohg` 自己的 UMBRIEL/Noctalia 会话。登录界面的会话菜单按已安装的 Wayland 会话生成，当前有 Umbriel、Denial。
 6. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
 7. 进入 UMBRIEL 后，顶栏的键盘按钮手动开关 Noctalia 触屏键盘；锁屏默认只显示“显示键盘”按钮。Noctalia 的 Settings → Security → Noctalia Greeter 可以用 `Sync Now` 把当前配色、字体和输出排列同步到登录界面；本机已为 `aohg` 配置免密同步。`Auto-Sync Greeter` 当前未开启，需要自动同步时在该页打开。Kitty 默认使用 fish，其他终端的 shell 不变。
 8. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。

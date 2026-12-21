@@ -7,4 +7,4 @@
 - `noctalia` 包含 `~/.config/noctalia/` 和 `~/.local/state/noctalia/settings.toml`。
 - `antimicrox` 还包含 `~/Documents/gamepad.gamecontroller.amgp` 手柄映射。
 - 不要添加 SSH/GPG 私钥、浏览器 profile、token 或其他秘密。
-- `home/` 本身不是 Nix 安装逻辑；普通重启会保留用户目录。
+- `home/` 本身不是 Nix 安装逻辑。

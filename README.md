@@ -9,7 +9,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。
 
 设备专用的 `boot_a`/U-Boot 启动链保留；`images/` 负责构建 `boot_a`、`super` 和 rootfs 镜像。
 
-> **刷写提醒：`rootfs.img` 会清空整个 `userdata`，包括 `/`、`/home`、`/nix` 和个人数据。普通重启现在不会清空 `/` 和 `/home`。**
+> **刷写提醒：`rootfs.img` 会清空整个 `userdata`，包括 `/`、`/home`、`/nix` 和个人数据。**
 
 ## 文档
 

@@ -17,9 +17,8 @@
 
 ## 文件系统与刷机
 
-- `/` 和 `/home` 是 `userdata` 上的 Btrfs 持久文件系统；不要重新引入每次启动清空 root/home 或持久化白名单的逻辑。
-- `persistent`、`home-persist` 子卷和挂载保留用于迁移；当前仓库不再配置白名单绑定，用户的持久化配置由 aohg-nixos 管理。
-- 仓库可放在任意持久目录；刷写 `rootfs.img` 会清空整个 `userdata`（包括 `/`、`/home`、`/nix` 和 `/persistent`），重要数据需先备份。
+- `/` 和 `/home` 位于 `userdata` 上的 Btrfs。
+- 刷写 `rootfs.img` 会清空整个 `userdata`（包括 `/`、`/home`、`/nix` 和个人数据），重要数据需先备份。
 
 ## 模块与配置
 

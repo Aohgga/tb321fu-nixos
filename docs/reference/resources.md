@@ -2,7 +2,7 @@
 
 内核补丁和硬件配置随项目保存；U-Boot、固件、GUF296 传感器/振动载荷和
 Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上游下载，
-仓库不再保存这些二进制。日期：2026-12-18。
+这些二进制不在仓库中保存。日期：2026-12-18。
 
 ## 启动链（U-Boot）
 
@@ -18,7 +18,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   <https://github.com/enij90/firmware-lenovo-tb321fu> 的 release
   `v2026.10.15` 下载 `firmware-lenovo-tb321fu-2026.10.15.tar.gz`，sha256
   `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`，包含
-  `usr/lib/firmware` 和 `usr/share/qcom`。仓库不再保存固件文件。
+  `usr/lib/firmware` 和 `usr/share/qcom`。固件文件不在仓库中保存。
 - 另由 NixOS 的 `linux-firmware` 提供 Adreno `gen70900` SQE/GMU 以及 Wi-Fi/BT
   通用固件。
 
@@ -29,8 +29,8 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   `pkgs/kernel/dts/sm8650-lenovo-tb321fu*.dts`。
 - 来源：<https://github.com/enij90/armada-tb321fu>，
   commit `af373b1b0545ecb6796c0cba734429e7a71102f4`（main）的 7.2.6 补丁集；
-  原始 387 个 armada 7.2.6 补丁现在仅作参考，位于 `pkgs/kernel/patches/`，
-  构建不再使用。
+  原始 387 个 armada 7.2.6 补丁仅作参考，位于 `pkgs/kernel/patches/`，
+  当前构建不使用。
 - 内核源码：`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz`，
   sha256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`（SRI）。
 - 完整内核配置在 7.3.9 上由 defconfig + armada 的 `config.overrides` 通过

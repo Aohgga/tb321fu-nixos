@@ -1,7 +1,6 @@
 # 限制与已知缺口
 
 - 预编译缓存只有内核；其他自建包和 initrd 构建输入仍需网络或本地构建。
-- 普通重启保留 `/` 和 `/home`；刷写镜像会清空整个 `userdata`，包括 `/`、`/home`、`/nix` 和个人数据。
 - 热管理只有内核 Sys-Temp/Thermal Control 和主线温区映射；没有原厂热策略 HAL。`front_temp`/`back_temp`/`user_temp` 可读，但不参与自动降频。
 - 触控只保留手指输入；没有启用 `novatek,pen-support` 和手写笔 MP 测试参数。
 - Droidloom、Denial 和 Denial 应用的包在构建时从上游下载，首次构建需要网络。
