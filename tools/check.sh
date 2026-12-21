@@ -13,6 +13,7 @@ for file in \
   config/flake.nix \
   config/flake.lock \
   config/configuration.nix \
+  config/minimal.nix \
   hardware-configuration.nix \
   prebuilt/kernel/nix-cache-info; do
   test -e "$ROOT/$file" || fail "missing $file"
@@ -50,6 +51,9 @@ if [[ "${1:-}" != "--skip-eval" ]] && command -v nix >/dev/null 2>&1; then
   (cd "$ROOT/config" && nix eval --raw --extra-experimental-features 'nix-command flakes' \
     '.#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPath' >/dev/null) \
     || fail "flake evaluation failed"
+  (cd "$ROOT/config" && nix eval --raw --extra-experimental-features 'nix-command flakes' \
+    '.#nixosConfigurations.tb321fuMinimal.config.system.build.toplevel.drvPath' >/dev/null) \
+    || fail "minimal flake evaluation failed"
 fi
 
 printf 'check ok\n'

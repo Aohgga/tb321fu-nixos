@@ -7,6 +7,7 @@
     (tb321fuSrc + "/modules/desktop/tb321fu-session.nix")
     (tb321fuSrc + "/modules/desktop/tb321fu-mouselook.nix")
     (tb321fuSrc + "/modules/desktop/tb321fu-noctalia-keypad.nix")
+    (tb321fuSrc + "/modules/desktop/tb321fu-fcitx5-gtk3-cache.nix")
     (tb321fuSrc + "/modules/apps/tb321fu-antimicrox.nix")
     (tb321fuSrc + "/modules/apps/denial.nix")
     (tb321fuSrc + "/modules/apps/droidloom.nix")

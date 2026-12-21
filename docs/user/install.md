@@ -6,8 +6,7 @@
 
 - 一台 x86_64 Linux 构建机，安装支持 flakes 的 Nix；下文命令需要 `git`。
 - 一台 TB321FU、USB 线、`adb` 和 `fastboot`。
-- 平板 bootloader 已解锁，数据已备份。刷机会清空 `userdata`。
-- 刷写镜像会清空整个 `userdata`，重要数据提前备份。
+- 平板 bootloader 已解锁，数据已备份。刷写镜像会清空整个 `userdata`。
 - 制作镜像需要网络和较大磁盘空间；首次构建会比较久。
 
 ## 2. 克隆仓库
@@ -40,6 +39,13 @@ images/out/flash.sh
 images/out/SHA256SUMS
 ```
 
+仓库提供两套镜像：
+
+- **完整镜像**：使用 `config/configuration.nix`，默认输出到 `images/out/`。
+- **纯 TTY 精简镜像**：使用 `config/minimal.nix`，只有 root（密码 `nixos`）、NetworkManager 和 SSH；默认输出到 `images/out/minimal/`，构建命令为 `./tools/build-image.sh --variant minimal`。
+
+两套镜像的 rootfs 都把完整仓库放在 `/etc/nixos`；完整镜像对应 `config#tb321fu`，精简镜像对应 `config#tb321fuMinimal`。
+
 内核已经预编译并随仓库提供，不需要先编译内核。首次构建会下载系统包和 Droidloom/Denial 官方包，耗时较长。使用 flake 时，修改后未加入 git 的新文件 Nix 看不到，因此构建前要 `git add .`。
 
 ## 5. 刷入
@@ -51,12 +57,15 @@ cd images/out
 ./flash.sh
 ```
 
+精简镜像在 `images/out/minimal/` 执行同样的命令。
+
 脚本会要求输入 `YES` 确认。它会选择当前 boot slot 刷入 `boot.img`，刷入 `super.img`，并用 `rootfs.img` 覆盖 `userdata`；**`userdata` 会被清空，包括所有系统和个人数据**。也可以按脚本末尾的提示手动使用 `adb`/`fastboot`。
 
 ## 6. 首次使用
 
 1. 开机进入系统启动菜单，选择 NixOS。
 2. 第一次启动可能较慢。
+   精简镜像默认进入 tty1，使用 `root` / `nixos` 登录；SSH 使用同一个 root 账号。完整镜像继续使用下面的 greetd 流程。
 3. 开机由 greetd 显示 UMBRIEL 登录界面（Noctalia Greeter）。确认用户 `aohg` 并输入密码（默认 `nixos`）登录；点击密码输入框时登录键盘才弹出，点键盘上的 `Hide` 可收起、再点输入框会重新打开，登录面板不会因键盘上移。数字和符号在 `?123`、`#+=` 页。右下角有电源/重启按钮，登录后尽快执行 `passwd` 改密码。
 4. 连接 Wi-Fi，检查网络和显示方向。
 5. 登录 greeter 由独立的 UMBRIEL compositor 运行；登录成功后切换到 `aohg` 自己的 UMBRIEL/Noctalia 会话。登录界面的会话菜单按已安装的 Wayland 会话生成，当前有 Umbriel、Denial。
@@ -73,10 +82,10 @@ cd images/out
 
 ## 7. 之后修改系统
 
-在平板上进入仓库目录，例如 `~/.config/tb321fu-nixos`：
+镜像内自带完整仓库，路径是 `/etc/nixos`；也可以在平板上克隆到例如 `~/.config/tb321fu-nixos`：
 
 ```bash
-cd /path/to/tb321fu-nixos
+cd /etc/nixos
 git pull
 # 修改 config/configuration.nix、config/ 或 modules/
 ```
@@ -84,6 +93,8 @@ git pull
 ```bash
 git add .
 sudo nixos-rebuild switch --flake ./config#tb321fu
+# 精简镜像使用：
+sudo nixos-rebuild switch --flake ./config#tb321fuMinimal
 ```
 
 不想在平板上构建时，就修改构建机上的仓库，重新制作镜像并刷入。修改 initrd 仍需要构建机或完整的 initrd 构建输入；内核升级属于维护操作，见[内核与预编译缓存](../maintainer/kernel.md)。

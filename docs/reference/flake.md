@@ -35,7 +35,9 @@
   - `qtengine`（`nixpkgs` follows `nixpkgs`）
 - 输出：
   - `nixosConfigurations.tb321fu`
+  - `nixosConfigurations.tb321fuMinimal`（纯 TTY 精简配置）
   - `images.tb321fu`（`boot`、`super`、`rootfs`、`uboot`）
+  - `images.tb321fuMinimal`（同上，使用精简配置）
 - 主机配置模块列表：
 
 ```nix
@@ -48,10 +50,11 @@ modules = [
 ```
 
 - `specialArgs` 提供 `unstablePkgs` 和 `tb321fuSrc`；`tb321fuSrc` 用于 [config/configuration.nix](../../config/configuration.nix) 引用根仓库的功能模块。
+- 精简配置入口 [config/minimal.nix](../../config/minimal.nix) 只导入根设备模块，不启用桌面、Flatpak、Droidloom 等功能。
 - flatpak 和 qtengine 只在这个配置 flake 中引用，不进入根设备 flake。
 - 锁文件为 [config/flake.lock](../../config/flake.lock)。
 
-主机自己的功能模块和值文件见[配置](configuration.md)；镜像入口由 [images/](../../images/) 和 `images.tb321fu` 提供。
+主机自己的功能模块和值文件见[配置](configuration.md)；镜像入口由 [images/](../../images/) 和两个 `images.*` 输出提供。两个 rootfs 都把完整仓库放在 `/etc/nixos`。
 
 ## 在 aohg-nixos 或其他 flake 中引用
 

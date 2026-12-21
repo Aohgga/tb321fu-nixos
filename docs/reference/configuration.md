@@ -2,7 +2,7 @@
 
 ## 配置 flake
 
-[config/flake.nix](../../config/flake.nix) 是仓库自己的主机配置 flake：引用根设备 flake，并引入 `nixpkgs`、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`。主机入口是 [config/configuration.nix](../../config/configuration.nix)，它导入功能模块以及三个值文件。
+[config/flake.nix](../../config/flake.nix) 是仓库自己的主机配置 flake：引用根设备 flake，并引入 `nixpkgs`、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`。完整主机入口是 [config/configuration.nix](../../config/configuration.nix)，它导入功能模块以及三个值文件；[config/minimal.nix](../../config/minimal.nix) 是只启用 TTY、NetworkManager 和 SSH 的精简入口。
 
 [config/system.nix](../../config/system.nix)、[config/desktop.nix](../../config/desktop.nix)、[config/apps.nix](../../config/apps.nix) 是配置值文件；模块实现仍在 `modules/`。不要把实现写进这三个文件。
 

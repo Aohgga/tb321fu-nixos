@@ -9,6 +9,7 @@
   toplevel,
   kernelParams,
   systemdPackage,
+  configSource,
 }:
 let
   pkgs = buildPkgs;
@@ -127,6 +128,13 @@ let
     storePaths = [ toplevel nixpkgsSrc nixpkgsUnstableSrc kernelSrc ];
     volumeLabel = "NIXOS_TB321FU";
     populateCommands = ''
+      # Keep the complete configuration repository in the image so that
+      # nixos-rebuild can use /etc/nixos/config#tb321fu or
+      # /etc/nixos/config#tb321fuMinimal without downloading the repository.
+      mkdir -p src/root/etc/nixos
+      cp -a ${configSource}/. src/root/etc/nixos/
+      chmod -R u+rwX src/root/etc/nixos
+
       mkdir -p src/root/usr/lib/droidloom src/root/usr/share/guestos/fex-mesa \
         src/root/usr/bin src/root/usr/share src/root/var/lib/denial-fex-guestos \
         src/root/var/log src/root/var/lib/nixos

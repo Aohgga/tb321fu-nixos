@@ -64,6 +64,14 @@ pkgs.stdenvNoCC.mkDerivation {
     done
   '';
 
+  # autoPatchelfHook's Python environment needs its site-packages explicitly
+  # on the path when building under the qemu-user binfmt setup.
+  preFixup = ''
+    export PYTHONPATH="${
+      pkgs.python3.withPackages (ps: [ ps.pyelftools ])
+    }/lib/python${pkgs.lib.versions.majorMinor pkgs.python3.version}/site-packages"
+  '';
+
   meta = {
     description = "Phonewave camera service for Denial";
     homepage = "https://github.com/denialwm/phonewave";

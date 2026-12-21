@@ -3,7 +3,7 @@
 本仓库维护 Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。它由两层 flake 组成：
 
 - 根 [flake.nix](../../flake.nix) 是**设备模块库**：只锁定平板内核需要的 `nixpkgs`，导出最小设备模块 `nixosModules.tb321fu`（`default` 为等价别名）。
-- [config/flake.nix](../../config/flake.nix) 是**仓库自己的主机配置**：引用根设备 flake，并引入 `nixpkgs-unstable`、`nix-flatpak`、`qtengine`，定义 `nixosConfigurations.tb321fu` 和 `images.tb321fu`。
+- [config/flake.nix](../../config/flake.nix) 是**仓库自己的主机配置**：引用根设备 flake，并引入 `nixpkgs-unstable`、`nix-flatpak`、`qtengine`，定义完整 `nixosConfigurations.tb321fu`、精简 `nixosConfigurations.tb321fuMinimal` 和对应 `images.*`。
 
 根 flake 不引用配置 flake，也不引用 flatpak、qtengine 等非设备必要的 flake；其他 NixOS 配置可以只引用根 flake 获得 TB321FU 设备支持。
 
@@ -31,7 +31,8 @@
 `config/` 中：
 
 - [config/flake.nix](../../config/flake.nix)：主机配置 flake；输入根 flake、`nixpkgs`（跟随根 flake 的锁定值）、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`。
-- [config/configuration.nix](../../config/configuration.nix)：主机配置入口，导入功能模块和三个值文件。
+- [config/configuration.nix](../../config/configuration.nix)：完整主机配置入口，导入功能模块和三个值文件。
+- [config/minimal.nix](../../config/minimal.nix)：精简入口，只启用 TTY、NetworkManager 和 SSH。
 - [config/system.nix](../../config/system.nix)、[config/desktop.nix](../../config/desktop.nix)、[config/apps.nix](../../config/apps.nix)：系统、桌面和应用配置值。
 - [config/flake.lock](../../config/flake.lock)：主机配置 flake 的锁文件。
 
@@ -67,7 +68,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 ## 配置分层
 
 - 设备层：[base.nix](../../base.nix) 和根 flake；不包含桌面、应用、主用户等可选功能。
-- 主机层：[config/configuration.nix](../../config/configuration.nix) 导入主用户、UMBRIEL、会话、mouselook、Noctalia 键盘、Denial、Droidloom、Denial 应用和 Steam 等功能模块，以及三个值文件。
+- 主机层：[config/configuration.nix](../../config/configuration.nix) 导入主用户、UMBRIEL、会话、mouselook、Noctalia 键盘、Denial、Droidloom、Denial 应用和 Steam 等功能模块，以及三个值文件；[config/minimal.nix](../../config/minimal.nix) 是不导入这些模块的精简主机。
 - 值文件：`config/system.nix`、`config/desktop.nix`、`config/apps.nix`；只放启用开关和需要修改的值。
 - 模块实现：[modules/](../../modules/) 放启动链、硬件和各功能实现；不要把实现塞进 `config/`。
 - 官方 NixOS 选项默认值不重写；需要修改的值才写进 `config/`。
@@ -76,7 +77,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 
 - [images/](../../images/) 负责 `boot.img`、`super.img`、`rootfs.img`；镜像输出不提交，放在 `images/out/`。
 - 镜像构建使用 `tools/nix-aarch64.sh` 和私有 chroot store，不需要宿主机全局 binfmt。
-- [config/flake.nix](../../config/flake.nix) 的 `images.tb321fu` 是镜像入口；`tools/build-image.sh` 使用 config flake。
+- [config/flake.nix](../../config/flake.nix) 的 `images.tb321fu` 和 `images.tb321fuMinimal` 是镜像入口；`tools/build-image.sh` 使用 config flake。两个 rootfs 都把完整仓库放在 `/etc/nixos`。
 - 预编译内核缓存位于 [prebuilt/kernel/](../../prebuilt/kernel/)，由 `modules/system/prebuilt-kernel.nix` 作为本地 substituter 注册；只覆盖内核输出，不含模块、initrd 构建输入或其他自建包。
 - 当前内核 7.3.9 启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control，系统默认运行 `scx_loader`（`scx_lavd`）。维护细节见[内核与预编译缓存](kernel.md) 和[经验记录](experience.md)。
 - 内核补丁和上游来源见[7.3.9 补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md) 和[资源来源](../reference/resources.md)。

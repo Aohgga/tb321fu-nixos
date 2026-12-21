@@ -48,22 +48,10 @@
             splayer-next
             ;
         })
-        # libbpf-sys fails to compile its vendored C library with GCC 16 on
-        # aarch64. Use the LLVM toolchain that is already used for the BPF
-        # object build.
+        # scx 1.1.4 from the locked stable nixpkgs has no aarch64 binary-cache
+        # entry; the nixpkgs-unstable 1.1.5 package does.
         (final: prev: {
-          scx = prev.scx // {
-            rustscheds = prev.scx.rustscheds.overrideAttrs (old: {
-              env = (old.env or {}) // {
-                CC = "${final.clang}/bin/clang";
-                HOST_CC = "${final.clang}/bin/clang";
-                CC_aarch64_unknown_linux_gnu = "${final.clang}/bin/clang";
-                CFLAGS = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
-                CFLAGS_aarch64_unknown_linux_gnu = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
-                HOST_CFLAGS = "-include ${final.linuxHeaders}/include/linux/types.h -I${final.linuxHeaders}/include";
-              };
-            });
-          };
+          scx = unstablePkgs.scx;
         })
       ];
     }

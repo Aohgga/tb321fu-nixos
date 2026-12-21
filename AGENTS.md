@@ -7,10 +7,10 @@
 ## 仓库结构
 
 - 根 [flake.nix](flake.nix) 只固定 `nixpkgs`（平板内核必需），导出最小设备模块 `nixosModules.tb321fu`（`default` 为等价别名，导入 [base.nix](base.nix)）；不导出 host、镜像、完整配置或包 overlay，也不引用其他 flake。
-- [config/flake.nix](config/flake.nix) 是仓库自己的主机配置 flake，输入根 flake、`nixpkgs`（跟随根 flake）、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`，输出 `nixosConfigurations.tb321fu` 和 `images.tb321fu`。
-- [config/configuration.nix](config/configuration.nix) 是主机功能模块和 `config/` 的入口；通过根 flake 输入路径引用功能模块；设备层由 `tb321fu.nixosModules.tb321fu` 提供。
+- [config/flake.nix](config/flake.nix) 是仓库自己的主机配置 flake，输入根 flake、`nixpkgs`（跟随根 flake）、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`，输出 `nixosConfigurations.tb321fu`、`nixosConfigurations.tb321fuMinimal`、`images.tb321fu` 和 `images.tb321fuMinimal`。
+- [config/configuration.nix](config/configuration.nix) 是完整主机配置入口；[config/minimal.nix](config/minimal.nix) 是只含 TTY/NetworkManager/SSH 的精简入口。设备层由 `tb321fu.nixosModules.tb321fu` 提供。
 - [base.nix](base.nix) 是最小 TB321FU 设备层：硬件与 Btrfs、boot-slot、prebuilt-kernel、reboot、audio、sensors、gpu-devfreq；不包含 `config/`、`primary-user`、桌面和应用。
-- `config/` 除 flake 和入口外只保留 `system.nix`、`desktop.nix`、`apps.nix` 三个值文件；`modules/` 放实现。
+- `config/` 除 flake 和两个入口外只保留 `system.nix`、`desktop.nix`、`apps.nix` 三个值文件；`modules/` 放实现。
 - `config/flake.lock` 与根 `flake.lock` 都必须存在；config 的 `nixpkgs` follows 根 flake，以保持内核和主机 nixpkgs 一致。
 - `images/`、`boot_a` 上的 U-Boot、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续由 `images/` 维护。
 - 文档位置：`docs/user`、`docs/maintainer`、`docs/reference`；根 README、AGENTS、skill 是入口；许可证和第三方声明保留根目录及 `LICENSES/`。
@@ -50,7 +50,7 @@
 nix eval --raw ./config#nixosConfigurations.tb321fu.config.system.build.toplevel.drvPath
 ```
 
-- 镜像：`./tools/build-image.sh`。
+- 镜像：完整 `./tools/build-image.sh`；纯 TTY 精简 `./tools/build-image.sh --variant minimal`。两个 rootfs 都包含 `/etc/nixos` 完整仓库。
 - 平板本地 rebuild：`sudo nixos-rebuild switch --flake ./config#tb321fu`；`build` 不需要 root，`switch/boot/test` 需要 root。
 - 修改 initrd 后可能仍需完整 initrd 构建输入。内核变更用 `nixos-rebuild boot`，验证后再日常 `switch`。
 - `tools/check.sh` 检查根/config flake、锁文件、配置入口、私有材料、内核缓存签名/NAR、意外 prebuilt 目录、禁止提交的 `pkg.tar.zst`、Cachix workflow 残留，并求值 config flake。`--skip-eval` 可跳过求值。

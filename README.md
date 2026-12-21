@@ -5,7 +5,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。
 仓库采用两层 flake：
 
 - 根 [flake.nix](flake.nix) 只导出平板最小设备模块 `nixosModules.tb321fu`（`default` 为等价别名），供其他 NixOS 配置引用。
-- [config/flake.nix](config/flake.nix) 是仓库自己的主机配置，定义 `nixosConfigurations.tb321fu` 和 `images.tb321fu`。
+- [config/flake.nix](config/flake.nix) 是仓库自己的主机配置，定义完整 `nixosConfigurations.tb321fu`、纯 TTY 的 `nixosConfigurations.tb321fuMinimal` 及对应 `images.*`。
 
 设备专用的 `boot_a`/U-Boot 启动链保留；`images/` 负责构建 `boot_a`、`super` 和 rootfs 镜像。
 
@@ -26,7 +26,10 @@ git clone https://github.com/Aohgga/tb321fu-nixos.git
 cd tb321fu-nixos
 # 按 docs/user/customize.md 修改配置
 git add .
+# 完整镜像（写入 images/out）
 ./tools/build-image.sh
+# 纯 TTY 精简镜像（写入 images/out/minimal）
+./tools/build-image.sh --variant minimal
 cd images/out && ./flash.sh
 ```
 
@@ -35,7 +38,7 @@ cd images/out && ./flash.sh
 ## 结构摘要
 
 - `flake.nix`：最小设备模块 flake，只固定内核需要的 `nixpkgs`。
-- `config/`：主机配置 flake、配置入口和 `system.nix`、`desktop.nix`、`apps.nix` 三个值文件。
+- `config/`：主机配置 flake、完整入口 `configuration.nix`、精简入口 `minimal.nix` 和三个值文件。
 - `modules/`：启动链、硬件和各功能实现；`config/` 只放启用开关和值。
 - `pkgs/`：内核、固件和应用包；`prebuilt/kernel/`：唯一预编译缓存。
 - `images/`：镜像构建；`tools/`：构建、检查和镜像脚本。
