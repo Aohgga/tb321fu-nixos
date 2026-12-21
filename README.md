@@ -60,6 +60,53 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置，采用标�
 - UMBRIEL 的 Noctalia 触屏键盘由本地插件 `tb321fu/keypad` 提供：固定 layer 键盘，按键高度 48、根内边距 14、外左右下边距 8、上边距 0；使用交错 QWERTY、F1–F12、数字行、Caps/Shift/Ctrl/Alt/Super、Tab/Esc、Home/End/PgUp/PgDn/Ins/Del、方向键、退格、Enter、123 数字页、符号页和中英切换；按键宽度按可用宽度动态计算，避开左侧 bar 的独占宽度。顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键手动开关，输入框聚焦不会自动弹出。锁屏使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只显示“显示键盘”按钮，键盘底行收起按钮可再次隐藏。桌面会话内仍使用此 Noctalia 插件键盘；greetd 登录键盘由 Noctalia Greeter 客户端内置（不再启动 Squeekboard）。插件不修改 UMBRIEL 或 Noctalia。
 - NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。现在可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。**Denial Settings 里的 Hotspot 行是上游 denial-apps 的占位项**（其 README 明确写着尚未实现），不能从那里开关；需要使用热点时请用 `nmcli`。
 
+## 作为 flake 模块复用
+
+这个仓库的 flake 除了 `nixosConfigurations.tb321fu` 和 `images.tb321fu`，还导出可以供其他 NixOS flake 引用的模块：
+
+- `nixosModules.tb321fu`（也作为 `nixosModules.default`）：导入 `base.nix` 中的 TB321FU 设备/功能模块，**不导入 `config/` 的主机默认值**。需要自己定义 `tb321fu.primaryUser.name`、`networking.hostName`、`system.stateVersion` 等主机选项；UMBRIEL/Noctalia 等包需要由宿主提供对应的 overlay/版本，功能开关如 `tb321fu.desktop.umbriel.enable`、`programs.droidloom.enable` 也按需开启。
+- `nixosModules.tb321fuFull`：导入完整的 `configuration.nix`，同时带上 `nix-flatpak` 和 `qtengine` 模块，并注入本仓库的内核和 unstable 包；适合直接把仓库配置作为一个完整 host 使用。
+- `overlays.default`：本仓库 `config/system/core/overlays.nix` 的包 overlay，供使用 `nixosModules.tb321fu` 的宿主复用；`tb321fuFull` 已自动带上。
+
+在其他 flake 中使用时，大致如下（`nixpkgs` 的版本和 `follows` 由宿主决定）：
+
+```nix
+{
+  inputs.tb321fu.url = "github:Aohgga/tb321fu-nixos";
+
+  outputs = { self, nixpkgs, tb321fu, ... }: {
+    nixosConfigurations.tb321fu = nixpkgs.lib.nixosSystem {
+      system = "aarch64-linux";
+      modules = [
+        tb321fu.nixosModules.tb321fu
+        ./hosts/tb321fu/default.nix
+      ];
+    };
+  };
+}
+```
+
+使用上面的设备模块时，`hosts/tb321fu/default.nix` 至少需要声明基本主机选项，例如：
+
+```nix
+{ config, lib, ... }:
+{
+  nixpkgs.hostPlatform = "aarch64-linux";
+  networking.hostName = "tb321fu";
+  system.stateVersion = "26.11";
+  nixpkgs.config.allowUnfree = true;
+  tb321fu.primaryUser.name = "aohg";
+
+  # 按需开启；这些在 base 模块里默认是关闭的。
+  # tb321fu.desktop.umbriel.enable = true;
+  # tb321fu.desktop.session.enable = true;
+  # programs.denial.enable = true;
+  # programs.droidloom.enable = true;
+}
+```
+
+`nix-flatpak`、`qtengine` 和相应的桌面/应用模块需要宿主自己导入或用自己的配置；`tb321fuFull` 不需要额外步骤，但会同时设置主机名、`system.stateVersion` 等，适合独立成为一个 host。
+
 ## 推荐：让 AI 帮你安装
 
 这个仓库的配置项较多。最省事的方式是让 AI 读仓库、问你几个选择，然后替你完成配置、制作镜像、刷入和首次验证。**任何能读写文件和执行命令的 AI 都可以使用**（Claude Code、Codex、IDE 内置 AI 等）；如果它不能执行命令，也可以让它给出逐步命令由你执行。
@@ -195,8 +242,9 @@ sudo nixos-rebuild switch --flake .#tb321fu
 
 | 路径 | 用途 |
 |---|---|
-| `flake.nix` | 根 flake，定义 `nixosConfigurations.tb321fu` 和镜像输出 |
-| `configuration.nix` | NixOS 配置入口 |
+| `flake.nix` | 根 flake，定义 `nixosConfigurations.tb321fu`、`images.tb321fu`、可复用的 `nixosModules` 和 `overlays` |
+| `configuration.nix` | 完整主机配置入口（`base.nix` + `config/`） |
+| `base.nix` | TB321FU 设备和功能模块集合，供 `nixosModules.tb321fu` 复用 |
 | `hardware-configuration.nix` | 导入硬件和文件系统模块 |
 | `config/` | 系统、启动、桌面、应用和持久化配置值；配置特色与边界见 [config/README.md](config/README.md) |
 | `modules/` | 启动链、硬件和各功能模块实现 |

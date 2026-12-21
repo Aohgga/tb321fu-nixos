@@ -6,8 +6,9 @@
 
 ## 结构
 
-- 根 `flake.nix` 定义 `nixosConfigurations.tb321fu`，输入固定为 `nixpkgs` 和 `nixpkgs-unstable`。
-- `configuration.nix` 是配置入口；导入 `hardware-configuration.nix`、启动相关模块和 `config/`。
+- 根 `flake.nix` 定义 `nixosConfigurations.tb321fu`、`images.tb321fu`、可复用 `nixosModules`（`default`/`tb321fu` 为 `base.nix` 设备模块，`tb321fuFull` 为完整配置）和 `overlays.default`；输入固定为 `nixpkgs` 和 `nixpkgs-unstable`。
+- `configuration.nix` 是完整主机配置入口；导入 `base.nix` 和 `config/`。
+- `base.nix` 是可复用的设备/功能模块集合，不包含 `config/` 的主机默认值。
 - `hardware-configuration.nix` 导入设备硬件和 Btrfs 模块。
 - `config/` 按 aohg-nixos 分类：`system/{boot,core,locale,network,persistence,services}`、`desktop/{display,input,theme}`、`apps/{Media,Development,Game,Graphics,Network,System}`；只放启用开关和需要修改的值。`modules/` 放启动链、硬件和各功能实现。config 里不直接放模块实现。
 - 官方 NixOS 选项的默认值不要重写；使用默认值就不写。需要修改的值放 `config/`。只有启动必需的值可以留在启动/硬件模块里。

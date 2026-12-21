@@ -19,11 +19,25 @@
       crossPkgs = buildPkgs.pkgsCross.aarch64-multiplatform;
       tbKernel = import ./pkgs/kernel { pkgs = crossPkgs; };
       unstablePkgs = nixpkgs-unstable.legacyPackages.${system};
+      tbBaseModule = { ... }: {
+        imports = [ ./base.nix ];
+        _module.args = { inherit tbKernel unstablePkgs; };
+      };
+      tbFullModule = { ... }: {
+        imports = [
+          ./configuration.nix
+          nix-flatpak.nixosModules.nix-flatpak
+          qtengine.nixosModules.default
+        ];
+        _module.args = { inherit tbKernel unstablePkgs; };
+      };
+      tbOverlay = nixpkgs.lib.composeManyExtensions (
+        (import ./config/system/core/overlays.nix { inherit unstablePkgs; }).nixpkgs.overlays
+      );
 
       nixos = nixpkgs.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit tbKernel unstablePkgs; };
-        modules = [ ./configuration.nix nix-flatpak.nixosModules.nix-flatpak qtengine.nixosModules.default ];
+        modules = [ tbFullModule ];
       };
 
       images = import ./images {
@@ -42,5 +56,9 @@
     {
       nixosConfigurations.tb321fu = nixos;
       images.tb321fu = images;
+      nixosModules.default = tbBaseModule;
+      nixosModules.tb321fu = tbBaseModule;
+      nixosModules.tb321fuFull = tbFullModule;
+      overlays.default = tbOverlay;
     };
 }
