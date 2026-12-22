@@ -12,7 +12,7 @@
 - [base.nix](base.nix) 是最小 TB321FU 设备层：硬件与 Btrfs、boot-slot、prebuilt-kernel、reboot、audio、sensors、gpu-devfreq；不包含 `config/`、`primary-user`、桌面和应用。
 - `config/` 除 flake 和两个入口外只保留 `system.nix`、`desktop.nix`、`apps.nix` 三个值文件；`modules/` 放实现。
 - `config/flake.lock` 与根 `flake.lock` 都必须存在；config 的 `nixpkgs` follows 根 flake，以保持内核和主机 nixpkgs 一致。
-- `images/`、`boot_a` 上的 U-Boot、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续由 `images/` 维护。
+- `images/`、`boot_a` 上的 U-Boot、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续由 `images/` 维护。`images/tb321fu-rescue.img.7z` 是仓库唯一提交的压缩救援镜像；`images/out` 下的普通构建输出仍不提交，且不使用 Git LFS。
 - 文档位置：`docs/user`、`docs/maintainer`、`docs/reference`；根 README、AGENTS、skill 是入口；许可证和第三方声明保留根目录及 `LICENSES/`。
 
 ## 文件系统与刷机

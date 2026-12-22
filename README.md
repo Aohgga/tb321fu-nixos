@@ -16,7 +16,7 @@ Lenovo Legion Y700 2025（TB321FU / SM8650）的 NixOS 26.11 配置。
 文档总索引：[docs/README.md](docs/README.md)。
 
 - 用户：[安装](docs/user/install.md)、[使用](docs/user/usage.md)、[定制](docs/user/customize.md)、[限制与许可](docs/user/limitations.md)、[AI 安装](docs/user/ai-install.md)。
-- 维护：[架构](docs/maintainer/architecture.md)、[构建与检查](docs/maintainer/build.md)、[内核与预编译缓存](docs/maintainer/kernel.md)、[包与资源](docs/maintainer/packages.md)、[私有材料](docs/maintainer/private.md)、[经验记录](docs/maintainer/experience.md)。
+- 维护：[架构](docs/maintainer/architecture.md)、[构建与检查](docs/maintainer/build.md)、[内核与预编译缓存](docs/maintainer/kernel.md)、[包与资源](docs/maintainer/packages.md)、[私有材料](docs/maintainer/private.md)、[经验记录](docs/maintainer/experience.md)、[启动项误删救援](docs/maintainer/rescue.md)。
 - 参考：[flake 与模块导出](docs/reference/flake.md)、[模块清单](docs/reference/modules.md)、[配置](docs/reference/configuration.md)、[home 点文件](docs/reference/home.md)、[资源来源与校验值](docs/reference/resources.md)。
 
 ## 快速开始
