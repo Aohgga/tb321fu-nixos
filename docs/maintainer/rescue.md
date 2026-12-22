@@ -2,17 +2,17 @@
 
 ## 结论
 
-这次事故的直接原因是在切换启动链时**误删了原有的 systemd-boot 启动项**。新的 dinit 启动项无法完成启动，而旧启动项已经被删除，设备没有可回退的启动路径，表现为黑屏和反复重启。rootfs 和 `/nix` 子卷本身没有损坏。
+这次事故的直接原因是**世代不小心误删**：原有的 systemd-boot 启动项被删。新的启动项无法完成启动，而旧启动项已经被删除，设备没有可回退的启动路径，表现为黑屏和反复重启。rootfs 和 `/nix` 子卷本身没有损坏。
 
 修复方式是用一个独立的救援 initrd 启动，挂载现有 rootfs，找到最新的 systemd 世代（本次是 `system-169-link`），把该世代的 `kernel`、`initrd` 和 `init` 路径重新写入 `super`，生成 `latest-systemd.conf`，然后重启进入系统。
 
 ## 事故现象
 
 - 旧 systemd-boot 启动项已不在启动菜单中。
-- 新的 dinit 项启动后黑屏，随后反复重启。
+- 新的启动项启动后黑屏，随后反复重启。
 - 旧备份 `super` 中还有更早的 systemd 世代（54–61），但它们使用的旧内核/initrd 与当前 rootfs 不匹配，无法启动。
 - 手工创建的带 `latest` 字样的启动项如果沿用旧内核/initrd，同样不能作为恢复入口。
-- 当前 `/nix/var/nix/profiles/system` 指向 dinit 世代（本次为 `system-170-link`）；最近的 systemd 世代是 `system-169-link`。
+- 最近的 systemd 世代是 `system-169-link`。
 
 ## 根因
 
@@ -34,7 +34,7 @@
 2. 挂载 `userdata`（`/dev/sda16`）的 Btrfs 根到 `/rootfs`。
 3. 挂载 `subvol=nix` 到 `/rootfs/nix`。
 4. 遍历 `/rootfs/nix/var/nix/profiles/system-*-link`。
-5. 通过世代顶层的 `systemd` 符号链接（或 `init-interface-version` 文件）识别 systemd 世代，忽略 dinit 世代。
+5. 通过世代顶层的 `systemd` 符号链接（或 `init-interface-version` 文件）识别 systemd 世代，忽略其他类型的世代。
 6. 取最新的 systemd 世代，复制其 `kernel`、`initrd` 到 `super` 的 `/latest-kernel`、`/latest-initrd`；复制时把绝对符号链接目标映射到 `/rootfs` 下。
 7. 写入 `/loader/entries/latest-systemd.conf`，设置 `init=<世代顶层>/init`；把 `loader.conf` 默认项指向它。
 8. 只有确认生成启动项后才自动重启；没有找到 systemd 世代时停留在 initrd 并写入日志，避免无限重启。
@@ -43,7 +43,6 @@
 
 - `rootfs mount rc=0`
 - `nix mount rc=0`
-- 当前 profile：`system-170-link`（dinit）
 - 最新 systemd：`system-169-link`
 - 目标：`/nix/store/sx6llsv77c5dahqyvi7idg7izrpv7z8y-nixos-system-tb321fu-26.11.20261215.1a16474`
 
@@ -90,8 +89,8 @@
 4. 重启后检查：
 
    ```bash
-   ping -c 2 192.168.2.18
-   ssh aohg@192.168.2.18
+   ping -c 2 <平板局域网 IP>
+   ssh aohg@<平板局域网 IP>
    ```
 
 5. 成功进入系统后查看救援日志：
@@ -105,7 +104,7 @@
 ## 注意
 
 - 刷写 `super` 会替换当前启动菜单；不会清空 `userdata`。仍建议在刷写前备份当前 `super`。
-- 救援不会改写 `/nix/var/nix/profiles/system`。本次恢复后 profile 仍指向 `system-170-link`（dinit）；需要的 systemd 启动项由 `latest-systemd.conf` 提供。是否把 profile 切回 systemd 应另行处理。
+- 救援不会改写 `/nix/var/nix/profiles/system`；它只新增启动项并把 `latest-systemd.conf` 设为默认。
 - 该镜像依赖设备上仍存在的 rootfs 和 NixOS 世代；rootfs 或 `/nix` 丢失时需要恢复 rootfs，而不是这个救援镜像。
 - 镜像只识别 systemd 世代；若 `system-*-link` 中没有 systemd 世代，救援会停留在 initrd 并记录日志，不会自动重启。
 - 硬编码的 DTB 路径与镜像中的 7.3.9 内核对应；以后更换内核或 DTB 时需要重新制作救援镜像。
