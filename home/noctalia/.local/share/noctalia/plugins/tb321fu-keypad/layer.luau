@@ -17,8 +17,13 @@ local LEFT_MARGIN = 8
 local RIGHT_MARGIN = 8
 
 local function barInset()
+  -- 状态栏自身关闭预留空间时不占用布局，键盘应使用全宽。
+  if noctalia.getSetting("bar.default.reserve_space") == false then
+    return 0
+  end
   local position = noctalia.getSetting("bar.default.position") or "left"
-  if position ~= "left" then
+  -- 左右两侧的状态栏都占用水平空间；右侧同样需要为键盘留出宽度。
+  if position ~= "left" and position ~= "right" then
     return 0
   end
   local thickness = tonumber(noctalia.getSetting("bar.default.thickness")) or 49
