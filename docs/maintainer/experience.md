@@ -38,6 +38,10 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - Nix flake 只看 git 可见文件：新增补丁、DTS、overlay 文件后先 `git add`。
   更新 `prebuilt/kernel` 时用签名密钥签名、复制，并删除旧 NAR/narinfo；
   `tools/check.sh --skip-eval` 会检查签名和旧条目。
+- USB-C 两个口共用一个 USB 控制器时，`pmic_glink_ucsi_data_partner` 会把
+  PD 协商后的 UFP 当成 DisplayPort sink（`c2_data` 从 1 变 0）；长边口接入
+  充电器后数据线会被切走，手柄断开。`0005a` 只在 UFP 同时带
+  `PARTNER_FLAG_ALT_MODE` 时才当作 DP sink，并按 `PWR_DIR=1` 优先主机口。
 
 ## 热管理
 

@@ -1,7 +1,7 @@
 # Linux 7.3.9 patch set for TB321FU
 
 The active kernel is upstream Linux **7.3.9** (`cdn.kernel.org`) plus the
-thirteen grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
+fourteen grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The
 patches are a TB321FU-only rebase of the `armada-tb321fu` 7.2.6 series
 (`enij90/armada-tb321fu`, commit
 `af373b1b0545ecb6796c0cba734429e7a71102f4`), merged with the 7.3.9 tree.
@@ -19,6 +19,7 @@ is not used by the build.
 | `0003-input-haptics-light-backlight.patch` | Novatek NT36523 touchscreen, AW86937 haptics, KTZ8866 backlight, TB321FU ambient light sensor |
 | `0004-media-camera.patch` | WL2868C regulator, GC13A0/Y700 SmartSens/OV13B10 sensors and CAMSS fixes |
 | `0005-usb-typec.patch` | PS5169 redriver, UCSI/GLINK, DWC3 and alt-mode fixes |
+| `0005a-usb-typec-host-priority.patch` | When both USB-C ports carry USB data, prefer the port where the tablet is the USB host so a controller stays connected; do not treat a PD-negotiating UFP without ALT_MODE as a DisplayPort sink; C1 remains the fallback |
 | `0006-wireless-bluetooth.patch` | ath12k WCN7850 fixes and Wi-Fi/Bluetooth MAC from the SoC serial |
 | `0007-power-regulator-thermal-rtc.patch` | battmgr charging/current properties, RPMh regulator and tsens fixes |
 | `0008-platform-clk-bus.patch` | SM8650 GCC/PCIe, UFS, power-domain, soundwire and interconnect fixes |
