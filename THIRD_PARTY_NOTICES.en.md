@@ -50,11 +50,19 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
 - Source: <https://github.com/GUF296>.
 - The Linux kernel branch at <https://github.com/GUF296/linux> retains the
   Linux GPL-2.0 license (`COPYING` states `GPL-2.0 WITH Linux-syscall-note`).
+- GUF296's libssc, hexagonrpc and iio-sensor-proxy are licensed under
+  GPL-3.0-only; the license text is in
+  [LICENSES/GPL-3.0-only.txt](LICENSES/GPL-3.0-only.txt). This repository builds
+  the sensor userspace from those source repositories.
 - GUF296's build repositories (`tb321fu-sensor-debs`, `tb321fu-haptics-debs`)
-  have no repository-level license file. This
-  repository fetches the sensor and haptics payloads from those upstream
-  repositories at build time rather than storing them; see
-  [PROPRIETARY.en.md](PROPRIETARY.en.md) for their license status.
+  have no repository-level license file. Sensor data and haptics
+  firmware/scripts are fetched from those upstream repositories at build time
+  rather than stored here; see [PROPRIETARY.en.md](PROPRIETARY.en.md) for their
+  license status.
+- The Y700 camera changes come from GUF296's libcamera branch. The patches
+  retain libcamera's LGPL-2.1-or-later
+  ([LICENSES/LGPL-2.1-or-later.txt](LICENSES/LGPL-2.1-or-later.txt)) and
+  PipeWire/WirePlumber's MIT license ([LICENSES/MIT.txt](LICENSES/MIT.txt)).
 
 ## Denial, Droidloom and denial-apps
 
@@ -115,7 +123,7 @@ applies only to the prebuilt kernel binaries in `prebuilt/kernel/`.
 
 ## Device-specific components
 
-- Lenovo/Qualcomm firmware and some GUF296 sensor and haptics payloads
+- Lenovo/Qualcomm firmware and GUF296 sensor data and haptics firmware/payloads
   have no open-source license in this repository. They are fetched from
   upstream at build time and not stored here; see
   [PROPRIETARY.en.md](PROPRIETARY.en.md).

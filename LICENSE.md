@@ -37,12 +37,13 @@ GPL-3.0-or-later 全文见 [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-l
 - Noctalia 和 Umbriel 为 MIT。
 - Squeekboard 为 GPL-3.0-or-later。
 - Nvim/LazyVim 为 Apache-2.0；mouselook 为 MIT。
+- GUF296 的 libssc、hexagonrpc 和 iio-sensor-proxy 为 GPL-3.0-only；相机补丁沿用 libcamera 的 LGPL-2.1-or-later 和 PipeWire/WirePlumber 的 MIT。
 
 以上只是摘要；以第三方声明和上游许可证文本为准。
 
 ## 专有和未授权组件
 
-部分设备固件及部分 GUF296 传感器/振动载荷属于专有内容或上游未声明许可证。它们不在仓库中保存，而是由构建时从上游下载；不属于本仓库的 GPL 或任何其他开源许可范围。详见 [PROPRIETARY.md](PROPRIETARY.md)（中文）/[PROPRIETARY.en.md](PROPRIETARY.en.md)（English）。
+部分设备固件及 GUF296 传感器数据/触觉固件载荷属于专有内容或上游未声明许可证。它们不在仓库中保存，而是由构建时从上游获取；不属于本仓库的 GPL 或任何其他开源许可范围。详见 [PROPRIETARY.md](PROPRIETARY.md)（中文）/[PROPRIETARY.en.md](PROPRIETARY.en.md)（English）。
 
 ## 许可证全文
 

@@ -2,6 +2,17 @@
 
 刷写 `rootfs.img` 会清空整个 `userdata`，包括 `/`、`/home`、`/nix` 和个人数据。
 
+## 相机
+
+- 系统使用 `libcamera`/PipeWire 相机栈；Y700 主摄支持自动对焦，画质目前只达到扫码水平。
+- 推荐安装并使用 GNOME Camera（Flatpak `org.gnome.Snapshot`）：
+
+  ```bash
+  flatpak install flathub org.gnome.Snapshot
+  ```
+
+- Denial Camera 继续通过 Phonewave 的 `braun` 服务；它保留不变，但没有 TB321FU 的镜头校准。
+
 ## Droidloom、UMBRIEL 与热点
 
 - Droidloom 的 Android UI 大小由 **每单位输出缩放的 DPI** 控制。Denial 设置里的 Droidloom 档位和这里的 `droidloomctl` **共用同一个** `~/.config/droidloom/density-v1.json`，不是 Denial/UMBRIEL 两套独立值。使用：

@@ -1,6 +1,5 @@
-# Sensors and haptics userspace from GUF296's verified TB321FU packages,
-# repackaged for NixOS. Both features depend only on the kernel drivers and
-# firmware already present in modules/hardware/tb321fu-hardware.nix.
+# TB321FU 传感器与触觉用户态。包从 GUF296 源码构建，内核驱动和固件由
+# modules/hardware/tb321fu-hardware.nix 及 armada 内核提供。
 {
   config,
   lib,
@@ -9,23 +8,26 @@
 }:
 let
   sensors = import ./tb321fu-sensors-package { inherit pkgs; };
-  haptics = import ./tb321fu-haptics-package { inherit pkgs; };
+  haptics = pkgs.callPackage ./tb321fu-haptics-package { };
 in
 {
   environment.systemPackages = [
-    sensors
+    sensors.libssc
+    sensors.hexagonrpc
+    sensors.iioSensorProxy
     haptics
   ];
 
-  # The sensor package registers its D-Bus policy/system service and udev
-  # rule from share/{dbus-1,lib/udev}. The haptics package provides input
-  # force-feedback device rules.
-  services.dbus.packages = [ sensors ];
+  hardware.firmware = [ haptics ];
+
+  # libssc/hexagonrpc 由 iio-sensor-proxy 使用；sensor-data 和 haptics 提供
+  # 自己的 udev 规则，D-Bus 服务来自 iio-sensor-proxy。
+  services.dbus.packages = [ sensors.iioSensorProxy ];
   services.udev.packages = [
-    sensors
+    sensors.sensorData
+    sensors.iioSensorProxy
     haptics
   ];
-  services.udev.extraRules = builtins.readFile ../../resources/hardware/udev/80-tb321fu-sensors.rules;
 
   systemd.services.qcom-sns-init = {
     description = "Initialize the TB321FU Qualcomm SNS sensor registry";
@@ -44,7 +46,7 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      ExecStart = "${sensors}/libexec/qcom-sns/qcom-sns-init";
+      ExecStart = "${sensors.snsInit}/bin/qcom-sns-init";
     };
   };
 
@@ -58,7 +60,7 @@ in
     serviceConfig = {
       Type = "dbus";
       BusName = "net.hadess.SensorProxy";
-      ExecStart = "${sensors}/libexec/iio-sensor-proxy";
+      ExecStart = "${sensors.iioSensorProxy}/libexec/iio-sensor-proxy";
       RestrictAddressFamilies = [
         "AF_UNIX"
         "AF_LOCAL"

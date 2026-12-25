@@ -8,6 +8,7 @@
     ./modules/system/prebuilt-kernel.nix
     ./modules/system/tb321fu-reboot.nix
     ./modules/hardware/tb321fu-audio.nix
+    ./modules/hardware/tb321fu-camera.nix
     ./modules/hardware/tb321fu-sensors.nix
     ./modules/hardware/tb321fu-gpu-devfreq.nix
   ];

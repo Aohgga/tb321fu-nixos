@@ -31,27 +31,29 @@ license to the firmware this repository downloads. Armada also downloads that
 firmware from the separate repository instead of storing it in its code
 repository.
 
-## GUF296 sensor and haptics payloads
+## GUF296 sensor, haptics and camera components
 
-These payloads are no longer stored in the repository; the build fetches them
-from GUF296 upstream:
+GUF296 sources and payloads are not stored in the repository; the build fetches
+them from upstream:
 
-- Sensors: `modules/hardware/tb321fu-sensors-package` downloads
-  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` from release
-  `tb321fu-sensor-debs-20260627.1` of
-  <https://github.com/GUF296/tb321fu-sensor-debs>, SHA-256
-  `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`.
-- Haptics: `modules/hardware/tb321fu-haptics-package` downloads
-  `tb321fu-haptics-debs_20260627.2_arm64.tar.gz` from release
-  `tb321fu-haptics-debs-20260627.2` of
-  <https://github.com/GUF296/tb321fu-haptics-debs>, SHA-256
-  `5a87f510ad07ba60a8a2a663a0782e6f186a56b1586d52c816425fab45b20a37`.
+- Sensor userspace: `modules/hardware/tb321fu-sensors-package` builds libssc,
+  hexagonrpc, iio-sensor-proxy and `tb321fu-sensor-debs` from source.
+  libssc, hexagonrpc and iio-sensor-proxy are GPL-3.0-only;
+  `tb321fu-sensor-debs` has no repository-level license and may contain vendor
+  data without a separate license.
+- Haptics: `modules/hardware/tb321fu-haptics-package` fetches
+  `tb321fu-haptics-debs`; that repository has no repository-level license and
+  contains AW86937 firmware and userspace scripts.
+- Camera: the Y700 camera changes come from GUF296's libcamera branch. The
+  patches retain libcamera's LGPL-2.1-or-later and PipeWire/WirePlumber's MIT
+  licenses.
 
-GUF296's Linux kernel source retains GPL-2.0, but these build repositories and
-binary payloads have no repository-level license file; they may also contain
+GUF296's Linux kernel source retains GPL-2.0; libssc, hexagonrpc and
+iio-sensor-proxy are GPL-3.0-only; `tb321fu-sensor-debs` and
+`tb321fu-haptics-debs` have no repository-level license file and may contain
 vendor data without a separate license. This repository grants no
-redistribution right; confirm terms with GUF296 and the rights holders before
-distributing these payloads.
+redistribution right for those unlicensed payloads; confirm terms with GUF296
+and the rights holders before distributing them.
 
 ## Valve Steam client
 

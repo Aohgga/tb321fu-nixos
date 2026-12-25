@@ -6,7 +6,8 @@
 - Droidloom、Denial 和 Denial 应用的包在构建时从上游下载，首次构建需要网络。
 - 修改 initrd 仍可能需要构建机和完整构建输入。
 - 刷机会擦除 userdata；首次刷入前务必解锁 bootloader 并备份。
-- Denial Camera 目前没有 TB321FU 的镜头校准，颜色未调校。
+- 系统 `libcamera`/PipeWire 相机栈已启用；画质目前只达到扫码水平，推荐使用 GNOME Camera（Flatpak `org.gnome.Snapshot`）。
+- Denial Camera 仍通过 Phonewave 的 `braun` 服务提供；没有 TB321FU 的镜头校准，颜色未调校。
 - UMBRIEL/Noctalia 的 DSI 显示名使用本地回退描述；没有 EDID 时上游会显示 `(null) (null) (DSI-1)`。
 - Denial Settings 的 Hotspot 行是上游占位项；NetworkManager 热点本身可用，见[使用](usage.md#droidloomumbriel-与热点)。
 

@@ -25,22 +25,15 @@ SHA-256 `951b797a2372abbccb8c5b930de6d34f7e79ad17f893ab2a1975459613c4ea7f`。
 
 该声明说明的是上游仓库的政策，不会给本仓库下载的固件增加许可。Armada 也是从同一独立仓库下载固件，而不是把固件放进代码仓库。
 
-## GUF296 传感器和振动载荷
+## GUF296 传感器、触觉和相机组件
 
-这些载荷不再保存在仓库中，由构建时从 GUF296 上游下载：
+GUF296 的源码和载荷不在仓库中保存，由构建时从上游获取：
 
-- 传感器：`modules/hardware/tb321fu-sensors-package` 从
-  <https://github.com/GUF296/tb321fu-sensor-debs> release
-  `tb321fu-sensor-debs-20260627.1` 的
-  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz` 下载，SHA-256
-  `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`。
-- 振动：`modules/hardware/tb321fu-haptics-package` 从
-  <https://github.com/GUF296/tb321fu-haptics-debs> release
-  `tb321fu-haptics-debs-20260627.2` 的
-  `tb321fu-haptics-debs_20260627.2_arm64.tar.gz` 下载，SHA-256
-  `5a87f510ad07ba60a8a2a663a0782e6f186a56b1586d52c816425fab45b20a37`。
+- 传感器用户态：`modules/hardware/tb321fu-sensors-package` 从 libssc、hexagonrpc、iio-sensor-proxy 和 `tb321fu-sensor-debs` 源码构建。libssc、hexagonrpc、iio-sensor-proxy 按 GPL-3.0-only 授权；`tb321fu-sensor-debs` 没有仓库级许可证，其中可能包含没有单独许可的厂商数据。
+- 触觉：`modules/hardware/tb321fu-haptics-package` 从 `tb321fu-haptics-debs` 获取。该仓库没有仓库级许可证，包含 AW86937 固件和用户态脚本。
+- 相机：Y700 相机改动来自 GUF296 的 libcamera 分支；补丁沿用 libcamera 的 LGPL-2.1-or-later 以及 PipeWire/WirePlumber 的 MIT 许可。
 
-GUF296 的 Linux 内核源码保留 GPL-2.0，但这些构建仓库和二进制载荷没有仓库级许可证文件；其中也可能包含没有单独许可的厂商数据。本仓库不授予再分发许可；分发这些载荷前请向 GUF296 和相关权利人确认条款。
+GUF296 的 Linux 内核源码保留 GPL-2.0；libssc、hexagonrpc、iio-sensor-proxy 按 GPL-3.0-only；`tb321fu-sensor-debs` 和 `tb321fu-haptics-debs` 没有仓库级许可证文件，其中也可能包含没有单独许可的厂商数据。本仓库不授予这些未许可载荷的再分发许可；分发前请向 GUF296 和相关权利人确认条款。
 
 ## Valve Steam 客户端
 

@@ -53,12 +53,15 @@ in [LICENSES/upstream/](LICENSES/upstream/). In particular:
 - Noctalia and Umbriel are MIT.
 - Squeekboard is GPL-3.0-or-later.
 - Nvim/LazyVim are Apache-2.0; mouselook is MIT.
+- GUF296's libssc, hexagonrpc and iio-sensor-proxy are GPL-3.0-only; the
+  camera patches retain libcamera's LGPL-2.1-or-later and
+  PipeWire/WirePlumber's MIT licenses.
 
 This list is a summary; the notices and upstream license texts control.
 
 ## Proprietary and unlicensed components
 
-Some device firmware and some GUF296 sensor/haptics payloads are
+Some device firmware and GUF296 sensor data and haptics firmware/payloads are
 proprietary or have no license declaration. They are not stored in this
 repository; the build fetches them from upstream. They are not covered by the
 GPL or any other open-source license in this repository; see

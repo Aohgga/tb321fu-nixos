@@ -12,7 +12,7 @@
 ```text
 .
 ├── flake.nix                 # 根设备模块 flake
-├── base.nix                  # 设备层导入清单（8 个系统必要选项）
+├── base.nix                  # 设备层导入清单
 ├── hardware-configuration.nix
 ├── README.md / AGENTS.md     # 用户和 AI 入口
 ├── config/                   # 主机配置 flake、配置入口和三个值文件
@@ -47,7 +47,7 @@
 - `modules/system/tb321fu-boot-slot.nix`：标记 Qualcomm A/B 启动槽成功。
 - `modules/system/prebuilt-kernel.nix`：注册签名预编译内核 substituter。
 - `modules/system/tb321fu-reboot.nix`：启动菜单重启到 fastboot/EDL。
-- `modules/hardware/tb321fu-audio.nix`、`tb321fu-sensors.nix`、`tb321fu-gpu-devfreq.nix`。
+- `modules/hardware/tb321fu-audio.nix`、`tb321fu-camera.nix`、`tb321fu-sensors.nix`、`tb321fu-gpu-devfreq.nix`。
 
 这些模块的 `tb321fu.*.enable` 选项默认 `true`；没有平板就无法使用的模块才会进入根 flake。内核通过模块参数 `tbKernel` 注入，由根 flake 用 x86_64 交叉工具链构建 `pkgs/kernel`。
 
@@ -85,7 +85,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 ## 包与资源
 
 - 独立软件包定义放 `pkgs/`；只给某个模块当依赖的包放对应模块目录。规则见[包与资源](packages.md)。
-- 固件、GUF296 传感器/振动载荷、Droidloom/Denial/Denial 应用包在构建时下载；当前版本与哈希记录在[资源来源与校验值](../reference/resources.md)。
+- 固件、GUF296 传感器/触觉源码、Droidloom/Denial/Denial 应用包在构建时获取；相机栈使用 `modules/hardware/tb321fu-camera-package/` 中的本地补丁覆盖 Nixpkgs 的 libcamera/PipeWire/WirePlumber。当前版本与哈希记录在[资源来源与校验值](../reference/resources.md)。
 - 不提交 `*.pkg.tar.zst`，不使用 Git LFS；仅 `prebuilt/kernel/` 是预编译缓存。
 
 ## 启动控制台和日志

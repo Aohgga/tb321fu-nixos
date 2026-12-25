@@ -10,6 +10,7 @@
 |---|---|---:|---|
 | `modules/hardware/tb321fu-hardware.nix` | `tb321fu.hardware.enable` | `true` | 固件、图形、蓝牙和设备硬件 |
 | `modules/hardware/tb321fu-audio.nix` | `tb321fu.hardware.audio.enable` | `true` | 音频 UCM、WirePlumber、触摸/背光 udev |
+| `modules/hardware/tb321fu-camera.nix` | `tb321fu.hardware.camera.enable` | `true` | Y700 libcamera/PipeWire 相机栈 |
 | `modules/hardware/tb321fu-sensors.nix` | `tb321fu.hardware.sensors.enable` | `true` | 传感器和触觉反馈用户态 |
 | `modules/hardware/tb321fu-gpu-devfreq.nix` | `tb321fu.hardware.gpuDevfreq.enable` | `true` | Adreno GPU devfreq 下限 |
 | `modules/system/tb321fu-btrfs.nix` | `tb321fu.system.btrfs.enable` | `true` | Btrfs 子卷和挂载 |
@@ -49,7 +50,9 @@
 - `modules/*/*-impl.nix`：包装模块调用的实现。
 - `modules/apps/denial-apps-package/`、`modules/apps/tb321fu-steam-package/`：包定义。
 - `modules/desktop/mouselook/`、`modules/desktop/keypad-focus-fcitx5/`：本地子包/插件源。
-- `modules/hardware/firmware/`、`modules/hardware/tb321fu-sensors-package/`、`modules/hardware/tb321fu-haptics-package/`：固件和运行时资产包。
+- `modules/hardware/firmware/`：固件包。
+- `modules/hardware/tb321fu-camera-package/`：libcamera/PipeWire/WirePlumber 补丁和包组。
+- `modules/hardware/tb321fu-sensors-package/`、`modules/hardware/tb321fu-haptics-package/`：GUF296 传感器和触觉源码包。
 
 ## 声明和新增模块
 

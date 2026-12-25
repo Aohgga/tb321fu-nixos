@@ -72,7 +72,7 @@ cd images/out
 6. 需要 Android 应用时执行 `droidloomctl start`，首次按提示完成 Droidloom 初始化。
 7. 进入 UMBRIEL 后，顶栏的键盘按钮手动开关 Noctalia 触屏键盘；锁屏默认只显示“显示键盘”按钮。Noctalia 的 Settings → Security → Noctalia Greeter 可以用 `Sync Now` 把当前配色、字体和输出排列同步到登录界面；本机已为 `aohg` 配置免密同步。`Auto-Sync Greeter` 当前未开启，需要自动同步时在该页打开。Kitty 默认使用 fish，其他终端的 shell 不变。
 8. 系统启用了 zram 压缩交换区，大小为可见内存（MemTotal）的 100%。
-9. Denial 的 Camera 应用由 Phonewave 的 `braun` 服务提供；可预览和拍照，但目前没有 TB321FU 的镜头校准，颜色尚未调校。
+9. 相机栈由 `libcamera`/PipeWire 提供；画质目前只达到扫码水平，推荐使用 GNOME Camera（`flatpak install flathub org.gnome.Snapshot`）。Denial 的 Camera 应用仍由 Phonewave 的 `braun` 服务提供，没有 TB321FU 的镜头校准，颜色尚未调校。
 10. UMBRIEL 已安装 AntiMicroX 并设为自启动（`--tray --eventgen uinput`）；打开它配置手柄到键盘/鼠标的布局即可，不需要 Steam。只有使用 X11/XTest 事件生成时才需要 UMBRIEL 的 `x11_input_allow`。
 11. 电源菜单可执行 `/run/current-system/sw/bin/tb321fu-antimicrox-toggle` 开关 AntiMicroX；运行时以 `--tray --eventgen uinput` 启动，再次执行则结束进程。
 

@@ -311,3 +311,17 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   - `/sys/devices/system/cpu/cpu0/thermal/control`
   - `/proc/bus/input/devices` 中没有 `NVTCapacitivePen`
   - `systemctl --failed`
+
+## 相机与传感器栈（2026-12-25）
+
+- 相机栈在 Nixpkgs libcamera 0.8.0 上保留 GUF296 的 Y700 对焦、传感器、
+  闪光和 8x 增益上限；PipeWire 1.6.12 和 WirePlumber 0.5.19 只通过服务包
+  覆盖。GC13A0 主摄、SC202CS 微距和 SC820CS 前摄按此顺序枚举；Auto+Trigger
+  在 15 帧触发延迟后扫描，每帧计算 FocusFoM。SC202CS 的节点描述带
+  `(Macro)`，使 GNOME Camera 的默认后摄匹配主摄。
+- 当前相机画质只达到扫码水平；推荐 GNOME Camera（Flatpak
+  `org.gnome.Snapshot`）。Denial Camera 继续使用 Phonewave 的 `braun`
+  服务，不随相机栈迁移删除。
+- 传感器/触觉改为从 GUF296 的 libssc、hexagonrpc、iio-sensor-proxy、
+  传感器数据和触觉仓库源码构建；启动脚本按 systemd 服务运行。GUF296 的
+  三个用户态软件源为 GPL-3.0-only，传感器数据和触觉固件仍受上游许可约束。

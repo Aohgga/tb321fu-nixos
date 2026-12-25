@@ -9,7 +9,7 @@
 - 根 [flake.nix](flake.nix) 只固定 `nixpkgs`（平板内核必需），导出最小设备模块 `nixosModules.tb321fu`（`default` 为等价别名，导入 [base.nix](base.nix)）；不导出 host、镜像、完整配置或包 overlay，也不引用其他 flake。
 - [config/flake.nix](config/flake.nix) 是仓库自己的主机配置 flake，输入根 flake、`nixpkgs`（跟随根 flake）、`nixpkgs-unstable`、`nix-flatpak`、`qtengine`，输出 `nixosConfigurations.tb321fu`、`nixosConfigurations.tb321fuMinimal`、`images.tb321fu` 和 `images.tb321fuMinimal`。
 - [config/configuration.nix](config/configuration.nix) 是完整主机配置入口；[config/minimal.nix](config/minimal.nix) 是只含 TTY/NetworkManager/SSH 的精简入口。设备层由 `tb321fu.nixosModules.tb321fu` 提供。
-- [base.nix](base.nix) 是最小 TB321FU 设备层：硬件与 Btrfs、boot-slot、prebuilt-kernel、reboot、audio、sensors、gpu-devfreq；不包含 `config/`、`primary-user`、桌面和应用。
+- [base.nix](base.nix) 是最小 TB321FU 设备层：硬件与 Btrfs、boot-slot、prebuilt-kernel、reboot、audio、camera、sensors、gpu-devfreq；不包含 `config/`、`primary-user`、桌面和应用。
 - `config/` 除 flake 和两个入口外只保留 `system.nix`、`desktop.nix`、`apps.nix` 三个值文件；`modules/` 放实现。
 - `config/flake.lock` 与根 `flake.lock` 都必须存在；config 的 `nixpkgs` follows 根 flake，以保持内核和主机 nixpkgs 一致。
 - `images/`、`boot_a` 上的 U-Boot、`super` 分区和 raw 启动条目不属于标准 NixOS 配置；继续由 `images/` 维护。`images/tb321fu-rescue.img.7z` 是仓库唯一提交的压缩救援镜像；`images/out` 下的普通构建输出仍不提交，且不使用 Git LFS。
@@ -34,7 +34,7 @@
 
 ## 包与内核
 
-- 不提交 `*.pkg.tar.zst`、不使用 Git LFS；Droidloom/Denial/Denial 应用/固件/GUF296 资产通过 `fetchurl` 下载。来源和哈希见[资源来源](docs/reference/resources.md)。
+- 不提交 `*.pkg.tar.zst`、不使用 Git LFS；Droidloom/Denial/Denial 应用、固件和 GUF296 传感器/触觉源码从上游获取；相机栈使用本地补丁覆盖 Nixpkgs 包。来源和哈希见[资源来源](docs/reference/resources.md)。
 - 每个自定义包必须有中文注释说明创建原因；版本更新同步 URL、hash 和资源文档。
 - 只有 `prebuilt/kernel/` 是预编译缓存；它只含内核输出，不含模块、initrd 构建输入或其他自建包。
 - 内核缓存签名密钥为 `tb321fu-kernel-1`；公钥在 `modules/system/prebuilt-kernel-impl.nix`，私钥不入库。更新内核后必须重编、签名、替换缓存并移除旧条目。

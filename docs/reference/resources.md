@@ -1,8 +1,8 @@
 # 资产来源与校验值
 
-内核补丁和硬件配置随项目保存；U-Boot、固件、GUF296 传感器/振动载荷和
-Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上游下载，
-这些二进制不在仓库中保存。日期：2026-12-18。
+内核补丁和硬件配置随项目保存；U-Boot、固件、GUF296 传感器/触觉源码和
+Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上游获取；
+相机栈使用本地补丁覆盖 Nixpkgs 包。二进制包不在仓库中保存。日期：2026-12-25。
 
 ## 启动链（U-Boot）
 
@@ -43,7 +43,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 - `resources/hardware/ucm/`：`system_files/usr/share/alsa/ucm2/` 中 TB321FU 相关的
   Qualcomm/codecs/conf.d 覆盖文件；
 - `resources/hardware/wireplumber/51-lenovo-tb321fu-alsa.conf`；
-- `resources/hardware/udev/`：TB321FU 触摸方向、DMA-heap、传感器 udev 规则。
+- `resources/hardware/udev/`：TB321FU 触摸方向和 DMA-heap udev 规则。
 
 ## Denial（官方 GitHub release）
 
@@ -70,21 +70,44 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
     `6c696d176776df9f0e726da087d27869e52c6748d437dcfc26452a91eaf0d688`。
 - 以上包由 `pkgs/droidloom/default.nix` 通过 `fetchurl` 下载，不在仓库中保存。
 
-## 传感器与振动（GUF296）
+## 传感器与触觉（GUF296 源码）
 
-- `modules/hardware/tb321fu-sensors-package` 在构建时从
-  <https://github.com/GUF296/tb321fu-sensor-debs> release
-  `tb321fu-sensor-debs-20260627.1` 下载
-  `tb321fu-sensor-debs_20260627.1_arm64.tar.gz`（sha256
-  `62ebf6fb41730b9f52da2efc99ac5807fd41dd39d7f97dea070ba5f5ce34ab10`），
-  解出其中四个 deb。
-- `modules/hardware/tb321fu-haptics-package` 在构建时从
-  <https://github.com/GUF296/tb321fu-haptics-debs> release
-  `tb321fu-haptics-debs-20260627.2` 下载
-  `tb321fu-haptics-debs_20260627.2_arm64.tar.gz`（sha256
-  `5a87f510ad07ba60a8a2a663a0782e6f186a56b1586d52c816425fab45b20a37`）。
-  只使用用户态脚本、测试工具与 udev 规则；7.1.1 的外置 `.ko` 不使用（内核驱动
-  由 armada 内核提供）。
+- `modules/hardware/tb321fu-sensors-package` 从 GUF296 源码构建：
+  - <https://github.com/GUF296/libssc>，commit
+    `b7719402d5d45f64d8ac533ff02698fdd84e1edc`，hash
+    `sha256-jEL28MXkLvcwxhN1QULinAMJiYwQm0fs6UPMgOEvmCs=`；
+  - <https://github.com/GUF296/hexagonrpc>，commit
+    `86d7a139ef35bb2e62ea13bd7b166a1ec08a4b97`，hash
+    `sha256-eoD9TVBBkfU7F3GAQmcVXcQofHsJKc96n5oatl9K/SI=`；
+  - <https://github.com/GUF296/iio-sensor-proxy>，commit
+    `4054d61222b473c1b172a04faf0677845201ec7f`，hash
+    `sha256-/fj9cft6sdV1VI9RY4gobbBIoTkXrAwizwgxlzV/iM8=`；
+  - <https://github.com/GUF296/tb321fu-sensor-debs>，commit
+    `6e8d99cef4b42c5567dbdf88d712dc45fa23d887`，hash
+    `sha256-x58SEpTtufDjxRPEacL8qo2y9qao4UoQttbKTV6QNrU=`，提供传感器数据和
+    `80-tb321fu-qcom-sns.rules`；
+  - `sns-init.nix` 是仓库内的注册表初始化脚本，调用 hexagonrpc 和传感器数据。
+- `modules/hardware/tb321fu-haptics-package` 从
+  <https://github.com/GUF296/tb321fu-haptics-debs> 的 commit
+  `f25d3a29d83a3c8a2f63bcc56306818e5973f994` 获取（hash
+  `sha256-ekRDAK5+gjFV3YN48itfy+m3zJcyteUeGTO0X3VtdQE=`），只使用用户态脚本、
+  固件、测试工具与 udev 规则；7.1.1 的外置 `.ko` 不使用（内核驱动由 armada
+  内核提供）。
+
+## 相机栈（GUF296 与 libcamera 0.8.0）
+
+- `modules/hardware/tb321fu-camera-package/patches` 保存本地补丁：
+  - `0001-y700-camera-stack.patch`：把 GUF296 的 Y700 相机支持移植到
+    libcamera 0.8.0，包含 GC13A0/SC202CS/SC820CS、自动对焦、闪光和 8x 增益上限；
+  - `0002-increase-af-stats-rate.patch`：每帧计算 FocusFoM；
+  - `0003-pipewire-auto-af-trigger.patch`：PipeWire 用 Auto+Trigger 触发自动对焦；
+  - `0004-wireplumber-y700-camera-label.patch`：把 SC202CS 标为
+    `Built-in Back Camera (Macro)`，让 GNOME Camera 的默认后摄匹配主摄。
+- Y700 相机改动的上游来源是 GUF296 的 libcamera 分支
+  <https://github.com/GUF296/ubuntu-y700-build-ci>；补丁适配
+  Nixpkgs 26.11 的 libcamera 0.8.0、PipeWire 1.6.12 和 WirePlumber 0.5.19。
+- 相机画质目前只达到扫码水平；推荐 GNOME Camera（Flatpak
+  `org.gnome.Snapshot`）。Denial Camera 继续由 Phonewave 提供。
 
 ## Denial 应用（denial-apps，官方包仓库）
 
@@ -99,8 +122,9 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
   - sha256：`7c62400b4a791b88abe5cef35962eb383356ff2242fa84da12bc26a2f29b9a45`
 - 由 `modules/apps/denial-apps-package/default.nix` 通过 `fetchurl` 下载。
 - Settings 与 Polkit agent 由 Denial 自身的包提供，不在这四个包中。
-- 这些包是 Arch Linux ARM 二进制；calls/messages/camera/sensors 分别需要 Phonewave 的
-  dmail/braun/steinerd 才能工作，当前镜像未安装 Phonewave 设备栈。
+- 这些包是 Arch Linux ARM 二进制；Camera/Sensors 依赖 Phonewave 的
+  braun/steinerd，由 `modules/apps/denial-apps-impl.nix` 提供并在
+  `config/apps.nix` 默认启用；Messages 所需的 dmail 不在本仓库配置中。
 
 ## 说明
 
@@ -119,6 +143,7 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 - Lenovo/Qualcomm 固件为专有，上游明确不授予许可证；构建时下载，不在仓库中保存；见
   [PROPRIETARY.md](../../PROPRIETARY.md)。
-- GUF296 的传感器/振动载荷也没有开源许可；构建时下载，不在仓库中保存；见
-  [PROPRIETARY.md](../../PROPRIETARY.md)。
+- GUF296 的 libssc、hexagonrpc 和 iio-sensor-proxy 按 GPL-3.0-only 授权；
+  GUF296 的传感器数据和触觉固件/载荷没有仓库级许可，可能包含未单独许可的厂商
+  数据；这些文件在构建时获取，不在仓库中保存，见 [PROPRIETARY.md](../../PROPRIETARY.md)。
 - 内核补丁/DTS 保留 GPL-2.0 或 BSD-3-Clause 等各自 SPDX 声明。

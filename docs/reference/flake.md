@@ -18,6 +18,7 @@
 - `prebuilt-kernel`
 - `tb321fu-reboot`
 - `tb321fu-audio`
+- `tb321fu-camera`
 - `tb321fu-sensors`
 - `tb321fu-gpu-devfreq`
 

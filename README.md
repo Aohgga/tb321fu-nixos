@@ -44,6 +44,16 @@ cd images/out && ./flash.sh
 - `images/`：镜像构建；`tools/`：构建、检查和镜像脚本。
 - `docs/`：用户、维护和参考文档。
 
+## 相机
+
+仓库已接入 Y700 的 libcamera/PipeWire 相机栈。当前画质只达到扫码水平；推荐使用 GNOME Camera（Flatpak `org.gnome.Snapshot`）：
+
+```bash
+flatpak install flathub org.gnome.Snapshot
+```
+
+Denial Camera 仍通过 Phonewave 的 `braun` 服务提供，保留不变。
+
 ## 上游与许可
 
 设备支持、固件、内核、Droidloom/Denial 等来源见[资源来源与校验值](docs/reference/resources.md)；内核补丁和 bring-up 记录见[内核](docs/maintainer/kernel.md) 和[经验记录](docs/maintainer/experience.md)。
