@@ -72,6 +72,9 @@ let
       efiBootStub = true;
       netfilterRPFilter = true;
       ia32Emulation = false;
+      # Linux 7.4 only ships the Rust binder driver.  Droidloom needs the
+      # binderfs/binder interfaces that it provides.
+      rust = true;
     };
     buildDTBs = true;
   };

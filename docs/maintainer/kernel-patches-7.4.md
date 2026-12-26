@@ -34,3 +34,7 @@ The kernel configuration was generated on 7.3.9 and is carried forward to
 7.4; the old 7.3.9/7.2.6 descriptions remain in
 [kernel-patches-7.3.9.md](kernel-patches-7.3.9.md) and
 [kernel-patches-7.2.6.md](kernel-patches-7.2.6.md).
+
+Linux 7.4 removed the C binder driver; the configuration enables the Rust
+binder driver through `CONFIG_RUST=y` and `CONFIG_ANDROID_BINDER_IPC_RUST=y`.
+Droidloom's Android cell requires the resulting binderfs/binder devices.

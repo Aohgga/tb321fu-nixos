@@ -4,6 +4,7 @@
 
 - 版本：Linux 7.4；目标架构 aarch64。
 - 启用 `DEBUG_INFO_BTF`、`SCHED_CLASS_EXT`、`LENOVO_SYS_TEMP`、`LENOVO_THERMAL_CONTROL`。
+- Linux 7.4 只包含 Rust binder；配置必须保留 `CONFIG_RUST=y` 和 `CONFIG_ANDROID_BINDER_IPC_RUST=y`，Droidloom 依赖 binderfs/binder 接口。
 - 系统默认运行 `scx_loader`（`scx_lavd`）。
 - 热管理仍是近似实现：Sys-Temp 使用主线温区映射，不是原厂 ADC 通道，也没有原厂热策略 HAL。详见[经验记录](experience.md) 和[7.4 补丁](kernel-patches-7.4.md)。
 
@@ -41,6 +42,7 @@ nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
 ## 构建陷阱
 
 - BTF 构建较重；7.4 已启用 `DEBUG_INFO_BTF` 和 `SCHED_CLASS_EXT`，不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`。
+- 7.4 的 binder 是 Rust 实现；不要禁用 `CONFIG_RUST` 或 `CONFIG_ANDROID_BINDER_IPC_RUST`，否则 Droidloom 的 Android cell 会因找不到 binderfs/binder 设备而反复退出。
 - 内核/BTF 不要在平板上直接构建。
 - 平板本地系统构建前，需要先把新的 `linux-...-modules` 输出（指向真实模块输出的符号链接）导入 store，或者在主机交叉构建完整系统。
 - 主机交叉构建 `device-tree-overlays` 曾因 Python `libfdt` 缺失失败；可在目标机原生构建 DTB，或补齐构建输入。

@@ -12,6 +12,10 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - 7.4 迁移时 `0011-bindings-docs.patch` 已被上游吸收；`0014` 补上
   V4L2 `client_info` 签名适配和 DTS 重复属性清理。`0005a` 是用户自加的
   USB-C 主机优先级补丁，必须保留。
+- 7.4 的 binder 只有 Rust 实现，旧 7.3.9 配置里的
+  `CONFIG_ANDROID_BINDER_IPC`/`CONFIG_ANDROID_BINDERFS` 会被 Kconfig 丢弃；
+  必须保留 `CONFIG_RUST=y`、`CONFIG_ANDROID_BINDER_IPC_RUST=y`。缺少 binder
+  时 Droidloom 的 Android cell 会以 status 1 退出并触发 recovery 循环。
 - Lenovo 官方开源包里的内核是 **6.1.68**，只适合当源码参考；当前系统用
   7.4。官方包没有板级 DTS、ABL/XBL、固件、热策略 HAL；DTS 参考应继续用
   已提取的 stock DTBO。
