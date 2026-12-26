@@ -5,6 +5,7 @@
 - 版本：Linux 7.4；目标架构 aarch64。
 - 启用 `DEBUG_INFO_BTF`、`SCHED_CLASS_EXT`、`LENOVO_SYS_TEMP`、`LENOVO_THERMAL_CONTROL`。
 - Linux 7.4 只包含 Rust binder；配置必须保留 `CONFIG_RUST=y` 和 `CONFIG_ANDROID_BINDER_IPC_RUST=y`，Droidloom 依赖 binderfs/binder 接口。
+- 当前裁剪配置只保留 `ARCH_QCOM`/`ARCH_KIRBY`，启用 `FORTIFY_SOURCE`、`HARDENED_USERCOPY` 和默认 PSI；关闭其他 ARM64 平台、Xen/KVM/VFIO/VirtIO、Hibernation/Kexec/CrashDump、未使用的网络/GPU/文件系统及调试子系统。Rust binder、SELinux、BTF、sched_ext 和 Droidloom 所需的文件系统保留。
 - 系统默认运行 `scx_loader`（`scx_lavd`）。
 - 热管理仍是近似实现：Sys-Temp 使用主线温区映射，不是原厂 ADC 通道，也没有原厂热策略 HAL。详见[经验记录](experience.md) 和[7.4 补丁](kernel-patches-7.4.md)。
 

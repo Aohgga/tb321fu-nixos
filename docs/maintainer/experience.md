@@ -16,6 +16,11 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
   `CONFIG_ANDROID_BINDER_IPC`/`CONFIG_ANDROID_BINDERFS` 会被 Kconfig 丢弃；
   必须保留 `CONFIG_RUST=y`、`CONFIG_ANDROID_BINDER_IPC_RUST=y`。缺少 binder
   时 Droidloom 的 Android cell 会以 status 1 退出并触发 recovery 循环。
+- Lenovo 6.1.68 官方包的 `kirby_defconfig` 是 GKI base 片段，许多 Qualcomm
+  驱动在基础配置里为 `n`，实际作为 `Vendor` 下的 DLKM 编译；不能直接把
+  其中的 `n` 当成 7.4 的裁剪依据。`Vendor/vendor/qcom/opensource` 的
+  audio/display/dataipa/securemsm 等模块可用于核对硬件功能，仍需以 7.4
+  主线驱动为准。
 - Lenovo 官方开源包里的内核是 **6.1.68**，只适合当源码参考；当前系统用
   7.4。官方包没有板级 DTS、ABL/XBL、固件、热策略 HAL；DTS 参考应继续用
   已提取的 stock DTBO。
