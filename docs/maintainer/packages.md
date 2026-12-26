@@ -19,7 +19,7 @@
 - **固件**：`modules/hardware/firmware` 从 `enij90/firmware-lenovo-tb321fu` release 下载；Adreno SQE/GMU 和 WiFi/BT 通用固件由 `linux-firmware` 提供。
 - **GUF296**：`tb321fu-sensors-package` 从 libssc、hexagonrpc、iio-sensor-proxy 和传感器数据仓库源码构建；`tb321fu-haptics-package` 从触觉仓库源码构建。不使用 7.1.1 的外置 `.ko`，内核驱动由 armada 内核提供。
 - **相机栈**：`modules/hardware/tb321fu-camera-package/` 用本地补丁覆盖 Nixpkgs 的 libcamera 0.8.0、PipeWire 1.6.12 和 WirePlumber 0.5.19；补丁来自 GUF296 的 Y700 相机栈并适配 NixOS 0.8.0。
-- **内核/DTS**：Linux 7.3.9 + armada 补丁；来源、补丁分组和未携带内容见[内核补丁](kernel-patches-7.3.9.md)、[旧补丁](kernel-patches-7.2.6.md) 和[资源来源](../reference/resources.md)。
+- **内核/DTS**：Linux 7.4 + armada 补丁；来源、补丁分组和未携带内容见[内核补丁](kernel-patches-7.4.md)、[7.3.9 旧补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md) 和[资源来源](../reference/resources.md)。
 
 ## 更新流程
 

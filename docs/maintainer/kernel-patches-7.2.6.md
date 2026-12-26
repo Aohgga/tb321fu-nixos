@@ -1,7 +1,8 @@
 # Linux 7.2.6 patch reference
 
 This is the archived Armada 7.2.6 patch series. The current build uses the
-7.3.9 set in [kernel-patches-7.3.9.md](kernel-patches-7.3.9.md).
+7.4 set in [kernel-patches-7.4.md](kernel-patches-7.4.md); the 7.3.9 set is
+kept in [kernel-patches-7.3.9.md](kernel-patches-7.3.9.md) for reference.
 
 Patches applied on top of BASE.env. Each entry's `source` is a URL pinned to a
 commit, or `armada` for original work; a URL source with no `notes` is verbatim.

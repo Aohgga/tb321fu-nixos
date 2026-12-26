@@ -1,16 +1,19 @@
 # TB321FU 内核与硬件 bring-up 经验
 
 记录 2026-12 这次内核/热管理/触控/scx 工作的结论，避免以后重复踩坑。
-当前交付状态：内核 7.3.9 + BTF + sched_ext + Lenovo Sys-Temp/Thermal
+当前交付状态：内核 7.4 + BTF + sched_ext + Lenovo Sys-Temp/Thermal
 Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详见下文。
 
 ## 内核、DTB 与预编译缓存
 
-- 当前补丁集是 `pkgs/kernel/patches-7.3.9/` 的 13 个补丁，最后一个是
-  `0013-lenovo-thermal.patch`。DTS 在 `pkgs/kernel/dts/`，由
+- 当前补丁集是 `pkgs/kernel/patches-7.4/` 的 14 个补丁，最后一个是
+  `0014-linux-7.4-fixes.patch`。DTS 在 `pkgs/kernel/dts/`，由
   `pkgs/kernel/default.nix` 放入内核树，不走 patch。
+- 7.4 迁移时 `0011-bindings-docs.patch` 已被上游吸收；`0014` 补上
+  V4L2 `client_info` 签名适配和 DTS 重复属性清理。`0005a` 是用户自加的
+  USB-C 主机优先级补丁，必须保留。
 - Lenovo 官方开源包里的内核是 **6.1.68**，只适合当源码参考；当前系统用
-  7.3.9。官方包没有板级 DTS、ABL/XBL、固件、热策略 HAL；DTS 参考应继续用
+  7.4。官方包没有板级 DTS、ABL/XBL、固件、热策略 HAL；DTS 参考应继续用
   已提取的 stock DTBO。
 - 移植 6.1 热管理代码到 7.3.9 时遇到的实际 API 差异：
   - `platform_driver.remove` 在 7.3.9 返回 `void`。

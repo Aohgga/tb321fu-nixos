@@ -19,7 +19,7 @@
 - [私有材料](maintainer/private.md)：密钥、私有文件和构建安全边界。
 - [经验记录](maintainer/experience.md)：内核、热管理、触控、scx、显示和登录环境的 bring-up 记录。
 - [启动项误删救援](maintainer/rescue.md)：救援镜像、启动项误删后的恢复流程和排查陷阱。
-- [7.3.9 内核补丁](maintainer/kernel-patches-7.3.9.md) 与 [7.2.6 旧补丁参考](maintainer/kernel-patches-7.2.6.md)。
+- [7.4 内核补丁](maintainer/kernel-patches-7.4.md)、[7.3.9 旧补丁](maintainer/kernel-patches-7.3.9.md) 与 [7.2.6 旧补丁参考](maintainer/kernel-patches-7.2.6.md)。
 
 ## 参考
 

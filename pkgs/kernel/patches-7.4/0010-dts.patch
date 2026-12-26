@@ -1,0 +1,145 @@
+diff --git a/arch/arm64/boot/dts/qcom/qcs8550.dtsi b/arch/arm64/boot/dts/qcom/qcs8550.dtsi
+index f0acdd0b1..4d17ea840 100644
+--- a/arch/arm64/boot/dts/qcom/qcs8550.dtsi
++++ b/arch/arm64/boot/dts/qcom/qcs8550.dtsi
+@@ -13,6 +13,15 @@ reserved_memory: reserved-memory {
+ 		#size-cells = <2>;
+ 		ranges;
+ 
++		/* Remote heap for the ADSP static (sensors) PD; the DSP owns it, no-map */
++		adsp_rpc_remote_heap_mem: adsp-rpc-remote-heap {
++			compatible = "shared-dma-pool";
++			alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
++			alignment = <0x0 0x400000>;
++			size = <0x0 0xc00000>;
++			no-map;
++		};
++
+ 
+ 		/* These are 3 types of reserved memory regions here:
+ 		 * 1. Firmware related regions which aren't shared with kernel.
+diff --git a/arch/arm64/boot/dts/qcom/sm8450.dtsi b/arch/arm64/boot/dts/qcom/sm8450.dtsi
+index 05417cb5c..b995bd7d6 100644
+--- a/arch/arm64/boot/dts/qcom/sm8450.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8450.dtsi
+@@ -920,6 +920,7 @@ soc: soc@0 {
+ 		gcc: clock-controller@100000 {
+ 			compatible = "qcom,gcc-sm8450";
+ 			reg = <0x0 0x00100000 0x0 0x1f4200>;
++			power-domains = <&rpmhpd RPMHPD_CX>;
+ 			#clock-cells = <1>;
+ 			#reset-cells = <1>;
+ 			#power-domain-cells = <1>;
+diff --git a/arch/arm64/boot/dts/qcom/sm8550.dtsi b/arch/arm64/boot/dts/qcom/sm8550.dtsi
+index 03f6d40ed..d765acbbe 100644
+--- a/arch/arm64/boot/dts/qcom/sm8550.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8550.dtsi
+@@ -837,6 +837,15 @@ reserved_memory: reserved-memory {
+ 		#size-cells = <2>;
+ 		ranges;
+ 
++		/* Remote heap for the ADSP static (sensors) PD; the DSP owns it, no-map */
++		adsp_rpc_remote_heap_mem: adsp-rpc-remote-heap {
++			compatible = "shared-dma-pool";
++			alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
++			alignment = <0x0 0x400000>;
++			size = <0x0 0xc00000>;
++			no-map;
++		};
++
+ 		hyp_mem: hyp-region@80000000 {
+ 			reg = <0 0x80000000 0 0xa00000>;
+ 			no-map;
+@@ -1183,6 +1192,7 @@ soc: soc@0 {
+ 		gcc: clock-controller@100000 {
+ 			compatible = "qcom,sm8550-gcc";
+ 			reg = <0 0x00100000 0 0x1f4200>;
++			power-domains = <&rpmhpd RPMHPD_CX>;
+ 			#clock-cells = <1>;
+ 			#reset-cells = <1>;
+ 			#power-domain-cells = <1>;
+@@ -3204,6 +3214,9 @@ fastrpc {
+ 					qcom,glink-channels = "fastrpcglink-apps-dsp";
+ 					label = "adsp";
+ 					qcom,non-secure-domain;
++					memory-region = <&adsp_rpc_remote_heap_mem>;
++					/* LPASS, ADSP_HEAP */
++					qcom,vmids = <0x16 0x25>;
+ 					#address-cells = <1>;
+ 					#size-cells = <0>;
+ 
+@@ -4120,8 +4133,9 @@ &mc_virt SLAVE_EBI1 QCOM_ICC_TAG_ALWAYS>,
+ 			mdss_mdp: display-controller@ae01000 {
+ 				compatible = "qcom,sm8550-dpu";
+ 				reg = <0 0x0ae01000 0 0x8f000>,
+-				      <0 0x0aeb0000 0 0x3000>;
+-				reg-names = "mdp", "vbif";
++				      <0 0x0aeb0000 0 0x3000>,
++				      <0 0x0aeac000 0 0x800>;
++				reg-names = "mdp", "vbif", "lutdma";
+ 
+ 				interrupt-parent = <&mdss>;
+ 				interrupts = <0>;
+diff --git a/arch/arm64/boot/dts/qcom/sm8650.dtsi b/arch/arm64/boot/dts/qcom/sm8650.dtsi
+index 86fbb0fd6..5515e3985 100644
+--- a/arch/arm64/boot/dts/qcom/sm8650.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8650.dtsi
+@@ -1716,6 +1716,15 @@ reserved_memory: reserved-memory {
+ 		#size-cells = <2>;
+ 		ranges;
+ 
++		/* Remote heap for the ADSP static (sensors) PD; the DSP owns it, no-map */
++		adsp_rpc_remote_heap_mem: adsp-rpc-remote-heap {
++			compatible = "shared-dma-pool";
++			alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
++			alignment = <0x0 0x400000>;
++			size = <0x0 0xc00000>;
++			no-map;
++		};
++
+ 		hyp_mem: hyp@80000000 {
+ 			reg = <0 0x80000000 0 0xe00000>;
+ 			no-map;
+@@ -3772,6 +3781,8 @@ pcieport0: pcie@0 {
+ 				#address-cells = <3>;
+ 				#size-cells = <2>;
+ 				ranges;
++
++				phys = <&pcie0_phy>;
+ 			};
+ 		};
+ 
+@@ -3980,6 +3991,8 @@ pcie1_port0: pcie@0 {
+ 				#address-cells = <3>;
+ 				#size-cells = <2>;
+ 				ranges;
++
++				phys = <&pcie1_phy>;
+ 			};
+ 		};
+ 
+@@ -4569,6 +4582,10 @@ fastrpc {
+ 
+ 					qcom,non-secure-domain;
+ 
++					memory-region = <&adsp_rpc_remote_heap_mem>;
++					/* LPASS, ADSP_HEAP */
++					qcom,vmids = <0x16 0x25>;
++
+ 					#address-cells = <1>;
+ 					#size-cells = <0>;
+ 
+@@ -5681,9 +5698,11 @@ &mc_virt SLAVE_EBI1 QCOM_ICC_TAG_ALWAYS>,
+ 			mdss_mdp: display-controller@ae01000 {
+ 				compatible = "qcom,sm8650-dpu";
+ 				reg = <0 0x0ae01000 0 0x8f000>,
+-				      <0 0x0aeb0000 0 0x3000>;
++				      <0 0x0aeb0000 0 0x3000>,
++				      <0 0x0af80000 0 0x7000>;
+ 				reg-names = "mdp",
+-					    "vbif";
++					    "vbif",
++					    "lutdma";
+ 
+ 				interrupts-extended = <&mdss 0>;
+ 

@@ -79,8 +79,8 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 - 镜像构建使用 `tools/nix-aarch64.sh` 和私有 chroot store，不需要宿主机全局 binfmt。
 - [config/flake.nix](../../config/flake.nix) 的 `images.tb321fu` 和 `images.tb321fuMinimal` 是镜像入口；`tools/build-image.sh` 使用 config flake。两个 rootfs 都把完整仓库放在 `/etc/nixos`。
 - 预编译内核缓存位于 [prebuilt/kernel/](../../prebuilt/kernel/)，由 `modules/system/prebuilt-kernel.nix` 作为本地 substituter 注册；只覆盖内核输出，不含模块、initrd 构建输入或其他自建包。
-- 当前内核 7.3.9 启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control，系统默认运行 `scx_loader`（`scx_lavd`）。维护细节见[内核与预编译缓存](kernel.md) 和[经验记录](experience.md)。
-- 内核补丁和上游来源见[7.3.9 补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md) 和[资源来源](../reference/resources.md)。
+- 当前内核 7.4 启用 BTF、sched_ext、Lenovo Sys-Temp/Thermal Control，系统默认运行 `scx_loader`（`scx_lavd`）。维护细节见[内核与预编译缓存](kernel.md) 和[经验记录](experience.md)。
+- 内核补丁和上游来源见[7.4 补丁](kernel-patches-7.4.md)、[7.3.9 旧补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md) 和[资源来源](../reference/resources.md)。
 
 ## 包与资源
 

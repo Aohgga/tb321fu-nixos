@@ -2,10 +2,10 @@
 
 ## 当前内核
 
-- 版本：Linux 7.3.9；目标架构 aarch64。
+- 版本：Linux 7.4；目标架构 aarch64。
 - 启用 `DEBUG_INFO_BTF`、`SCHED_CLASS_EXT`、`LENOVO_SYS_TEMP`、`LENOVO_THERMAL_CONTROL`。
 - 系统默认运行 `scx_loader`（`scx_lavd`）。
-- 热管理仍是近似实现：Sys-Temp 使用主线温区映射，不是原厂 ADC 通道，也没有原厂热策略 HAL。详见[经验记录](experience.md) 和[7.3.9 补丁](kernel-patches-7.3.9.md)。
+- 热管理仍是近似实现：Sys-Temp 使用主线温区映射，不是原厂 ADC 通道，也没有原厂热策略 HAL。详见[经验记录](experience.md) 和[7.4 补丁](kernel-patches-7.4.md)。
 
 ## 配置与输入锁定
 
@@ -20,7 +20,7 @@
 
 ```bash
 STORE="$HOME/.cache/tb321fu-nixroot"
-KEY="$HOME/.cache/tb321fu-kernel-key.sec"
+KEY="$HOME/Documents/tb321fu-kernel-key/tb321fu-kernel-key.sec"
 
 KERNEL="$(nix --store "$STORE" build --no-link --print-out-paths \
   ./config#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel)"
@@ -40,12 +40,12 @@ nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
 
 ## 构建陷阱
 
-- BTF 构建较重；7.3.9 已启用 `DEBUG_INFO_BTF` 和 `SCHED_CLASS_EXT`，不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`。
+- BTF 构建较重；7.4 已启用 `DEBUG_INFO_BTF` 和 `SCHED_CLASS_EXT`，不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`。
 - 内核/BTF 不要在平板上直接构建。
 - 平板本地系统构建前，需要先把新的 `linux-...-modules` 输出（指向真实模块输出的符号链接）导入 store，或者在主机交叉构建完整系统。
 - 主机交叉构建 `device-tree-overlays` 曾因 Python `libfdt` 缺失失败；可在目标机原生构建 DTB，或补齐构建输入。
 - 内核改动用 `nixos-rebuild boot`，重启验证后再日常 `switch`，保留旧 generation 作为回退。
-- 内核补丁和 DTS 来源见[7.3.9 补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md)；完整 bring-up 记录见[经验记录](experience.md)。
+- 内核补丁和 DTS 来源见[7.4 补丁](kernel-patches-7.4.md)、[7.3.9 旧补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md)；完整 bring-up 记录见[经验记录](experience.md)。
 
 ## 验证
 

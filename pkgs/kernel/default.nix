@@ -1,5 +1,5 @@
 # 自定义原因：Nixpkgs 官方内核没有 TB321FU/SM8650 的 Y700 补丁、DTS 和
-# 配置；这里基于 Linux 7.3.9 应用 Armada/GUF296 补丁，生成该设备的内核。
+# 配置；这里基于 Linux 7.4 应用 Armada/GUF296 补丁，生成该设备的内核。
 { pkgs }:
 let
   inherit (pkgs) lib;
@@ -40,27 +40,28 @@ let
   );
 
   patchNames = builtins.filter (x: x != "") (
-    lib.splitString "\n" (builtins.readFile ./series-7.3.9)
+    lib.splitString "\n" (builtins.readFile ./series-7.4)
   );
 
   # The patch set is the TB321FU subset of armada-tb321fu's 7.2.6 series,
-  # rebased onto Linux 7.3.9 and grouped by subsystem; the old per-patch
-  # armada 7.2.6 series is kept in ./patches for reference.
+  # rebased onto Linux 7.3.9 and then 7.4 and grouped by subsystem; the old
+  # 7.2.6 and 7.3.9 series are kept for reference.
   kernelPatches = map (name: {
     inherit name;
-    patch = ./patches-7.3.9 + "/${name}";
+    patch = ./patches-7.4 + "/${name}";
   }) patchNames;
 
   baseKernel = pkgs.linuxKernel.manualConfig {
     pname = "linux-tb321fu";
-    version = "7.3.9";
-    modDirVersion = "7.3.9";
+    version = "7.4";
+    modDirVersion = "7.4.0";
     src = pkgs.fetchurl {
-      url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz";
-      hash = "sha256-C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=";
+      url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz";
+      hash = "sha256-WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=";
     };
     inherit kernelPatches;
-    # The config is generated the same way as armada's kernel, on 7.3.9:
+    # The config is generated the same way as armada's kernel, initially on
+    # 7.3.9 and carried forward to 7.4:
     #   make defconfig
     #   scripts/kconfig/merge_config.sh .config config.overrides
     # A pre-generated config is used because nixpkgs' interactive

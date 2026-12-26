@@ -1,4 +1,7 @@
-# Linux 7.3.9 patch set for TB321FU
+# Linux 7.3.9 patch set for TB321FU (previous)
+
+This is the previous 7.3.9 set. The active kernel is now Linux 7.4; see
+[kernel-patches-7.4.md](kernel-patches-7.4.md).
 
 The active kernel is upstream Linux **7.3.9** (`cdn.kernel.org`) plus the
 fourteen grouped patches in `patches-7.3.9/` (order in `series-7.3.9`).  The

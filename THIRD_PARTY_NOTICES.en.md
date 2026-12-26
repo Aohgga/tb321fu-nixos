@@ -25,8 +25,8 @@ custom notices are in [LICENSES/upstream/](LICENSES/upstream/). See
 
 ## Linux kernel and device trees
 
-- Source: Linux 7.3.9, <https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz>
-  (SHA-256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`), plus the patches,
+- Source: Linux 7.4, <https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz>
+  (SHA-256 `WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=`), plus the patches,
   configuration and DTS under [pkgs/kernel/](pkgs/kernel/).
 - License: GPL-2.0 for the kernel and kernel patches; the DTS files also carry
   BSD-3-Clause and other SPDX notices. Individual patches in
@@ -38,7 +38,7 @@ custom notices are in [LICENSES/upstream/](LICENSES/upstream/). See
 
 ### Source availability for the prebuilt kernel
 
-The complete corresponding source for the prebuilt kernel is Linux 7.3.9 from
+The complete corresponding source for the prebuilt kernel is Linux 7.4 from
 the URL above together with the patches and configuration in `pkgs/kernel/`.
 The repository owner offers, for at least three years from the date a binary is
 distributed from this repository, to provide a copy of that corresponding source

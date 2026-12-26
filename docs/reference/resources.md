@@ -24,17 +24,18 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 ## 内核补丁与 DTS（armada-tb321fu）
 
-- 当前构建版本：Linux 7.3.9，补丁为 TB321FU 子集在 7.3.9 上的 13 个分组补丁
-  （`pkgs/kernel/patches-7.3.9/`、`series-7.3.9`），外加
+- 当前构建版本：Linux 7.4，补丁为 TB321FU 子集在 7.4 上的 14 个分组补丁
+  （`pkgs/kernel/patches-7.4/`、`series-7.4`；`0011` 已被 7.4 上游吸收，
+  `0014` 为 7.4 兼容修复），外加
   `pkgs/kernel/dts/sm8650-lenovo-tb321fu*.dts`。
 - 来源：<https://github.com/enij90/armada-tb321fu>，
   commit `af373b1b0545ecb6796c0cba734429e7a71102f4`（main）的 7.2.6 补丁集；
   原始 387 个 armada 7.2.6 补丁仅作参考，位于 `pkgs/kernel/patches/`，
   当前构建不使用。
-- 内核源码：`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz`，
-  sha256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`（SRI）。
-- 完整内核配置在 7.3.9 上由 defconfig + armada 的 `config.overrides` 通过
-  `scripts/kconfig/merge_config.sh` 重新生成，保存为 `pkgs/kernel/config`。
+- 内核源码：`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz`，
+  sha256 `WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=`（SRI）。
+- 完整内核配置最初在 7.3.9 上由 defconfig + armada 的 `config.overrides`
+  生成并保存为 `pkgs/kernel/config`，7.4 暂时沿用该配置。
 
 ## 音频/udev 用户态配置（armada-tb321fu）
 

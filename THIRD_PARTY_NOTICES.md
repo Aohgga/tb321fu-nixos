@@ -13,14 +13,14 @@
 
 ## Linux 内核和设备树
 
-- 源码：Linux 7.3.9，<https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz>
-  （SHA-256 `C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=`），加上 [pkgs/kernel/](pkgs/kernel/) 下的补丁、配置和 DTS。
+- 源码：Linux 7.4，<https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz>
+  （SHA-256 `WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=`），加上 [pkgs/kernel/](pkgs/kernel/) 下的补丁、配置和 DTS。
 - 许可：内核和内核补丁为 GPL-2.0；DTS 文件还带有 BSD-3-Clause 等 SPDX 声明。[pkgs/kernel/patches/](pkgs/kernel/patches/) 中的各补丁保留自己的 SPDX 和版权声明。许可证见 [LICENSES/GPL-2.0-only.txt](LICENSES/GPL-2.0-only.txt) 和 [LICENSES/BSD-3-Clause.txt](LICENSES/BSD-3-Clause.txt)。
 - [prebuilt/kernel/](prebuilt/kernel/) 中的预编译内核缓存是上述内核源码和补丁的二进制构建。
 
 ### 预编译内核的源码提供
 
-预编译内核的完整对应源码是上述 URL 的 Linux 7.3.9，加上 `pkgs/kernel/` 中的补丁和配置。仓库所有者承诺：自本仓库每次分发二进制之日起至少三年内，可经 <https://github.com/Aohgga/tb321fu-nixos/issues> 请求提供该对应源码副本。该承诺仅适用于 `prebuilt/kernel/` 中的预编译内核二进制。
+预编译内核的完整对应源码是上述 URL 的 Linux 7.4，加上 `pkgs/kernel/` 中的补丁和配置。仓库所有者承诺：自本仓库每次分发二进制之日起至少三年内，可经 <https://github.com/Aohgga/tb321fu-nixos/issues> 请求提供该对应源码副本。该承诺仅适用于 `prebuilt/kernel/` 中的预编译内核二进制。
 
 ## GUF296
 
