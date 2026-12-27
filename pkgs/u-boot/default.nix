@@ -10,6 +10,18 @@ let
   defconfig = "qcom_defconfig";
   configText = builtins.readFile ./tb321fu/tb321fu.config;
 
+  # U-Boot 的 VIDEO_LOGO 绘制在视频设备探测时完成。使用与 AOHG UKI
+  # .splash 相同的构图，尺寸取 TB321FU 的 simplefb framebuffer 1600x2560。
+  # 全屏黑底 + 居中 220px NixOS 雪花。
+  splashLogo = buildPkgs.runCommand "tb321fu-u-boot-splash.bmp" {
+    nativeBuildInputs = [ buildPkgs.imagemagick ];
+  } ''
+    magick -size 1600x2560 xc:black \
+      \( ${buildPkgs.nixos-icons}/share/icons/hicolor/1024x1024/apps/nix-snowflake-white.png \
+      -resize 220x220 \) \
+      -gravity center -composite -colors 256 -compress RLE BMP3:$out
+  '';
+
   # 复用参考实现的共享修好：无主机时 ACM 控制台不阻塞、按键事件、
   # SPMI/PMIC GPIO 输入、simplefb 属性、SM8650 USB/UFS 时钟与 UFS OPP。
   # PM8550B 驱动不启用；TB321FU 的 eUSB2 伙伴是 NXP PTN3222，由
@@ -61,6 +73,10 @@ let
             arch/arm/dts/sm8650-lenovo-tb321fu-u-boot.dtsi
           install -m 644 ${./tb321fu/tb321fu.env} \
             board/qualcomm/tb321fu.env
+          install -m 644 ${splashLogo} drivers/video/u_boot_logo.bmp
+          substituteInPlace drivers/video/video-uclass.c \
+            --replace-fail 'video_bmp_display(dev, map_to_sysmem(data), -4, 4, true)' \
+                           'video_bmp_display(dev, map_to_sysmem(data), 0, 0, false)'
         '';
     });
 

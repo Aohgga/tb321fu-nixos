@@ -68,7 +68,7 @@ Qualcomm ABL → boot_a U-Boot → super → systemd-boot
 ## 配置分层
 
 - 设备层：[base.nix](../../base.nix) 和根 flake；不包含桌面、应用、主用户等可选功能。
-- 主机层：[config/configuration.nix](../../config/configuration.nix) 导入主用户、UMBRIEL、会话、mouselook、Noctalia 键盘、Denial、Droidloom、Denial 应用和 Steam 等功能模块，以及三个值文件；[config/minimal.nix](../../config/minimal.nix) 是不导入这些模块的精简主机。
+- 主机层：[config/configuration.nix](../../config/configuration.nix) 导入主用户、UMBRIEL、会话、mouselook、Noctalia 锁屏键盘插件、Denial、Droidloom、Denial 应用和 Steam 等功能模块，以及三个值文件；桌面独立键盘由 `config/desktop.nix` 安装；[config/minimal.nix](../../config/minimal.nix) 是不导入这些模块的精简主机。
 - 值文件：`config/system.nix`、`config/desktop.nix`、`config/apps.nix`；只放启用开关和需要修改的值。
 - 模块实现：[modules/](../../modules/) 放启动链、硬件和各功能实现；不要把实现塞进 `config/`。
 - 官方 NixOS 选项默认值不重写；需要修改的值才写进 `config/`。

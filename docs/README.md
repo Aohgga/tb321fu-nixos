@@ -5,7 +5,8 @@
 ## 用户文档
 
 - [安装](user/install.md)：准备、构建镜像、刷入、首次启动和更新系统。
-- [使用](user/usage.md)：Droidloom、UMBRIEL 键盘、热点和日常行为。
+- [使用](user/usage.md)：Droidloom、UMBRIEL、屏幕键盘、热点和日常行为。
+- [屏幕键盘](user/keypad.md)：独立键盘的触发、CSS、预留、模糊和锁屏回退。
 - [定制](user/customize.md)：修改配置值、应用、用户名、功能和模块。
 - [限制](user/limitations.md)：已知缺口、私有配置和安全边界。
 - [AI 安装](user/ai-install.md)：让 AI 协助安装的提示词和工作流程。

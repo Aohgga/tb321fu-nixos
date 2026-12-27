@@ -27,6 +27,7 @@
 - 启动链保留：ABL → `boot_a` U-Boot → `super` → systemd-boot → 内核/initrd/DTB。不要用标准 NixOS 安装流程替换。
 - `boot_a` 只能在用户明确授权刷机时更新；`switch` 不更新它。
 - greetd 登录键盘由 Noctalia Greeter 客户端内置；不要重新引入 Squeekboard 或在 greeter 中启用 Fcitx5。wlroots 触摸提前 remap 补丁、greeter 的 `DSI-1` 触摸映射和 Noctalia 键盘补丁不要删除。
+- 桌面触屏键盘由独立程序 `tb321fu-keypad` 提供；`modules/desktop/tb321fu-noctalia-keypad.nix` 中的 Noctalia 插件只保留给锁屏，不要删除锁屏回退或重新让插件接管桌面键盘。
 - Noctalia Greeter 使用 nixpkgs 模块生成配置和状态目录；免密外观同步使用 `passwordlessSyncUsers`，不要依赖运行时写入 `/etc`。
 - 主题集中在 `config/desktop.nix` 的主题块里；XDG 基础目录和用户目录使用官方模块/包。
 - `home/` 是类 Stow 布局，Nix 不部署、不覆盖点文件；`resources/` 只放静态输入；`prebuilt/kernel/` 是唯一预编译缓存。

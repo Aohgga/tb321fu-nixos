@@ -15,7 +15,8 @@
 - **Denial**：GitHub release `v0.7.6`；`pkgs/denial` 用 `fetchurl` 下载 Arch aarch64 包。
 - **Droidloom**：GitHub release `packages`；`pkgs/droidloom` 下载 runtime/image/base（aarch64 gapps 在 `programs.droidloom.gapps = true` 时下载）。具体版本与哈希见[资源来源](../reference/resources.md)。
 - **Denial 应用**：官方包仓库 `https://packages.denialwm.org/phone/aarch64/`；`modules/apps/denial-apps-package` 用 `fetchurl` 获取。Settings 与 Polkit agent 由 Denial 包提供。
-- **U-Boot**：`pkgs/u-boot` 用 nixpkgs 的 U-Boot 和本地补丁在仓库内构建，不下载外部启动镜像。
+- **U-Boot**：`pkgs/u-boot` 用 nixpkgs 的 U-Boot 和本地补丁在仓库内构建，不下载外部启动镜像；正常启动时显示 1600x2560 的 NixOS 雪花启动图。
+- **独立键盘**：`pkgs/tb321fu-keypad` 是仓库内的 C++ 程序，直接构建；桌面由 `config/desktop.nix` 安装，旧 Noctalia 插件只保留给锁屏。
 - **固件**：`modules/hardware/firmware` 从 `enij90/firmware-lenovo-tb321fu` release 下载；Adreno SQE/GMU 和 WiFi/BT 通用固件由 `linux-firmware` 提供。
 - **GUF296**：`tb321fu-sensors-package` 从 libssc、hexagonrpc、iio-sensor-proxy 和传感器数据仓库源码构建；`tb321fu-haptics-package` 从触觉仓库源码构建。不使用 7.1.1 的外置 `.ko`，内核驱动由 armada 内核提供。
 - **相机栈**：`modules/hardware/tb321fu-camera-package/` 用本地补丁覆盖 Nixpkgs 的 libcamera 0.8.0、PipeWire 1.6.12 和 WirePlumber 0.5.19；补丁来自 GUF296 的 Y700 相机栈并适配 NixOS 0.8.0。

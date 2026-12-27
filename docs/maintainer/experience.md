@@ -147,13 +147,21 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 
 - 桌面会话仍使用 Fcitx5 作为输入法；greetd 登录键盘由 Noctalia Greeter
   客户端内置，Squeekboard 不再启动。
-  UMBRIEL 桌面/锁屏的触屏键盘由本地 Noctalia 插件 `tb321fu/keypad` 提供；源在
+- 桌面触屏键盘已切换为独立的 `tb321fu-keypad`（源码
+  `pkgs/tb321fu-keypad/`，由 `config/desktop.nix` 安装）。它使用原生
+  Wayland layer-shell、`wl_shm`、Cairo/Pango 和 `/dev/uinput`，不依赖
+  Noctalia 插件；热角和 `Mod+Shift+Escape` 在
+  `home/umbriel/.config/umbriel/config.toml` 中调用 `spawn tb321fu-keypad`，
+  Noctalia 顶栏按钮在 `home/noctalia/.local/state/noctalia/settings.toml`
+  中优先运行独立程序，找不到时回退旧插件；模糊规则和 `animation.layers`
+  也在 UMBRIEL 配置中。键盘配置与 CSS 见[屏幕键盘](../user/keypad.md)。
+- 旧的 Noctalia 插件 `tb321fu/keypad` 现在只用于锁屏：源在
   `home/noctalia/.local/share/noctalia/plugins/tb321fu-keypad/`，
   `modules/desktop/tb321fu-noctalia-keypad.nix` 用 tmpfiles 把它链接到
-  `~/.local/share/noctalia/plugins/`。插件在 `settings.toml` 的
-  `[plugins].enabled` 中启用，顶栏 `Keyboard` 按钮和 UMBRIEL 快捷键调用
-  `noctalia msg plugin tb321fu/keypad:control all toggle`。
-- 桌面键盘是固定 layer，不使用浮动、拖动或 panel 模式。layer 配置为
+  `~/.local/share/noctalia/plugins/`。它在 `settings.toml` 的
+  `[plugins].enabled` 中启用，`lockscreen-keypad@DSI-1` widget 仍使用它；
+  锁屏覆盖普通 layer-shell surface，独立键盘无法显示在锁屏之上。
+- 旧的 Noctalia 插件键盘是固定 layer，不使用浮动、拖动或 panel 模式。layer 配置为
   `layer = "top"`、`height = 336`、`exclusive_zone = 336`、
   `anchors = ["bottom","left","right"]`、`keyboard = "none"`、
   `output = "focused"`、`visible = false`；外层左右下边距 8、上边距 0。
@@ -166,7 +174,7 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - 锁屏键盘使用 `lockscreen-keypad@DSI-1` widget，默认隐藏，只渲染一个
   “显示键盘”按钮；点击后显示完整键盘，底行收起按钮再次隐藏。锁屏 widget
   宿主的背景和阴影关闭，键盘根容器保留 `surface_container` 背景及边框。
-  锁屏 widget 固定在 324px 高；桌面与锁屏的键盘都只能手动开关，输入框聚焦
+  锁屏 widget 固定在 324px 高；桌面独立键盘和锁屏插件都只能手动开关，输入框聚焦
   不会自动弹出。Fcitx5 焦点插件的源码保留在
   `modules/desktop/keypad-focus-fcitx5/`，但没有安装，因此不监听输入框焦点。
 - 登录管理器现在是 greetd。greeter 会话使用独立的 UMBRIEL compositor

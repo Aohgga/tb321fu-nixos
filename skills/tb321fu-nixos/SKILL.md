@@ -44,4 +44,5 @@ sudo nixos-rebuild switch --flake ./config#tb321fu
 - 不为了构建通过而修改内核固定输入或删除功能。
 - 不替换 `boot_a` 上的 U-Boot，不把 `boot_a` 纳入 `switch`。
 - 不要重新引入 Squeekboard，不要删掉 UMBRIEL 触摸提前 remap 补丁。
+- 桌面键盘由独立 `tb321fu-keypad` 提供；Noctalia 插件只保留给锁屏，不要删除锁屏回退。
 - 每次提交前运行 `tools/check.sh --skip-eval` 并检查 `git diff --cached`；一批完整改动验证后再提交。

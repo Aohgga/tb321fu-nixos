@@ -294,7 +294,7 @@ glyph = "keyboard"
 type = "custom_button"
 
     [widget.Keyboard.actions]
-    left = "exec /run/current-system/sw/bin/noctalia msg plugin tb321fu/keypad:control all toggle"
+    left = "exec sh -c \"if [ -x /run/current-system/sw/bin/tb321fu-keypad ]; then exec /run/current-system/sw/bin/tb321fu-keypad; else exec /run/current-system/sw/bin/noctalia msg plugin tb321fu/keypad:control all toggle; fi\""
 
 [widget.Kitty]
 capsule = true

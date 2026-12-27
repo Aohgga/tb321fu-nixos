@@ -2,6 +2,7 @@
 let
   user = config.tb321fu.primaryUser.name;
   home = config.users.users.${user}.home;
+  keypad = pkgs.callPackage ../pkgs/tb321fu-keypad { };
 
   # Qt6 的 xcb 光标实现不读 XCURSOR_THEME，只认 Xcursor.theme 资源。
   defaultCursor = pkgs.runCommand "default-cursor" { } ''
@@ -30,6 +31,11 @@ in
       programs.ydotool.enable = true;
       hardware.uinput.enable = true;
       tb321fu.primaryUser.extraGroups = [ config.programs.ydotool.group ];
+    }
+
+    # 独立屏幕键盘；Noctalia 中的旧插件只保留给锁屏使用。
+    {
+      environment.systemPackages = [ keypad ];
     }
 
     # 输入法

@@ -8,6 +8,8 @@ Droidloom/Denial/Denial 应用的 Arch aarch64 二进制包都在构建时从上
 
 - `boot_a` 由 `pkgs/u-boot` 用 nixpkgs 的 U-Boot v2026.10 和
   `pkgs/u-boot/patches/` 中的本地补丁构建，不下载外部启动镜像。
+- 正常启动时 U-Boot 显示 1600x2560 的 NixOS 雪花启动图，图像在构建时由
+  `pkgs/u-boot` 从 nixpkgs 的 `nixos-icons` 生成。
 - ABL 加载 `boot_a` 的 U-Boot；U-Boot 从 `super` 加载 systemd-boot，
   再加载内核、initrd 和 DTB。`images/default.nix` 负责将 U-Boot 镜像写入
   `boot.img`。

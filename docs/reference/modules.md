@@ -32,7 +32,7 @@
 | `modules/desktop/tb321fu-umbriel.nix` | `tb321fu.desktop.umbriel.enable` | `false` | `true` |
 | `modules/desktop/tb321fu-session.nix` | `tb321fu.desktop.session.enable` | `false` | `true` |
 | `modules/desktop/tb321fu-mouselook.nix` | `tb321fu.desktop.mouselook.enable` | `false` | `true` |
-| `modules/desktop/tb321fu-noctalia-keypad.nix` | 无选项 | — | 被直接导入，始终生效 |
+| `modules/desktop/tb321fu-noctalia-keypad.nix` | 无选项 | — | Noctalia 键盘插件，保留给锁屏 |
 | `modules/apps/denial.nix` | `programs.denial.enable` | `false` | `true` |
 | 同上 | `programs.denial.polkitAgent.enable`、`programs.denial.ddc.enable` | `true`、`true` | 默认 |
 | `modules/apps/droidloom.nix` | `programs.droidloom.enable` | `false` | `true` |
@@ -41,7 +41,7 @@
 | `modules/apps/tb321fu-antimicrox.nix` | `tb321fu.apps.antimicrox.enable` | `false` | `true` |
 | `modules/apps/tb321fu-steam.nix` | `tb321fu.apps.steam.enable` | `false` | `true` |
 
-`tb321fu-noctalia-keypad` 没有独立开关，导入后立即生效；它依赖 `home/` 里的插件源。
+`tb321fu-noctalia-keypad` 没有独立开关，导入后立即生效；它依赖 `home/noctalia/` 里的锁屏键盘插件源。桌面键盘由 `config/desktop.nix` 安装的独立 `tb321fu-keypad` 程序提供，不是 Nix 模块。
 
 ## 内部实现
 
