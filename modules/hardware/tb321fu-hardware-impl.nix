@@ -53,5 +53,7 @@ in
     "systemd.show_status=1"
     "panic=10"
     "efi=novamap"
+    # deep 挂起会被自动唤醒，固定默认使用 s2idle。
+    "mem_sleep_default=s2idle"
   ];
 }

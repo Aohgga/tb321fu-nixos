@@ -89,6 +89,21 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 - Sys-Temp 温区是 tripless 注册，当前 `mode=disabled`；温度可读，但不会
   触发降温。`thermal_control` 也只是接口；原厂热管理策略和 HAL 仍缺失。
 
+## 挂起与电源键
+
+- TB321FU 在内核 `deep` 挂起模式下会被自动唤醒，当前固定使用 `s2idle`。
+  `modules/hardware/tb321fu-hardware-impl.nix` 通过
+  `mem_sleep_default=s2idle` 设置内核默认值；`config/system.nix` 的
+  `systemd.sleep.settings.Sleep.SuspendMode = "s2idle"` 防止 systemd 的
+  sleep helper 在挂起前把 `/sys/power/mem_sleep` 写回 `deep`。排查时检查
+  `/sys/power/mem_sleep` 中是否为 `[s2idle]`。
+- `services.logind.settings.Login.HandlePowerKey = "ignore"` 已让 logind
+  不处理电源键。UMBRIEL 的 `XF86PowerOff` 设为
+  `allow_when_locked = false`，因此挂起后唤醒那次电源键只恢复显示，不会在
+  锁屏上打开 Noctalia 会话菜单。
+- 已验证的是 aohg-nixos 仓库中的 dinit 版本（`a4806cc`）；本仓库的 systemd
+  版本目前只完成配置求值，尚未在平板上实际验证挂起/恢复。
+
 ## 触控
 
 - stock `nvt_36xxx` 驱动按触摸 IC 的 `nvt_pid` 选择

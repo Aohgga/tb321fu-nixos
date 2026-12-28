@@ -28,4 +28,8 @@
 - 桌面触屏键盘由独立程序 `tb321fu-keypad` 提供（源码 `pkgs/tb321fu-keypad/`，由 `config/desktop.nix` 安装），支持热角、`Mod+Shift+Escape`、Noctalia 顶栏按钮和 CSS 自定义。旧的 Noctalia 插件 `tb321fu/keypad` 只保留给锁屏 `lockscreen-keypad@DSI-1`；该插件不修改 UMBRIEL 或 Noctalia。greetd 登录键盘仍由 Noctalia Greeter 客户端内置。详见[屏幕键盘](keypad.md)。
 - NetworkManager 热点依赖 `dnsmasq` DHCP/DNS 服务，已将其加入 NetworkManager 的运行 PATH。可直接在系统网络设置中创建热点，或使用 `nmcli device wifi hotspot ifname wlp1s0 ...`；WCN7850 的 AP 模式已由 NetworkManager 识别为可用。**Denial Settings 里的 Hotspot 行是上游 denial-apps 的占位项**（其 README 明确写着尚未实现），不能从那里开关；需要使用热点时请用 `nmcli`。
 
+## 挂起与电源键
+
+- TB321FU 挂起使用 `s2idle`；从锁屏恢复时，电源键只负责唤醒屏幕，不会打开 Noctalia 会话菜单。解锁后电源键仍可打开会话菜单。
+
 更多实现细节见[经验记录](../maintainer/experience.md)。

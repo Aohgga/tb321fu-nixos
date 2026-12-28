@@ -124,6 +124,9 @@
       };
       services.gvfs.enable = true;
       services.logind.settings.Login.HandlePowerKey = "ignore";
+      # TB321FU 在 deep 挂起模式下会自动唤醒；systemd 的 sleep helper 可能把
+      # /sys/power/mem_sleep 写回 deep，显式固定到 s2idle。
+      systemd.sleep.settings.Sleep.SuspendMode = "s2idle";
     }
 
     # flatpak

@@ -403,9 +403,10 @@ allow_when_locked = true
 action = "spawn noctalia msg brightness-up 10"
 allow_when_locked = true
 
+# 挂起后会话保持锁定；唤醒那次电源键只恢复显示，不再打开会话菜单。
 [keybinds.XF86PowerOff]
 action = "spawn noctalia msg panel-toggle session"
-allow_when_locked = true
+allow_when_locked = false
 repeat = false
 
 [[layer_rule]]
