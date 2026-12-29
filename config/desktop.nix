@@ -62,7 +62,7 @@ in
             };
             "org/gnome/desktop/interface" = {
               gtk-theme = "adw-gtk3";
-              icon-theme = "Papirus";
+              icon-theme = "Yaru-dark";
               cursor-theme = "Bibata-Modern-Ice";
               cursor-size = lib.gvariant.mkInt32 20;
               font-name = "苹方-简 10";
@@ -76,7 +76,7 @@ in
         "xdg/gtk-3.0/settings.ini".text = ''
           [Settings]
           gtk-theme-name=adw-gtk3
-          gtk-icon-theme-name=Papirus
+          gtk-icon-theme-name=Yaru-dark
           gtk-cursor-theme-name=Bibata-Modern-Ice
           gtk-cursor-theme-size=20
           gtk-font-name=苹方-简 10
@@ -84,7 +84,7 @@ in
         "xdg/gtk-4.0/settings.ini".text = ''
           [Settings]
           gtk-theme-name=adw-gtk3
-          gtk-icon-theme-name=Papirus
+          gtk-icon-theme-name=Yaru-dark
           gtk-cursor-theme-name=Bibata-Modern-Ice
           gtk-cursor-theme-size=20
           gtk-font-name=苹方-简 10
@@ -136,11 +136,13 @@ in
         adw-gtk3
         bibata-cursors
         darkly
+        imagemagick
         kdePackages.kconfig
         kdePackages.kde-gtk-config
         kdePackages.kwidgetsaddons
-        papirus-icon-theme
+        python3
         xrdb
+        yaru-theme
         defaultCursor
       ];
 
