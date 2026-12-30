@@ -1244,10 +1244,10 @@ index 000000000..d16afc8f1
 +	nt36xxx_fw_update.o
 diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
 new file mode 100644
-index 000000000..a92c6acfe
+index 000000000..d101e6412
 --- /dev/null
 +++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
-@@ -0,0 +1,2040 @@
+@@ -0,0 +1,2044 @@
 +/*
 + * Copyright (C) 2010 - 2018 Novatek, Inc.
 + * Copyright (C) 2021 XiaoMi, Inc.
@@ -2975,6 +2975,8 @@ index 000000000..a92c6acfe
 +
 +static void nvt_ts_shutdown(struct spi_device *client)
 +{
++	struct workqueue_struct *wq = ts->event_wq;
++
 +	NVT_LOG("Shutdown driver...\n");
 +
 +	nvt_irq_enable(false);
@@ -2984,7 +2986,9 @@ index 000000000..a92c6acfe
 +		NVT_ERR("Error occurred while unregistering drm_notifier.\n");
 +#endif
 +
-+	destroy_workqueue(ts->event_wq);
++	/* The panel shuts down later and still calls nt36xxx_panel_unpreparing(). */
++	ts->event_wq = NULL;
++	destroy_workqueue(wq);
 +
 +#if NVT_TOUCH_ESD_PROTECT
 +	if (nvt_esd_check_wq) {

@@ -106,6 +106,11 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
 
 ## 触控
 
+- 关机和重启时 SPI 触屏可能先于显示面板关闭。`nvt_ts_shutdown()` 销毁工作队列前
+  要清空 `ts->event_wq`，否则稍后的 `nt36xxx_panel_unpreparing()` 会对已释放的
+  队列调用 `flush_workqueue()`。7.4 的 `0003-input-haptics-light-backlight.patch` 已合入
+  [Armada 0859](https://github.com/enij90/armada-tb321fu/commit/d89bc437998ef83935f2e2d7445cd1bf71272daa)。
+
 - stock `nvt_36xxx` 驱动按触摸 IC 的 `nvt_pid` 选择
   `novatek-mp-criteria-<PID>`。`607B`/`6082` 是不同 IC/产线批次的生产测试
   参数，不是日常手指触摸的手感参数。当前驱动不含 MP 解析，手指触摸和笔
