@@ -37,9 +37,9 @@
 
 - 不提交 `*.pkg.tar.zst`、不使用 Git LFS；Droidloom/Denial/Denial 应用、固件和 GUF296 传感器/触觉源码从上游获取；相机栈使用本地补丁覆盖 Nixpkgs 包。来源和哈希见[资源来源](docs/reference/resources.md)。
 - 每个自定义包必须有中文注释说明创建原因；版本更新同步 URL、hash 和资源文档。
-- 只有 `prebuilt/kernel/` 是预编译缓存；它只含内核输出，不含模块、initrd 构建输入或其他自建包。
-- 内核缓存签名密钥为 `tb321fu-kernel-1`；公钥在 `modules/system/prebuilt-kernel-impl.nix`，私钥不入库。更新内核后必须重编、签名、替换缓存并移除旧条目。
-- 不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`；BTF 和 sched_ext 是当前内核配置的一部分。内核/BTF 在 x86_64 构建机上用 `tools/nix-aarch64.sh` 构建；平板本地构建会遇到 `installkernel` 的 x86_64 要求。
+- 只有 `prebuilt/kernel/` 是预编译缓存；它包含内核 `out` 和 `modules` 两个输出，不含 `dev`、initrd 构建输入或其他自建包。
+- 内核缓存签名密钥为 `tb321fu-kernel-1`；公钥在 `modules/system/prebuilt-kernel-impl.nix`，私钥不入库。更新内核后必须用 `tools/update-prebuilt-kernel.sh` 重编、签名、替换缓存并移除旧条目。
+- 不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`；BTF 和 sched_ext 是当前内核配置的一部分。内核/BTF 的 derivation 是 `x86_64-linux`，必须在 x86_64 构建机上构建；平板本地构建会遇到 `installkernel` 的 x86_64 要求。`aohg-nixos` 的 `nrs` 会在构建前导入新 pin 的预编译缓存，因此缓存必须同时包含 `out` 与 `modules`。
 - 修改根 flake 的 `nixpkgs` 或内核输入会改变内核 derivation，必须同步缓存。具体命令见[内核](docs/maintainer/kernel.md)。
 
 ## 构建与验证

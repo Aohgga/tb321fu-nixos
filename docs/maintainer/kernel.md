@@ -18,46 +18,43 @@
 
 ## 构建
 
-内核/BTF 在 x86_64 构建机上用 `tools/nix-aarch64.sh` 构建；平板不能作为新内核/模块的构建机。
+内核的 derivation 是 `x86_64-linux`，必须在 x86_64 构建机上构建；平板不能作为新内核/模块的构建机。
 
 ```bash
-STORE="$HOME/.cache/tb321fu-nixroot"
-KEY="$HOME/Documents/tb321fu-kernel-key/tb321fu-kernel-key.sec"
-
-KERNEL="$(nix --store "$STORE" build --no-link --print-out-paths \
-  ./config#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel)"
-
-nix --store "$STORE" store sign --key-file "$KEY" "$KERNEL"
-nix --store "$STORE" copy --to "file://$PWD/prebuilt/kernel" "$KERNEL"
+./tools/update-prebuilt-kernel.sh
 ```
 
-缓存签名密钥为 `tb321fu-kernel-1`；公钥在 `modules/system/prebuilt-kernel-impl.nix`，私钥不入库。更新时删除旧的 NAR/narinfo，不要留下旧条目。重新生成密钥时同步更新公钥。
+脚本在私有 store `$HOME/.cache/tb321fu-nixroot` 中构建内核的 `out` 和 `modules` 输出，用 `$HOME/Documents/tb321fu-kernel-key/tb321fu-kernel-key.sec` 签名，并整体替换 `prebuilt/kernel/`，同时移除旧 NAR/narinfo。`TB321FU_NIX_STORE` 和 `TB321FU_KERNEL_KEY` 可覆盖默认路径。
+
+修改 nixpkgs、内核配置、补丁或 DTS 后必须运行一次；否则缓存仍指向旧内核，平板会在构建系统时尝试本地构建新内核的 modules。
+
+缓存签名密钥为 `tb321fu-kernel-1`；公钥在 `modules/system/prebuilt-kernel-impl.nix`，私钥不入库。重新生成密钥时同步更新公钥。
 
 ## 缓存范围
 
-- `prebuilt/kernel/` 只包含一个内核输出。
-- 不包含 `linux-modules-shrunk`、initrd 构建输入或其他自建包。
+- `prebuilt/kernel/` 包含内核的 `out` 和 `modules` 两个输出。
+- 不包含 `dev`、`linux-modules-shrunk`、initrd 构建输入或其他自建包。
 - `modules/system/prebuilt-kernel-impl.nix` 用 `builtins.path` 把缓存加入 store，因此不依赖仓库 clone 位置。
-- `tools/check.sh` 校验签名、narinfo/NAR 和旧条目。
+- `tools/check.sh` 逐个校验所有 narinfo 的签名、narinfo/NAR 和旧条目，并在求值模式下核对缓存是否对应当前配置的内核 `out` 与 `modules`。
 
 ## 构建陷阱
 
 - BTF 构建较重；7.4 已启用 `DEBUG_INFO_BTF` 和 `SCHED_CLASS_EXT`，不要重新加入 `CONFIG_DEBUG_INFO_NONE=y`。
 - 7.4 的 binder 是 Rust 实现；不要禁用 `CONFIG_RUST` 或 `CONFIG_ANDROID_BINDER_IPC_RUST`，否则 Droidloom 的 Android cell 会因找不到 binderfs/binder 设备而反复退出。
 - 内核/BTF 不要在平板上直接构建。
-- 平板本地系统构建前，需要先把新的 `linux-...-modules` 输出（指向真实模块输出的符号链接）导入 store，或者在主机交叉构建完整系统。
+- 平板不应本地构建内核。`aohg-nixos` 的 `nrs` 会在构建前导入新 pin 的本地预编译缓存；前提是 `prebuilt/kernel/` 已包含匹配的 `out` 与 `modules`。缓存漏掉 modules 时，平板会尝试构建内核并在 `installkernel` 上报 `required system: x86_64-linux / current system: aarch64-linux`。
 - 主机交叉构建 `device-tree-overlays` 曾因 Python `libfdt` 缺失失败；可在目标机原生构建 DTB，或补齐构建输入。
 - 内核改动用 `nixos-rebuild boot`，重启验证后再日常 `switch`，保留旧 generation 作为回退。
 - 内核补丁和 DTS 来源见[7.4 补丁](kernel-patches-7.4.md)、[7.3.9 旧补丁](kernel-patches-7.3.9.md)、[7.2.6 旧补丁](kernel-patches-7.2.6.md)；完整 bring-up 记录见[经验记录](experience.md)。
 
 ## 验证
 
-- 求值结果应指向 `prebuilt/kernel` 中的缓存路径：
+- 缓存应同时匹配当前配置的内核 `out` 和 `modules`：
 
 ```bash
-nar="$(find prebuilt/kernel -maxdepth 1 -name '*.narinfo' -print -quit)"
-sed -n 's/^StorePath: //p' "$nar"
-nix eval --raw ./config#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel.outPath
+./tools/check.sh
+# 只校验缓存与仓库结构，跳过 flake 求值：
+./tools/check.sh --skip-eval
 ```
 
 - 平板启动后核对：

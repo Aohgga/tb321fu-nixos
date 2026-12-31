@@ -61,11 +61,11 @@ git add .
 sudo nixos-rebuild switch --flake ./config#tb321fu
 ```
 
-`build` 不需要 root；`switch`、`boot`、`test` 需要 root。平板本地构建新内核/模块会遇到 `installkernel` 的 x86_64 要求；如果只重建系统，先导入匹配的内核模块输出，或直接在主机交叉构建。内核变更应先用 `nixos-rebuild boot`，重启验证后再日常 `switch`，并保留旧 generation。
+`build` 不需要 root；`switch`、`boot`、`test` 需要 root。平板不应本地构建内核/模块；`aohg-nixos` 的 `nrs` 会在构建前导入新 pin 的本地预编译缓存，但前提是 `tb321fu-nixos` 的 `prebuilt/kernel/` 已包含匹配的 `out` 与 `modules`。缓存缺失时，平板会尝试构建内核并在 `installkernel` 上报 x86_64 要求。内核变更应先用 `nixos-rebuild boot`，重启验证后再日常 `switch`，并保留旧 generation。
 
 ## aarch64 工具
 
-`tools/nix-aarch64.sh` 在非特权 user namespace 中注册静态 qemu，并使用私有 chroot Nix store；不修改宿主机的 binfmt 或 root store。
+`tools/nix-aarch64.sh` 在非特权 user namespace 中注册静态 qemu，并使用私有 chroot Nix store；不修改宿主机的 binfmt 或 root store。内核的 derivation 本身是 `x86_64-linux`，由 `tools/update-prebuilt-kernel.sh` 直接在私有 store 中构建并刷新 `prebuilt/kernel/`。
 
 ```bash
 tools/nix-aarch64.sh build ./config#nixosConfigurations.tb321fu.config.boot.kernelPackages.kernel
@@ -82,7 +82,7 @@ TB321FU_NIX_STORE=... tools/nix-aarch64.sh build ./config#...
 
 `tools/check.sh` 检查：
 
-- 根和 config flake、锁文件、配置入口、内核缓存签名和 NAR；
+- 根和 config flake、锁文件、配置入口、内核 `out`/`modules` 缓存的签名、NAR 及与当前配置的匹配；
 - 意外 prebuilt 目录、禁止提交的 `pkg.tar.zst`、私有材料、Cachix workflow 残留；
 - config flake 的 `nixosConfigurations.tb321fu` 和 `tb321fuMinimal` 求值。
 
@@ -92,7 +92,7 @@ TB321FU_NIX_STORE=... tools/nix-aarch64.sh build ./config#...
 
 - 不要在 x86_64 主机裸跑 aarch64 的 `nix build`；使用 `tools/nix-aarch64.sh`。
 - 修改 initrd 后仍可能需要完整 initrd 构建输入；预编译内核不覆盖这部分。
-- 没有导入匹配 `linux-...-modules` 输出时，试图在平板上重建内核会触发 x86_64 `installkernel` 错误。
+- `tb321fu-nixos` 的 `prebuilt/kernel/` 缺少匹配的 `modules` 时，平板会在构建系统时尝试本地构建内核并触发 x86_64 `installkernel` 错误；先在 x86_64 构建机运行 `tools/update-prebuilt-kernel.sh`。
 - 网络或缓存访问异常时先诊断 Nix daemon 和网络本身，不要默认永久绕过网络配置；相关现场记录见[经验记录](experience.md)。
 - 不要为了构建通过而修改内核固定输入或删除功能。
 - 小改动不要单独提交；一批完整改动验证后再提交，历史整理优先 amend/合并。

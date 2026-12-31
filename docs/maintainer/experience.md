@@ -37,19 +37,20 @@ Control + scx_loader（`scx_lavd`）可用；热管理仍是近似实现，详�
     `CONFIG_DEBUG_INFO_NONE=y` 加回来。
   - 该配置会让 vmlinux 的链接和 BTF 生成明显变重；这次用 `--cores 8`
     在 16 GiB 主机上完成，构建时注意内存和交换空间。
-  - vmlinux/BTF 构建仍应使用 `tools/nix-aarch64.sh` 在 x86_64 主机上做。
-    平板本地构建新内核/模块会遇到 `installkernel` 需要 x86_64 的错误，
-    不能把平板当内核构建机。
-- 预编译缓存只签入内核输出。内核改动后模块输出也要重新生成；如果要在平板
-  上构建系统，需先把新的 `linux-...-modules`（它是指向真实模块输出的符号
-  链接）导入平板 store，或者直接在主机交叉构建完整系统。
+  - vmlinux/BTF 构建仍应在 x86_64 主机上做（见 [内核](kernel.md) 和
+    `tools/update-prebuilt-kernel.sh`）。平板本地构建新内核/模块会遇到
+    `installkernel` 需要 x86_64 的错误，不能把平板当内核构建机。
+- 预编译缓存现在同时签入内核 `out` 与 `modules`。内核改动后用
+  `tools/update-prebuilt-kernel.sh` 重建、签名并替换缓存；`aohg-nixos` 的
+  `nrs` 会在构建前自动导入新 pin 的本地缓存，因此更新 pin 后可以直接
+  switch。缓存漏掉 modules 时，平板仍会尝试本地构建内核。
 - 本次观察到主机交叉构建 `device-tree-overlays` 失败：
   `ModuleNotFoundError: No module named 'libfdt'`。平板本机构建成功；如果
   以后要在主机做 DTB，需要给该包的 Python 构建输入补 `libfdt`，或继续在
   目标机上构建 DTB。
 - Nix flake 只看 git 可见文件：新增补丁、DTS、overlay 文件后先 `git add`。
   更新 `prebuilt/kernel` 时用签名密钥签名、复制，并删除旧 NAR/narinfo；
-  `tools/check.sh --skip-eval` 会检查签名和旧条目。
+  `tools/check.sh --skip-eval` 会检查签名、NAR 和旧条目。
 - USB-C 两个口共用一个 USB 控制器时，`pmic_glink_ucsi_data_partner` 会把
   PD 协商后的 UFP 当成 DisplayPort sink（`c2_data` 从 1 变 0）；长边口接入
   充电器后数据线会被切走，手柄断开。`0005a` 只在 UFP 同时带
