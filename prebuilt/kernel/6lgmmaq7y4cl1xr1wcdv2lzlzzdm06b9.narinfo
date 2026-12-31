@@ -1,0 +1,10 @@
+StorePath: /nix/store/6lgmmaq7y4cl1xr1wcdv2lzlzzdm06b9-linux-tb321fu-aarch64-unknown-linux-gnu-7.4
+URL: nar/1p4ay5yaj31g4wm18zg1lyr908yjpwj67kg5n0729h0rv5820np3.nar.xz
+Compression: xz
+FileHash: sha256:1p4ay5yaj31g4wm18zg1lyr908yjpwj67kg5n0729h0rv5820np3
+FileSize: 15051620
+NarHash: sha256:139x67vg2crdydvjbqla7bqc9g7iim6yma1761rcb5jqh56amdc0
+NarSize: 116973920
+References: 
+Deriver: f0pj6258c3zw4kz71xk07m662mim81p8-linux-tb321fu-aarch64-unknown-linux-gnu-7.4.drv
+Sig: tb321fu-kernel-1:Tg0AlDIVbMk8lCMgcbfeoK8qRxJHjUGYGDWm4AvawOAeEg2MwetXL4Zxjj4tAJtu778O48NGUDyGYgZ3tkauCg==
